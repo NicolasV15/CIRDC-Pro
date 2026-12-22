@@ -1,0 +1,185 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 560" width="1120" height="560" role="img" aria-labelledby="arch-cn-title arch-cn-desc">
+  <title id="arch-cn-title">CIRDC-Pro 系统整体架构</title>
+  <desc id="arch-cn-desc">展示 CIRDC-Pro 从 IEEE、arXiv、CNKI 多源文献接入，经由 MySQL/MariaDB、SQLite FTS5 与可选阅读资源插件，统一输出到 Starlette API、站点 MCP、React 读者端、管理台与 AI Agent 的四层架构。</desc>
+  <defs>
+    <style>
+      .font { font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "Microsoft YaHei", "Segoe UI", sans-serif; }
+      .title { font-size: 20px; font-weight: 700; fill: #0F172A; }
+      .subtitle { font-size: 12.5px; fill: #475569; }
+      .col-label { font-size: 11.5px; font-weight: 700; letter-spacing: 0.05em; fill: #64748B; }
+      .card-title { font-size: 13.5px; font-weight: 700; fill: #0F172A; }
+      .card-body { font-size: 11.5px; fill: #475569; }
+      .pill-text { font-size: 10.5px; font-weight: 600; }
+      .footer-text { font-size: 11.5px; fill: #64748B; }
+    </style>
+    <filter id="shadow" x="-4%" y="-6%" width="108%" height="116%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#0F172A" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748B"/>
+    </marker>
+    <marker id="arrow-violet" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#7C3AED"/>
+    </marker>
+    <linearGradient id="bg-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F8FAFC"/>
+      <stop offset="100%" stop-color="#F1F5F9"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Canvas -->
+  <rect x="2" y="2" width="1116" height="556" rx="16" fill="url(#bg-grad)" stroke="#CBD5E1" stroke-width="1.5"/>
+
+  <!-- Header -->
+  <text x="36" y="42" class="font title">CIRDC-Pro 系统整体架构</text>
+  <text x="36" y="64" class="font subtitle">多源科研文献平台（IEEE + arXiv + CNKI 硕博论文），融合统一检索阅读界面与原生 AI Agent（MCP / Skill）能力</text>
+
+  <!-- Column Headers -->
+  <text x="36" y="102" class="font col-label">1. 多源文献接入</text>
+  <text x="296" y="102" class="font col-label">2. 存储、索引与资源层</text>
+  <text x="588" y="102" class="font col-label">3. 统一 API 与 AI 网关</text>
+  <text x="862" y="102" class="font col-label">4. 客户端与智能体</text>
+
+  <!-- Column 1: Sources -->
+  <g filter="url(#shadow)">
+    <rect x="36" y="116" width="212" height="104" rx="12" fill="#FFFFFF" stroke="#BFDBFE" stroke-width="1.5"/>
+    <rect x="36" y="116" width="6" height="104" rx="3" fill="#2563EB"/>
+    <text x="56" y="142" class="font card-title">IEEE Xplore</text>
+    <text x="56" y="162" class="font card-body">期刊与会议全量目录</text>
+    <text x="56" y="179" class="font card-body">元数据、摘要、分类关键词</text>
+    <rect x="56" y="190" width="136" height="19" rx="9.5" fill="#EFF6FF"/>
+    <text x="66" y="203" class="font pill-text" fill="#1D4ED8">CLI / MCP 持久化维护</text>
+  </g>
+
+  <g filter="url(#shadow)">
+    <rect x="36" y="242" width="212" height="104" rx="12" fill="#FFFFFF" stroke="#FECDD3" stroke-width="1.5"/>
+    <rect x="36" y="242" width="6" height="104" rx="3" fill="#E11D48"/>
+    <text x="56" y="268" class="font card-title">arXiv 预印本</text>
+    <text x="56" y="288" class="font card-body">学科分类导览与多版本记录</text>
+    <text x="56" y="305" class="font card-body">HTML / TeX / PDF 三路径阅读</text>
+    <rect x="56" y="316" width="136" height="19" rx="9.5" fill="#FFF1F2"/>
+    <text x="66" y="329" class="font pill-text" fill="#BE123C">IEEE ↔ arXiv 版本互链</text>
+  </g>
+
+  <g filter="url(#shadow)">
+    <rect x="36" y="368" width="212" height="104" rx="12" fill="#FFFFFF" stroke="#FDE68A" stroke-width="1.5"/>
+    <rect x="36" y="368" width="6" height="104" rx="3" fill="#D97706"/>
+    <text x="56" y="394" class="font card-title">CNKI 硕博论文</text>
+    <text x="56" y="414" class="font card-body">博士／硕士元数据与学科分片</text>
+    <text x="56" y="431" class="font card-body">正文段落检索与矢量 PDF 阅读</text>
+    <rect x="56" y="442" width="132" height="19" rx="9.5" fill="#FFFBEB"/>
+    <text x="66" y="455" class="font pill-text" fill="#B45309">导出文件路由与台账</text>
+  </g>
+
+  <!-- Column 2: Storage & Indexing -->
+  <g filter="url(#shadow)">
+    <rect x="296" y="116" width="244" height="104" rx="12" fill="#FFFFFF" stroke="#A7F3D0" stroke-width="1.5"/>
+    <rect x="296" y="116" width="6" height="104" rx="3" fill="#059669"/>
+    <text x="316" y="142" class="font card-title">MySQL / MariaDB + JSON</text>
+    <text x="316" y="162" class="font card-body">权威元数据、持久化任务队列、</text>
+    <text x="316" y="179" class="font card-body">有序作者身份与原子 JSON 快照</text>
+    <rect x="316" y="190" width="146" height="19" rx="9.5" fill="#ECFDF5"/>
+    <text x="326" y="203" class="font pill-text" fill="#047857">严格表结构与 UUID 绑定</text>
+  </g>
+
+  <g filter="url(#shadow)">
+    <rect x="296" y="242" width="244" height="104" rx="12" fill="#FFFFFF" stroke="#A7F3D0" stroke-width="1.5"/>
+    <rect x="296" y="242" width="6" height="104" rx="3" fill="#10B981"/>
+    <text x="316" y="268" class="font card-title">SQLite FTS5 搜索索引器</text>
+    <text x="316" y="288" class="font card-body">WAL 模式 + 提交代次原子切换</text>
+    <text x="316" y="305" class="font card-body">统一多源检索与正文段落匹配</text>
+    <rect x="316" y="316" width="136" height="19" rx="9.5" fill="#ECFDF5"/>
+    <text x="326" y="329" class="font pill-text" fill="#047857">历史回填与增量同步</text>
+  </g>
+
+  <g filter="url(#shadow)">
+    <rect x="296" y="368" width="244" height="104" rx="12" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5" stroke-dasharray="5 3"/>
+    <rect x="296" y="368" width="6" height="104" rx="3" fill="#64748B"/>
+    <text x="316" y="394" class="font card-title">可选阅读资源插件层</text>
+    <text x="316" y="414" class="font card-body">显式启用的 cirdc.web_resources</text>
+    <text x="316" y="431" class="font card-body">缓存正文、插图资产、PDF 与 ZIP</text>
+    <rect x="316" y="442" width="138" height="19" rx="9.5" fill="#F1F5F9"/>
+    <text x="326" y="455" class="font pill-text" fill="#475569">按需补齐与版本锁定</text>
+  </g>
+
+  <!-- Column 3: API & MCP -->
+  <g filter="url(#shadow)">
+    <rect x="588" y="116" width="226" height="162" rx="12" fill="#FFFFFF" stroke="#93C5FD" stroke-width="1.5"/>
+    <rect x="588" y="116" width="226" height="6" rx="3" fill="#2563EB"/>
+    <text x="606" y="146" class="font card-title">Starlette / Uvicorn API</text>
+    <text x="606" y="168" class="font card-body">• IEEE / arXiv / CNKI 统一检索</text>
+    <text x="606" y="187" class="font card-body">• DOI / 精确编号 / 作者直达</text>
+    <text x="606" y="206" class="font card-body">• 账户体系、收藏夹与设置同步</text>
+    <text x="606" y="225" class="font card-body">• BibTeX / IEEE / GB/T 7714 引用</text>
+    <text x="606" y="244" class="font card-body">• 仅本机回环的管理端路由</text>
+    <rect x="606" y="253" width="134" height="17" rx="8.5" fill="#EFF6FF"/>
+    <text x="615" y="265" class="font pill-text" fill="#1D4ED8">Argon2 + CSRF 鉴权</text>
+  </g>
+
+  <g filter="url(#shadow)">
+    <rect x="588" y="302" width="226" height="170" rx="12" fill="#FFFFFF" stroke="#DDD6FE" stroke-width="1.5"/>
+    <rect x="588" y="302" width="226" height="6" rx="3" fill="#7C3AED"/>
+    <text x="606" y="332" class="font card-title">AI Agent 与 MCP 网关</text>
+    <text x="606" y="354" class="font card-body">• /api/agent/v1（OpenAPI 契约）</text>
+    <text x="606" y="373" class="font card-body">• 站点原生 Streamable HTTP MCP</text>
+    <text x="606" y="392" class="font card-body">• 在线 cirdc-research Skill 说明</text>
+    <text x="606" y="411" class="font card-body">• 持久化资源回执与分页游标</text>
+    <text x="606" y="430" class="font card-body">• /developers/ai 与 /llms.txt</text>
+    <rect x="606" y="443" width="144" height="19" rx="9.5" fill="#F5F3FF"/>
+    <text x="616" y="456" class="font pill-text" fill="#6D28D9">同进程托管 · 零适配器</text>
+  </g>
+
+  <!-- Column 4: Clients -->
+  <g filter="url(#shadow)">
+    <rect x="862" y="116" width="222" height="104" rx="12" fill="#FFFFFF" stroke="#BFDBFE" stroke-width="1.5"/>
+    <text x="880" y="142" class="font card-title">React 读者端网页</text>
+    <text x="880" y="162" class="font card-body">多源统一检索、KaTeX 数学公式、</text>
+    <text x="880" y="179" class="font card-body">插图缩放旋转、移动端自适应</text>
+    <rect x="880" y="190" width="132" height="19" rx="9.5" fill="#EFF6FF"/>
+    <text x="890" y="203" class="font pill-text" fill="#1D4ED8">中英双语 · 六套主题</text>
+  </g>
+
+  <g filter="url(#shadow)">
+    <rect x="862" y="242" width="222" height="104" rx="12" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
+    <text x="880" y="268" class="font card-title">独立管理工作台</text>
+    <text x="880" y="288" class="font card-body">账户审计、任务与索引监控、</text>
+    <text x="880" y="305" class="font card-body">CNKI 收件箱与多节点只读看板</text>
+    <rect x="880" y="316" width="128" height="19" rx="9.5" fill="#F1F5F9"/>
+    <text x="890" y="329" class="font pill-text" fill="#475569">127.0.0.1 本机监听</text>
+  </g>
+
+  <g filter="url(#shadow)">
+    <rect x="862" y="368" width="222" height="104" rx="12" fill="#FFFFFF" stroke="#DDD6FE" stroke-width="1.5"/>
+    <text x="880" y="394" class="font card-title">AI 编程与科研智能体</text>
+    <text x="880" y="414" class="font card-body">Codex、Claude Code、MCP 宿主</text>
+    <text x="880" y="431" class="font card-body">直连检索、读 Markdown 与原 PDF</text>
+    <rect x="880" y="442" width="136" height="19" rx="9.5" fill="#F5F3FF"/>
+    <text x="890" y="455" class="font pill-text" fill="#6D28D9">Skill + 站点 MCP</text>
+  </g>
+
+  <!-- Connectors: Col 1 -> Col 2 -->
+  <path d="M 248 168 L 292 168" stroke="#64748B" stroke-width="1.8" fill="none" marker-end="url(#arrow-blue)"/>
+  <path d="M 248 294 L 292 294" stroke="#64748B" stroke-width="1.8" fill="none" marker-end="url(#arrow-blue)"/>
+  <path d="M 248 420 L 292 420" stroke="#64748B" stroke-width="1.8" fill="none" marker-end="url(#arrow-blue)"/>
+  <path d="M 248 400 C 272 400, 272 190, 292 190" stroke="#94A3B8" stroke-width="1.4" stroke-dasharray="4 3" fill="none" marker-end="url(#arrow-blue)"/>
+  <path d="M 248 274 C 270 274, 270 180, 292 180" stroke="#94A3B8" stroke-width="1.4" stroke-dasharray="4 3" fill="none" marker-end="url(#arrow-blue)"/>
+
+  <!-- Internal Col 2: MySQL -> SQLite -->
+  <path d="M 418 220 L 418 238" stroke="#059669" stroke-width="1.8" fill="none" marker-end="url(#arrow-blue)"/>
+
+  <!-- Connectors: Col 2 -> Col 3 -->
+  <path d="M 540 168 L 584 168" stroke="#64748B" stroke-width="1.8" fill="none" marker-end="url(#arrow-blue)"/>
+  <path d="M 540 280 C 564 280, 564 210, 584 210" stroke="#64748B" stroke-width="1.8" fill="none" marker-end="url(#arrow-blue)"/>
+  <path d="M 540 310 C 564 310, 564 360, 584 360" stroke="#7C3AED" stroke-width="1.8" fill="none" marker-end="url(#arrow-violet)"/>
+  <path d="M 540 420 L 584 420" stroke="#7C3AED" stroke-width="1.8" fill="none" marker-end="url(#arrow-violet)"/>
+  <path d="M 540 398 C 566 398, 566 242, 584 242" stroke="#94A3B8" stroke-width="1.4" stroke-dasharray="4 3" fill="none" marker-end="url(#arrow-blue)"/>
+
+  <!-- Connectors: Col 3 -> Col 4 -->
+  <path d="M 814 168 L 858 168" stroke="#64748B" stroke-width="1.8" fill="none" marker-end="url(#arrow-blue)"/>
+  <path d="M 814 238 C 838 238, 838 294, 858 294" stroke="#64748B" stroke-width="1.8" fill="none" marker-end="url(#arrow-blue)"/>
+  <path d="M 814 420 L 858 420" stroke="#7C3AED" stroke-width="2" fill="none" marker-end="url(#arrow-violet)"/>
+
+  <!-- Footer bar -->
+  <rect x="36" y="498" width="1048" height="36" rx="8" fill="#E2E8F0" fill-opacity="0.55"/>
+  <text x="54" y="520" class="font footer-text">单仓库统一管理 · Python 环境隔离：.venv（元数据后端）与 website/.venv-dev（网站 API 与前端）· 所有私有配置与运行状态均保存在 Git 之外</text>
+</svg>

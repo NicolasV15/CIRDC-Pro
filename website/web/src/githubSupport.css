@@ -1,0 +1,72 @@
+/* GitHub support: header star entry, support dialog and star nudge. Colors come from theme variables only. */
+
+/* Header entry sits beside "AI access" and folds into the phone menu with it. */
+.header-star-trigger{display:inline-flex;align-items:center;gap:6px;min-height:var(--header-control-height);height:var(--header-control-height);padding:0 10px 0 9px;border:0;border-radius:var(--radius);background:transparent;color:var(--theme-muted);font-size:14px;font-weight:550;line-height:1.3;white-space:nowrap;box-shadow:inset 0 0 0 1px var(--theme-border)}
+.header-star-trigger:hover:not(:disabled){background:var(--theme-hover);color:var(--theme-text)}
+.header-star-trigger .icon{width:16px;height:16px}
+.header-star-count{min-width:1.6em;padding:1px 6px;border-radius:999px;background:var(--theme-surface-alt);color:var(--theme-text);font-size:12px;font-variant-numeric:tabular-nums;text-align:center;box-shadow:inset 0 0 0 1px var(--theme-border)}
+.header-star-trigger.is-supported{color:var(--theme-faint);box-shadow:none}
+.header-star-trigger.is-supported .icon{color:var(--theme-accent)}
+@media(max-width:760px){
+ .header-more-panel .header-star-trigger{justify-content:flex-start;gap:10px;width:100%;padding:0 12px;border:0;border-radius:var(--radius);background:transparent;box-shadow:none;color:var(--theme-text);font-size:14px;font-weight:500}
+ .header-more-panel .header-star-trigger:hover:not(:disabled){background:var(--theme-hover)}
+ .header-more-panel .header-star-count{margin-left:auto}
+}
+
+/* Support dialog reuses the citation dialog frame at a narrower width. */
+.github-support-dialog{width:min(560px,calc(100% - 32px))}
+.github-support-heading{display:flex;align-items:center;gap:12px;min-width:0}
+.github-support-mark{display:grid;place-items:center;flex:0 0 40px;height:40px;border-radius:var(--radius-lg);background:var(--theme-selected);color:var(--theme-text)}
+.github-support-mark .icon{width:22px;height:22px}
+.github-support-header h2{margin:0}
+.github-support-repo{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin:2px 0 0;color:var(--theme-faint);font:13px/1.5 var(--font-mono)}
+.github-support-stars{display:inline-flex;align-items:center;gap:4px;color:var(--theme-muted);font-family:var(--font-sans)}
+.github-support-stars .icon{width:14px;height:14px;color:var(--theme-accent)}
+.github-support-body{display:flex;flex-direction:column;gap:16px}
+.github-support-intro{margin:0;color:var(--theme-text);font-size:14.5px;line-height:1.75}
+.github-support-primary{display:flex;flex-direction:column;align-items:flex-start;gap:6px}
+.github-support-primary .button{min-height:42px;padding:0 18px}
+.github-support-thanks{min-height:1.5em;margin:0;color:var(--theme-success-fg);font-size:13px}
+.github-support-thanks:not(.is-visible){visibility:hidden}
+.github-support-links{display:grid;gap:2px;margin:0;padding:0;list-style:none;border-top:1px solid var(--theme-border);padding-top:10px}
+.github-support-links a{display:flex;align-items:center;gap:10px;min-height:38px;padding:0 8px;border-radius:var(--radius);color:var(--theme-text);font-size:14px;text-decoration:none}
+.github-support-links a:hover{background:var(--theme-hover)}
+.github-support-links a>.icon:first-child{color:var(--theme-muted)}
+.github-support-links a>span{flex:1;min-width:0}
+.github-support-links .icon-trailing{width:14px;height:14px;color:var(--theme-faint)}
+.github-support-share{padding:14px;border:1px solid var(--theme-border);border-radius:var(--radius-lg);background:var(--theme-surface-alt)}
+.github-support-share-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px}
+.github-support-share h3{display:flex;align-items:center;gap:8px;margin:0;font-size:14px}
+.github-support-share h3 .icon{width:16px;height:16px;color:var(--theme-muted)}
+.github-support-share-heading button{min-height:var(--control-sm);padding:0 12px;font-size:13px;white-space:nowrap}
+.github-support-share-heading button.is-copied{border-color:var(--theme-success-border);background:var(--theme-success-bg);color:var(--theme-success-fg)}
+.github-support-share textarea{display:block;width:100%;padding:10px 12px;border-color:var(--theme-border);background:var(--theme-surface);color:var(--theme-text);font-size:13px;line-height:1.7;resize:none}
+.github-support-copy-status{display:block;min-height:1.5em;margin-top:4px;color:var(--theme-muted);font-size:13px}
+.github-support-copy-status.is-copied{color:var(--theme-success-fg)}
+.github-support-copy-status.is-selected{color:var(--theme-warning-fg)}
+
+/* Nudge: bottom-right, stacked above the back-to-top button (44px at bottom 36px). */
+.github-nudge{position:fixed;z-index:30;right:max(20px,env(safe-area-inset-right));bottom:calc(max(20px,env(safe-area-inset-bottom)) + 72px);width:min(340px,calc(100vw - 40px));padding:14px 14px 12px;border:1px solid var(--theme-border);border-radius:var(--radius-lg);background:var(--theme-surface);color:var(--theme-text);box-shadow:var(--shadow);animation:github-nudge-in .2s ease-out}
+.github-nudge-head{display:flex;align-items:flex-start;gap:10px}
+.github-nudge-icon{display:grid;place-items:center;flex:0 0 30px;height:30px;border-radius:var(--radius);background:var(--theme-selected);color:var(--theme-accent)}
+.github-nudge-icon .icon{width:16px;height:16px}
+.github-nudge-head>div{flex:1;min-width:0}
+.github-nudge-title{margin:0;font-size:14px;font-weight:650;line-height:1.45}
+.github-nudge-text{margin:2px 0 0;color:var(--theme-muted);font-size:13px;line-height:1.6}
+.github-nudge-close{flex:0 0 28px;width:28px;min-width:28px;min-height:28px;margin:-4px -4px 0 0;padding:0;border-color:transparent;border-radius:50%;background:transparent;color:var(--theme-faint)}
+.github-nudge-close:hover:not(:disabled){background:var(--theme-hover);color:var(--theme-text)}
+.github-nudge-close .icon{width:15px;height:15px}
+.github-nudge-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px;padding-left:40px}
+.github-nudge-actions .button,.github-nudge-actions button{min-height:var(--control-sm);padding:0 12px;font-size:13px}
+.github-nudge-actions .text-button{margin-left:auto;padding:0 4px;color:var(--theme-faint);font-weight:500}
+.github-nudge-actions .text-button:hover:not(:disabled){color:var(--theme-text);text-decoration:underline}
+.github-nudge-actions .icon{width:15px;height:15px}
+.github-nudge-thanks{display:flex;align-items:center;gap:8px;width:auto;padding:10px 14px;color:var(--theme-success-fg);font-size:13.5px}
+.github-nudge-thanks .icon{width:16px;height:16px}
+@keyframes github-nudge-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.github-nudge{animation:none}}
+@media(max-width:760px){
+ .github-nudge{right:max(12px,env(safe-area-inset-right));left:max(12px,env(safe-area-inset-left));width:auto;bottom:calc(max(20px,env(safe-area-inset-bottom)) + 72px)}
+ .github-nudge-actions{padding-left:0}
+}
+@media print{.github-nudge{display:none}}

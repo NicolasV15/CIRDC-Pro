@@ -1,0 +1,4 @@
+#!/bin/sh
+set -eu
+project=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
+exec "${CIRDC_CNKI_PYTHON:-$project/.venv/bin/python}" -m cirdc.cnki "$@"

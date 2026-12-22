@@ -1,0 +1,25 @@
+.agent-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;align-items:stretch}
+.agent-access-dialog .agent-prompt-card{display:flex;flex-direction:column;min-width:0;margin:0;padding:22px}
+.agent-choice-heading{display:flex;align-items:flex-start;gap:14px}
+.agent-access-dialog .agent-choice-heading h3{margin:2px 0 4px;font-size:18px}
+.agent-choice-heading p{margin:0;line-height:1.7}
+.agent-choice-icon{position:relative;display:grid;place-items:center;flex:0 0 42px;height:42px;border-radius:var(--radius-lg);background:var(--theme-selected);color:var(--theme-accent)}
+.agent-choice-icon .icon{width:21px;height:21px}
+.agent-choice-icon b{position:absolute;right:-5px;bottom:-5px;display:grid;place-items:center;min-width:19px;height:19px;padding:0 5px;border:2px solid var(--theme-surface);border-radius:999px;background:var(--theme-accent);color:var(--theme-on-accent);font-size:11px;line-height:1}
+.agent-prompt{display:flex;flex:1;flex-direction:column;margin-top:18px;min-width:0}
+.agent-prompt-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px}
+.agent-prompt-heading>span{min-width:0;color:var(--theme-muted);font-size:13px;font-weight:600}
+.agent-prompt-heading button{flex:none;min-height:var(--control-sm);padding:0 12px;font-size:13px;white-space:nowrap}
+.agent-prompt-heading button.is-copied{border-color:var(--theme-success-border);background:var(--theme-success-bg);color:var(--theme-success-fg)}
+.agent-prompt textarea{display:block;flex:1;width:100%;min-height:360px;padding:14px 16px;border-color:var(--theme-border);background:var(--theme-code-bg);color:var(--theme-text);font:13.5px/1.75 var(--font-mono);resize:vertical;white-space:pre-wrap;overflow-wrap:anywhere;scrollbar-gutter:stable}
+.agent-copy-status{display:block;min-height:1.6em;margin-top:6px;color:var(--theme-muted);font-size:13px}
+.agent-copy-status.is-copied{color:var(--theme-success-fg)}
+.agent-copy-status.is-selected{color:var(--theme-warning-fg)}
+@media(max-width:1023px){.agent-options{grid-template-columns:minmax(0,1fr)}.agent-prompt textarea{min-height:300px}}
+@media(max-width:760px){.agent-access-dialog .agent-prompt-card{padding:16px}.agent-choice-heading{gap:12px}.agent-prompt textarea{min-height:320px;padding:12px;font-size:13px}.agent-prompt-heading{align-items:flex-start}}
+
+.agent-access-dialog .agent-access-header{display:grid;grid-template-columns:minmax(0,1fr) auto;row-gap:6px}
+.agent-skill-meta{grid-column:1/-1;display:flex;align-items:center;gap:12px;min-width:0}
+.agent-access-dialog .agent-skill-version{min-width:0;margin:0;color:var(--theme-accent);font-size:13px;font-weight:600;overflow-wrap:anywhere}
+.agent-skill-help{display:inline-flex;align-items:center;gap:4px;min-width:0;min-height:32px;color:var(--theme-accent);font-size:13px;line-height:1.4}
+.agent-skill-help>span{min-width:0;overflow-wrap:anywhere}

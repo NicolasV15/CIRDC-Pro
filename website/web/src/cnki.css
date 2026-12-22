@@ -1,0 +1,85 @@
+.cnki-page .bibliographic dd{overflow-wrap:anywhere}
+.cnki-degree-badge{display:inline-flex;align-items:center;padding:1px 7px;border-radius:999px;font-size:12px;font-weight:600;border:1px solid var(--border);background:var(--surface-2,var(--bg-subtle,transparent));color:var(--text)}
+.cnki-degree-badge.is-doctoral{border-color:var(--accent);color:var(--accent)}
+.cnki-title-en{margin:4px 0 0;font-size:14px;color:var(--muted);line-height:1.45}
+.cnki-detail-authors{margin:4px 0 0;font-size:15px;line-height:1.5;overflow-wrap:anywhere}
+.cnki-keywords{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0}
+.cnki-keyword-chip{display:inline-flex;align-items:center;padding:2px 9px;border-radius:999px;font-size:12px;border:1px solid var(--border);background:transparent;color:var(--text);text-decoration:none;cursor:pointer}
+.cnki-keyword-chip:hover,.cnki-keyword-chip:focus-visible{border-color:var(--accent);color:var(--accent)}
+.cnki-degree-radios{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.cnki-degree-radio{display:inline-flex;align-items:center;gap:5px;font-size:13px;cursor:pointer}
+.cnki-degree-radio input{accent-color:var(--accent);margin:0}
+.cnki-abstract-preview{display:inline-block;padding:2px 8px;border:1px solid var(--border);border-radius:6px;margin:8px 0;color:var(--muted);font-size:13px;line-height:1.5}
+.cnki-fulltext-filter{display:flex;align-items:center;gap:8px}
+.cnki-fulltext-filter input{width:auto;margin:0;accent-color:var(--accent)}
+.cnki-advisors{margin-bottom:16px;overflow-wrap:anywhere}
+.cnki-advisors>summary{cursor:pointer;font-weight:600}
+.cnki-advisors-content{padding-top:10px}
+.cnki-advisor-list{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.cnki-advisor-list li{border-top:1px solid var(--border);padding-top:10px;min-width:0}
+.cnki-advisor-list p{margin:4px 0;color:var(--muted);font-size:13px}
+
+.cnki-filters .cnki-fulltext-filter{min-block-size:44px}
+.cnki-filters .cnki-advisors>summary{white-space:normal}
+.cnki-filters .cnki-advisor-list button{white-space:normal;text-align:start}
+.source-badge[data-source=cnki],.favorite-source.cnki{color:var(--accent)}
+
+.cnki-native-badges{display:flex;flex-wrap:wrap;gap:5px;margin-block:8px;min-width:0}
+.cnki-badge,.cnki-metric-badge{
+ display:inline-flex;align-items:center;gap:4px;max-inline-size:100%;min-inline-size:0;
+ padding:2px 8px;border:1px solid var(--border,var(--theme-border));border-radius:999px;
+ background:var(--surface-2,var(--theme-surface-alt));color:var(--text,var(--theme-text));
+ font-size:.75rem;line-height:1.4;white-space:normal;overflow-wrap:anywhere;
+}
+.cnki-metric-badge,.cnki-badge.is-database{font-variant-numeric:tabular-nums;color:var(--muted,var(--theme-muted))}
+.cnki-badge:is(.is-excellent,.is-highly-cited,.is-hot,.is-fund-national,.is-topic){
+ color:var(--accent,var(--theme-accent));border-color:color-mix(in srgb,var(--accent,var(--theme-accent)) 45%,var(--border,var(--theme-border)));
+}
+button.cnki-badge.is-topic{cursor:pointer;min-block-size:26px}
+button.cnki-badge.is-topic:is(:hover,:focus-visible){border-color:var(--accent,var(--theme-accent));text-decoration:underline}
+.cnki-funding{margin-block:12px}
+.cnki-funding h3{margin:0 0 6px;font-size:.8125rem}
+.cnki-funding p{margin:0;font-size:.875rem;overflow-wrap:anywhere}
+.cnki-fund-list,.cnki-advisor-ranks{list-style:none;padding:0;margin:0;display:grid;gap:5px}
+.cnki-fund-pill{
+ display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;padding:6px 8px;
+ border:1px solid var(--border,var(--theme-border));border-radius:8px;font-size:.8125rem;overflow-wrap:anywhere;
+}
+.cnki-advisor-ranks li{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px}
+.cnki-advisor-ranks small,.cnki-filter-count{color:var(--muted,var(--theme-muted))}
+.cnki-native-filters{
+ display:grid;gap:10px;min-inline-size:0;margin:0;padding:8px 0 0;border:0;
+ border-block-start:1px solid var(--border,var(--theme-border));
+}
+.cnki-native-filters legend{padding-inline-end:8px;color:var(--text,var(--theme-text));font-size:.875rem;font-weight:600}
+.cnki-flag-checks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 8px}
+.cnki-flag-checks label{display:flex;align-items:center;gap:5px;cursor:pointer;min-block-size:44px}
+.cnki-flag-checks input{inline-size:1em;block-size:1em;flex:none;margin:0;accent-color:var(--accent,var(--theme-accent))}
+.cnki-filter-count{margin-inline-start:auto;font-variant-numeric:tabular-nums;font-size:.75rem}
+@media (pointer:coarse){
+ button.cnki-badge.is-topic{min-block-size:44px}
+}
+
+.cnki-track-filter,.cnki-tier-filter{border-bottom:1px solid var(--theme-border)}
+.cnki-taxonomy-choice{text-align:start}
+.cnki-taxonomy-count{padding:1px 6px;border-radius:999px;background:var(--theme-surface-alt);color:var(--theme-muted);font-variant-numeric:tabular-nums;font-size:11px}
+.cnki-school-search{margin-block:10px 2px}
+.cnki-school-choices{max-block-size:15rem;overflow-y:auto;scrollbar-width:thin;padding:0 4px 4px}
+.cnki-taxonomy-badges{display:flex;flex-wrap:wrap;gap:4px 6px;align-items:center;margin-block:4px}
+.cnki-tier-badge,.cnki-track-badge{display:inline-flex;align-items:center;min-height:24px;padding:2px 8px;border:1px solid var(--theme-border-strong);border-radius:999px;background:var(--theme-surface-alt);color:var(--theme-muted);font-size:12px;line-height:1.35}
+.cnki-track-badge.is-primary,.cnki-taxonomy-badges [aria-pressed=true]{border-color:var(--theme-accent);background:var(--theme-selected);color:var(--theme-accent)}
+.cnki-taxonomy-badges a:hover,.cnki-taxonomy-badges button:hover{border-color:var(--theme-accent);color:var(--theme-accent)}
+.cnki-page .detail-header>.cnki-taxonomy-badges{margin-block:8px 12px}
+#cnki-school-guide-dialog:modal{overscroll-behavior:contain}
+#cnki-school-guide-dialog::backdrop{overflow:hidden;overscroll-behavior:contain}
+#cnki-school-guide-dialog .venue-guide-legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
+#cnki-school-guide-dialog .venue-guide-legend>div{align-items:start;flex-direction:column}
+#cnki-school-guide-dialog .venue-guide-legend dd{margin:0}
+#cnki-school-guide-dialog .venue-guide-table th[scope=row]{background:transparent;text-align:start}
+#cnki-school-guide-dialog .cnki-guide-track-table{min-width:0}
+#cnki-school-guide-dialog h4{margin-block-start:12px}
+
+.cnki-acquisition-status:not(:empty), .cnki-pdf-jump {
+  margin-block: .5rem 0;
+  color: var(--muted);
+}

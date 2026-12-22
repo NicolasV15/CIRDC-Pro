@@ -1,0 +1,32 @@
+/* Image viewer backdrop cards: a tiny "figure on a mat" preview per choice. */
+.backdrop-picker{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.backdrop-card{position:relative;min-width:0}
+.backdrop-card-main{display:flex;flex-direction:column;align-items:stretch;gap:6px;width:100%;height:100%;min-width:0;padding:10px;border-color:var(--theme-border);border-radius:var(--radius-lg);
+ background:var(--theme-surface);color:var(--theme-text);text-align:left}
+.backdrop-card-main[aria-pressed=true]{border-color:var(--theme-accent);background:var(--theme-selected);box-shadow:inset 0 0 0 1px var(--theme-accent)}
+.backdrop-card-preview{position:relative;display:block;height:46px;overflow:hidden;border:1px solid var(--theme-border);border-radius:var(--radius);background:var(--preview-bg);transition:background-color .2s}
+.backdrop-card-preview i{position:absolute;top:9px;left:50%;width:44%;height:20px;border-radius:2px;background:var(--preview-mat);
+ box-shadow:0 0 0 1px color-mix(in srgb,var(--preview-ink) 18%,transparent),0 4px 10px color-mix(in srgb,#000 14%,transparent);transform:translateX(-50%)}
+.backdrop-card-preview b{position:absolute;bottom:6px;left:18%;height:3px;border-radius:2px;background:var(--preview-ink);opacity:.55}
+.backdrop-card-preview b:first-of-type{width:40%}
+.backdrop-card-preview b:last-of-type{left:auto;right:18%;width:20%;opacity:.3}
+.backdrop-card-badge{position:absolute;top:4px;right:4px;display:inline-grid;place-items:center;width:15px;height:15px;border-radius:50%;
+ background:var(--preview-ink);color:var(--preview-bg);font:700 9px/1 var(--font-sans);font-style:normal}
+.backdrop-card-head{display:flex;align-items:center;gap:6px;min-width:0}
+.backdrop-card-head strong{overflow:hidden;font-size:13px;font-weight:600;text-overflow:ellipsis;white-space:nowrap}
+.backdrop-card-desc{color:var(--theme-muted);font-size:11.5px;font-weight:400;line-height:1.45}
+.backdrop-card-desc code{font:600 11.5px/1.45 var(--font-mono);letter-spacing:.02em}
+/* The colour well sits on the custom card's preview corner. */
+.backdrop-card-color{position:absolute;top:15px;right:15px;display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;cursor:pointer}
+.backdrop-card-color input{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;border:0;opacity:0;cursor:pointer}
+.backdrop-card-color-dot{width:22px;height:22px;border:2px solid #fff;border-radius:50%;box-shadow:0 0 0 1px #0000004d,0 2px 6px #00000033;
+ background-image:conic-gradient(from 90deg,#ff5f5f,#ffd25f,#7be38a,#5fc8ff,#a37bff,#ff5fbf,#ff5f5f)!important;background-blend-mode:normal;pointer-events:none}
+.backdrop-card.is-active .backdrop-card-color-dot{background-image:none!important}
+.backdrop-card-color:has(input:focus-visible){outline:2px solid var(--theme-accent);outline-offset:2px}
+@media (max-width:760px){
+ .backdrop-picker{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+ .backdrop-card-desc{display:none}
+}
+@media (max-width:380px){.backdrop-picker{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (forced-colors:active){.backdrop-card-main[aria-pressed=true]{outline:2px solid Highlight}}
+@media (prefers-reduced-motion:reduce){.backdrop-card-preview{transition:none}}

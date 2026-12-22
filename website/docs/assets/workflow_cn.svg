@@ -1,0 +1,138 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 420" width="1120" height="420" role="img" aria-labelledby="wf-cn-title wf-cn-desc">
+  <title id="wf-cn-title">CIRDC-Pro 科研阅读与 AI 智能体双轨工作流</title>
+  <desc id="wf-cn-desc">展示科研人员在网页端检索阅读与 AI Agent 通过站点 MCP 和 cirdc-research Skill 检索、按需补齐并阅读文献的双轨流程。</desc>
+  <defs>
+    <style>
+      .font { font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "Microsoft YaHei", "Segoe UI", sans-serif; }
+      .title { font-size: 19px; font-weight: 700; fill: #0F172A; }
+      .subtitle { font-size: 12.5px; fill: #475569; }
+      .lane-label { font-size: 12px; font-weight: 700; letter-spacing: 0.04em; }
+      .step-num { font-size: 11px; font-weight: 700; fill: #FFFFFF; }
+      .step-title { font-size: 13px; font-weight: 700; fill: #0F172A; }
+      .step-body { font-size: 11.2px; fill: #475569; }
+      .code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 10.5px; fill: #334155; }
+    </style>
+    <filter id="shadow" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2" stdDeviation="2.5" flood-color="#0F172A" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563EB"/>
+    </marker>
+    <marker id="arr-violet" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#7C3AED"/>
+    </marker>
+    <linearGradient id="bg-wf" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F8FAFC"/>
+      <stop offset="100%" stop-color="#F1F5F9"/>
+    </linearGradient>
+  </defs>
+
+  <rect x="2" y="2" width="1116" height="416" rx="16" fill="url(#bg-wf)" stroke="#CBD5E1" stroke-width="1.5"/>
+
+  <text x="36" y="40" class="font title">科研阅读与 AI 智能体双轨工作流</text>
+  <text x="36" y="61" class="font subtitle">网页读者端与 AI Agent 共享同一套多源索引、版本锁定的正文资源与持久化按需补齐队列</text>
+
+  <!-- Lane 1: Human Researcher -->
+  <rect x="28" y="84" width="1064" height="148" rx="12" fill="#EFF6FF" fill-opacity="0.55" stroke="#BFDBFE" stroke-width="1"/>
+  <text x="44" y="108" class="font lane-label" fill="#1D4ED8">轨道 A · 网页读者端工作流</text>
+
+  <!-- Step A1 -->
+  <g filter="url(#shadow)">
+    <rect x="44" y="122" width="232" height="94" rx="10" fill="#FFFFFF" stroke="#BFDBFE" stroke-width="1.2"/>
+    <circle cx="64" cy="142" r="10" fill="#2563EB"/>
+    <text x="64" y="146" text-anchor="middle" class="font step-num">1</text>
+    <text x="82" y="146" class="font step-title">多源统一检索</text>
+    <text x="56" y="168" class="font step-body">同框检索 IEEE、arXiv 与 CNKI</text>
+    <text x="56" y="185" class="font step-body">DOI / 编号精确直达与刊会筛选</text>
+    <text x="56" y="202" class="font step-body">支持正文段落检索（field=body）</text>
+  </g>
+
+  <!-- Step A2 -->
+  <g filter="url(#shadow)">
+    <rect x="308" y="122" width="232" height="94" rx="10" fill="#FFFFFF" stroke="#BFDBFE" stroke-width="1.2"/>
+    <circle cx="328" cy="142" r="10" fill="#2563EB"/>
+    <text x="328" y="146" text-anchor="middle" class="font step-num">2</text>
+    <text x="346" y="146" class="font step-title">详情与跨源互链</text>
+    <text x="320" y="168" class="font step-body">有序作者身份与分类关键词</text>
+    <text x="320" y="185" class="font step-body">IEEE ↔ arXiv 跨源版本互链</text>
+    <text x="320" y="202" class="font step-body">参考文献、论文与专利被引</text>
+  </g>
+
+  <!-- Step A3 -->
+  <g filter="url(#shadow)">
+    <rect x="572" y="122" width="232" height="94" rx="10" fill="#FFFFFF" stroke="#BFDBFE" stroke-width="1.2"/>
+    <circle cx="592" cy="142" r="10" fill="#2563EB"/>
+    <text x="592" y="146" text-anchor="middle" class="font step-num">3</text>
+    <text x="610" y="146" class="font step-title">增强正文阅读</text>
+    <text x="584" y="168" class="font step-body">KaTeX 数学公式与章节目录导航</text>
+    <text x="584" y="185" class="font step-body">插图查看器：缩放、旋转与导出</text>
+    <text x="584" y="202" class="font step-body">矢量 PDF 与多路径正文缓存</text>
+  </g>
+
+  <!-- Step A4 -->
+  <g filter="url(#shadow)">
+    <rect x="836" y="122" width="238" height="94" rx="10" fill="#FFFFFF" stroke="#BFDBFE" stroke-width="1.2"/>
+    <circle cx="856" cy="142" r="10" fill="#2563EB"/>
+    <text x="856" y="146" text-anchor="middle" class="font step-num">4</text>
+    <text x="874" y="146" class="font step-title">引用与收藏归档</text>
+    <text x="848" y="168" class="font step-body">BibTeX、IEEE 与 GB/T 7714 导出</text>
+    <text x="848" y="185" class="font step-body">账户登录、主题同步与个人收藏</text>
+    <text x="848" y="202" class="font step-body">经校验的收藏文献批量 ZIP 打包</text>
+  </g>
+
+  <path d="M 276 169 L 304 169" stroke="#2563EB" stroke-width="1.8" fill="none" marker-end="url(#arr-blue)"/>
+  <path d="M 540 169 L 568 169" stroke="#2563EB" stroke-width="1.8" fill="none" marker-end="url(#arr-blue)"/>
+  <path d="M 804 169 L 832 169" stroke="#2563EB" stroke-width="1.8" fill="none" marker-end="url(#arr-blue)"/>
+
+  <!-- Lane 2: AI Agent -->
+  <rect x="28" y="248" width="1064" height="148" rx="12" fill="#F5F3FF" fill-opacity="0.65" stroke="#DDD6FE" stroke-width="1"/>
+  <text x="44" y="272" class="font lane-label" fill="#6D28D9">轨道 B · AI Agent 与 MCP 接入工作流</text>
+
+  <!-- Step B1 -->
+  <g filter="url(#shadow)">
+    <rect x="44" y="286" width="232" height="94" rx="10" fill="#FFFFFF" stroke="#DDD6FE" stroke-width="1.2"/>
+    <circle cx="64" cy="306" r="10" fill="#7C3AED"/>
+    <text x="64" y="310" text-anchor="middle" class="font step-num">1</text>
+    <text x="82" y="310" class="font step-title">一键接入或安装</text>
+    <text x="56" y="332" class="font code">sh tools/install-skill --agent all</text>
+    <text x="56" y="350" class="font step-body">或在 MCP 客户端直连站点入口</text>
+    <text x="56" y="367" class="font code">/api/agent/v1/mcp</text>
+  </g>
+
+  <!-- Step B2 -->
+  <g filter="url(#shadow)">
+    <rect x="308" y="286" width="232" height="94" rx="10" fill="#FFFFFF" stroke="#DDD6FE" stroke-width="1.2"/>
+    <circle cx="328" cy="306" r="10" fill="#7C3AED"/>
+    <text x="328" y="310" text-anchor="middle" class="font step-num">2</text>
+    <text x="346" y="310" class="font step-title">发现与状态核验</text>
+    <text x="320" y="332" class="font step-body">跨三库统一检索并读取详情</text>
+    <text x="320" y="349" class="font step-body">查询 /capabilities 与资源状态</text>
+    <text x="320" y="366" class="font step-body">区分已缓存、待补齐与不可用</text>
+  </g>
+
+  <!-- Step B3 -->
+  <g filter="url(#shadow)">
+    <rect x="572" y="286" width="232" height="94" rx="10" fill="#FFFFFF" stroke="#DDD6FE" stroke-width="1.2"/>
+    <circle cx="592" cy="306" r="10" fill="#7C3AED"/>
+    <text x="592" y="310" text-anchor="middle" class="font step-num">3</text>
+    <text x="610" y="310" class="font step-title">按需补齐与回执</text>
+    <text x="584" y="332" class="font step-body">POST ensure 仅提交缺失资源</text>
+    <text x="584" y="349" class="font step-body">返回持久化回执，断线后可续查</text>
+    <text x="584" y="366" class="font step-body">只读 GET 轮询绝不重复入队</text>
+  </g>
+
+  <!-- Step B4 -->
+  <g filter="url(#shadow)">
+    <rect x="836" y="286" width="238" height="94" rx="10" fill="#FFFFFF" stroke="#DDD6FE" stroke-width="1.2"/>
+    <circle cx="856" cy="306" r="10" fill="#7C3AED"/>
+    <text x="856" y="310" text-anchor="middle" class="font step-num">4</text>
+    <text x="874" y="310" class="font step-title">版本锁定读取</text>
+    <text x="848" y="332" class="font step-body">游标分页读取 Markdown + TeX</text>
+    <text x="848" y="349" class="font step-body">保留 HTML 表格与论文插图资产</text>
+    <text x="848" y="366" class="font step-body">直下经签名校验的 PDF 与源码包</text>
+  </g>
+
+  <path d="M 276 333 L 304 333" stroke="#7C3AED" stroke-width="1.8" fill="none" marker-end="url(#arr-violet)"/>
+  <path d="M 540 333 L 568 333" stroke="#7C3AED" stroke-width="1.8" fill="none" marker-end="url(#arr-violet)"/>
+  <path d="M 804 333 L 832 333" stroke="#7C3AED" stroke-width="1.8" fill="none" marker-end="url(#arr-violet)"/>
+</svg>
