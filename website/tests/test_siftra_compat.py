@@ -222,17 +222,23 @@ def test_author_bridge_and_cnki_reader_accept_both_siftra_and_cirdc_identities(t
 
         def execute(self, sql, *args):
             self.queries.append(sql)
-            row = [{'application': self._app_name, 'schema_version': 4, 'instance_id': self._instance_id}]
+            row = [{'singleton': 1, 'application': self._app_name, 'schema_version': 4, 'instance_id': self._instance_id}]
             if 'siftra_identity' in sql:
                 if self._mode == 'siftra_only':
                     return row
+                if self._mode == 'multi_row':
+                    return [*row, {'singleton': 2, 'application': self._app_name, 'schema_version': 4, 'instance_id': self._instance_id}]
+                if self._mode == 'dual_table':
+                    return []
                 if self._mode == 'legacy_1146':
                     raise pymysql.err.ProgrammingError(1146, "Table 'db.siftra_identity' doesn't exist")
                 if self._mode == 'permission_denied':
                     raise pymysql.err.ProgrammingError(1142, 'SELECT command denied')
+                if self._mode == 'cursor_closed':
+                    raise pymysql.err.ProgrammingError('Cursor closed')
                 return []
             if 'cirdc_identity' in sql:
-                if self._mode in ('legacy_1146', 'legacy_mock_empty'):
+                if self._mode in ('legacy_1146', 'dual_table'):
                     return row
                 raise pymysql.err.ProgrammingError(1146, "Table 'db.cirdc_identity' doesn't exist")
             return []
@@ -245,7 +251,7 @@ def test_author_bridge_and_cnki_reader_accept_both_siftra_and_cirdc_identities(t
             return True
 
     monkeypatch.setattr(author_jobs, 'AuthorRepository', FakeRepo)
-    for mode in ('siftra_only', 'legacy_1146', 'legacy_mock_empty'):
+    for mode in ('siftra_only', 'legacy_1146'):
         for app_name in ('siftra', 'cirdc-pro'):
             created = []
 
@@ -262,29 +268,39 @@ def test_author_bridge_and_cnki_reader_accept_both_siftra_and_cirdc_identities(t
             bridge.repo = None
             with bridge.repository() as repo:
                 assert isinstance(repo, FakeRepo)
-            if mode == 'siftra_only':
-                assert len(created[0].queries) == 1 and 'siftra_identity' in created[0].queries[0]
-            else:
-                assert len(created[0].queries) == 2
-                assert 'siftra_identity' in created[0].queries[0]
-                assert 'cirdc_identity' in created[0].queries[1]
+            assert len(created[0].queries) == 2
+            assert 'siftra_identity' in created[0].queries[0]
+            assert 'cirdc_identity' in created[0].queries[1]
 
-    # Mismatched siftra_identity fails cleanly without falling back.
-    monkeypatch.setattr(author_jobs, 'Store', lambda _cfg: FakeStore('other-app', mode='siftra_only'))
+    # Dual identity tables (even if siftra_identity is empty) are rejected cleanly.
+    monkeypatch.setattr(author_jobs, 'Store', lambda _cfg: FakeStore('siftra', mode='dual_table'))
     bridge = object.__new__(author_jobs.Bridge)
     bridge.config = Config(tmp_path, tmp_path / 'state', {})
     bridge.expected_database_id = expected_uuid
     bridge.store = None
     bridge.repo = None
+    with pytest.raises(AuthorError, match='author_database_identity_ambiguous'):
+        with bridge.repository():
+            pass
+
+    # Multi-row siftra_identity is rejected cleanly.
+    monkeypatch.setattr(author_jobs, 'Store', lambda _cfg: FakeStore('siftra', mode='multi_row'))
     with pytest.raises(AuthorError, match='author_database_identity_mismatch'):
         with bridge.repository():
             pass
 
-    # Non-1146 ProgrammingError is never swallowed as a fallback.
-    monkeypatch.setattr(author_jobs, 'Store', lambda _cfg: FakeStore('siftra', mode='permission_denied'))
-    with pytest.raises(pymysql.err.ProgrammingError):
+    # Mismatched siftra_identity fails cleanly without falling back.
+    monkeypatch.setattr(author_jobs, 'Store', lambda _cfg: FakeStore('other-app', mode='siftra_only'))
+    with pytest.raises(AuthorError, match='author_database_identity_mismatch'):
         with bridge.repository():
             pass
+
+    # Non-1146 ProgrammingError (including string-only 'Cursor closed') is never swallowed.
+    for err_mode in ('permission_denied', 'cursor_closed'):
+        monkeypatch.setattr(author_jobs, 'Store', lambda _cfg, m=err_mode: FakeStore('siftra', mode=m))
+        with pytest.raises(pymysql.err.ProgrammingError):
+            with bridge.repository():
+                pass
 
     class FakeCursor:
         def __init__(self, app_name):

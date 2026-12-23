@@ -161,7 +161,7 @@ class Catalog:
                 identity = cur.fetchone()
                 if (
                     not identity
-                    or identity["application"] != "cirdc-arxiv"
+                    or identity["application"] not in ("siftra-arxiv", "cirdc-arxiv")
                     or identity["instance_id"] != self.config["database_id"]
                     or identity["schema_version"] != 1
                 ):

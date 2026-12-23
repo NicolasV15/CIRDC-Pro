@@ -179,7 +179,7 @@ def initialize(store, adopt=False):
         try:
             if (LEGACY_IDENTITY_TABLE and report.get('identity_table') == LEGACY_IDENTITY_TABLE
                     and not store.execute('SELECT 1 AS present FROM `' + LEGACY_IDENTITY_TABLE + '` LIMIT 1')):
-                store.execute('DROP TABLE `' + LEGACY_IDENTITY_TABLE + '`')
+                store.execute('RENAME TABLE `' + LEGACY_IDENTITY_TABLE + '` TO `' + IDENTITY_TABLE + '`')
             for statement in SCHEMA:
                 store.execute(statement)
             for version in (1, 2, MIGRATION_VERSION):

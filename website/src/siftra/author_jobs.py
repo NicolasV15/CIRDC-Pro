@@ -94,26 +94,29 @@ def connection_failure(error):
 
 def _table_missing_error(error):
     return (isinstance(error, pymysql.err.ProgrammingError)
-            and (not error.args or error.args[0] == 1146 or not isinstance(error.args[0], int)))
+            and bool(error.args) and type(error.args[0]) is int and error.args[0] == 1146)
+
+
+def _query_identity_table(store, table):
+    try:
+        rows = store.execute(f'SELECT singleton,application,schema_version,instance_id FROM {table} LIMIT 2')
+    except pymysql.err.ProgrammingError as error:
+        if _table_missing_error(error):
+            return False, []
+        raise
+    return True, rows
 
 
 def _read_identity_marker(store):
-    primary_exists = True
-    try:
-        marker = store.execute('SELECT application,schema_version,instance_id FROM siftra_identity WHERE singleton=1')
-    except pymysql.err.ProgrammingError as error:
-        if not _table_missing_error(error):
-            raise
-        primary_exists = False
-        marker = []
-    if marker:
-        return marker
-    try:
-        return store.execute('SELECT application,schema_version,instance_id FROM cirdc_identity WHERE singleton=1')
-    except pymysql.err.ProgrammingError as error:
-        if primary_exists and _table_missing_error(error):
-            return []
-        raise
+    primary_exists, primary_rows = _query_identity_table(store, 'siftra_identity')
+    legacy_exists, legacy_rows = _query_identity_table(store, 'cirdc_identity')
+    if primary_exists and legacy_exists:
+        raise AuthorError('author_database_identity_ambiguous')
+    if primary_exists:
+        return primary_rows
+    if legacy_exists:
+        return legacy_rows
+    return []
 
 
 class Bridge:
@@ -138,7 +141,8 @@ class Bridge:
         store = Store(self.config)
         try:
             marker = _read_identity_marker(store)
-            if (len(marker) != 1 or marker[0]['application'] not in ('siftra', 'cirdc-pro')
+            if (len(marker) != 1 or marker[0].get('singleton', 1) != 1
+                    or marker[0]['application'] not in ('siftra', 'cirdc-pro')
                     or marker[0]['schema_version'] != 4
                     or marker[0]['instance_id'] != self.expected_database_id):
                 raise AuthorError('author_database_identity_mismatch')

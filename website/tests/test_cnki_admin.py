@@ -27,6 +27,11 @@ def write_json(path, value):
 def clear_configuration(monkeypatch):
     monkeypatch.delenv('SIFTRA_CNKI_ADMIN_CONFIG', raising=False)
     monkeypatch.delenv('SIFTRA_CNKI_READER_CONFIG', raising=False)
+    monkeypatch.setattr(
+        cnki_admin,
+        '_systemd_show',
+        lambda unit, **_kw: {'LoadState': 'not-found', 'ActiveState': 'inactive', 'SubState': 'dead'},
+    )
 
 
 @pytest.fixture
@@ -505,7 +510,7 @@ def test_excel_exports_are_accepted_into_the_exports_lane(admin, configured, suf
     assert (inbox / 'exports' / filename).read_bytes() == b'workbook'
 
 
-def test_cnki_service_names_and_legacy_systemd_fallback(admin, configured):
+def test_cnki_service_names_and_legacy_systemd_fallback(admin, configured, monkeypatch):
     from types import SimpleNamespace
 
     assert cnki_admin.SERVICE == 'siftra-cnki-ingest.service'
@@ -513,16 +518,32 @@ def test_cnki_service_names_and_legacy_systemd_fallback(admin, configured):
     assert cnki_admin.COORDINATOR_SERVICE == 'siftra-cnki-coordinator.service'
     assert cnki_admin.LEGACY_COORDINATOR_SERVICE == 'cirdc-cnki-coordinator.service'
 
-    # Legacy snapshots from pre-rename units remain visible without blanking the admin view.
     client, _ = admin
     _, state, _, _ = configured
+
+    # Without snapshots, overview probes systemd and falls back to legacy cirdc-cnki-*.service when primary is not-found.
+    def _legacy_active_show(unit, **_kw):
+        if unit in ('cirdc-cnki-ingest.service', 'cirdc-cnki-coordinator.service'):
+            return {'LoadState': 'loaded', 'ActiveState': 'active', 'SubState': 'running'}
+        return {'LoadState': 'not-found', 'ActiveState': 'inactive', 'SubState': 'dead'}
+
+    monkeypatch.setattr(cnki_admin, '_systemd_show', _legacy_active_show)
+    probed_overview = client.get(BASE + '/overview').json()
+    assert probed_overview['heartbeat']['service'] == 'cirdc-cnki-ingest.service'
+    assert probed_overview['heartbeat']['status'] == 'active'
+    assert probed_overview['coordinator']['service'] == 'cirdc-cnki-coordinator.service'
+    assert probed_overview['coordinator']['status'] == 'active'
+
+    # Legacy snapshots from pre-rename units remain visible without blanking the admin view.
     write_json(state / 'ingest-heartbeat.json', {'service': 'cirdc-cnki-ingest.service', 'status': 'active'})
     write_json(state / 'coordinator-status.json', {'service': 'cirdc-cnki-coordinator.service', 'status': 'active'})
     overview = client.get(BASE + '/overview').json()
     assert overview['heartbeat']['service'] == 'cirdc-cnki-ingest.service'
     assert overview['coordinator']['service'] == 'cirdc-cnki-coordinator.service'
 
-    # Systemd query helper falls back to cirdc-cnki-*.service when siftra-cnki-*.service is not-found.
+    # Restore real _systemd_show to test runner behavior directly.
+    monkeypatch.undo()
+
     calls = []
 
     def fake_runner(units):
@@ -542,6 +563,16 @@ def test_cnki_service_names_and_legacy_systemd_fallback(admin, configured):
         'active_state': 'active', 'sub_state': 'running', 'status': 'active',
     }
     assert calls == ['siftra-cnki-ingest.service', 'cirdc-cnki-ingest.service']
+
+    # When systemctl fails (timeout/dbus error -> rc != 0), do NOT fall back to legacy or report not-found.
+    calls.clear()
+    err_probe = cnki_admin.query_service_status(
+        cnki_admin.SERVICE, cnki_admin.LEGACY_SERVICE,
+        runner=lambda cmd, **kw: (calls.append(cmd[3]), SimpleNamespace(returncode=1, stdout=''))[1],
+    )
+    assert err_probe['service'] == 'siftra-cnki-ingest.service'
+    assert err_probe['load_state'] == 'unknown'
+    assert calls == ['siftra-cnki-ingest.service']
 
     # When primary siftra-cnki-coordinator.service is loaded, it wins without querying legacy.
     calls.clear()

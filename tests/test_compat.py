@@ -271,6 +271,14 @@ class _FakeSchemaStore:
             table = tokens[5] if upper.startswith('CREATE TABLE IF NOT EXISTS ') else tokens[2]
             self.tables.add(table.strip('`'))
             return []
+        if upper.startswith('RENAME TABLE '):
+            parts = sql.split('`')
+            old_t, new_t = parts[1], parts[3]
+            self.tables.discard(old_t)
+            self.tables.add(new_t)
+            if old_t in self.identities:
+                self.identities[new_t] = self.identities.pop(old_t)
+            return []
         if upper.startswith('DROP TABLE '):
             table = sql.strip().split()[-1].strip('`')
             self.tables.discard(table)

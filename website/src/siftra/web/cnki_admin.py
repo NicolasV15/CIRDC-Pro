@@ -78,22 +78,37 @@ def _systemd_show(unit, *, user=True, runner=subprocess.run):
 
 
 def query_service_status(primary=SERVICE, legacy=LEGACY_SERVICE, *, user=True, runner=subprocess.run):
-    """Query a systemd unit, falling back to its legacy unit name during transition."""
+    """Query a systemd unit, falling back to its legacy unit only on explicit not-found."""
     candidates = (primary, legacy) if legacy and legacy != primary else (primary,)
-    for unit in candidates:
+    for index, unit in enumerate(candidates):
         props = _systemd_show(unit, user=user, runner=runner)
         if not props:
-            continue
-        load_state = props.get('LoadState', '')
-        if load_state and load_state != 'not-found':
-            active_state = props.get('ActiveState', '') or 'unknown'
             return {
                 'service': unit,
-                'load_state': load_state,
-                'active_state': active_state,
-                'sub_state': props.get('SubState', '') or None,
-                'status': active_state if active_state in ('active', 'activating', 'reloading') else 'offline',
+                'load_state': 'unknown',
+                'active_state': 'unknown',
+                'sub_state': None,
+                'status': 'offline',
             }
+        load_state = props.get('LoadState', '')
+        if load_state == 'not-found':
+            if index + 1 < len(candidates):
+                continue
+            return {
+                'service': primary,
+                'load_state': 'not-found',
+                'active_state': 'inactive',
+                'sub_state': None,
+                'status': 'offline',
+            }
+        active_state = props.get('ActiveState', '') or 'unknown'
+        return {
+            'service': unit,
+            'load_state': load_state or 'unknown',
+            'active_state': active_state,
+            'sub_state': props.get('SubState', '') or None,
+            'status': active_state if active_state in ('active', 'activating', 'reloading') else 'offline',
+        }
     return {
         'service': primary,
         'load_state': 'not-found',
@@ -236,8 +251,9 @@ def _heartbeat(inbox, state):
                            if isinstance(jobs, list) else [])
 
     processing = inbox / 'processing'
+    probed = query_service_status(SERVICE, LEGACY_SERVICE)
     return {
-        'service': SERVICE, 'status': 'offline', 'updated_at': None, 'heartbeat_epoch': None,
+        'service': probed['service'], 'status': probed['status'], 'updated_at': None, 'heartbeat_epoch': None,
         'inbox': {
             'exports_pending': _pending_count(inbox / 'exports'),
             'files_pending': _pending_count(inbox / 'files'),
@@ -269,8 +285,9 @@ def _count(value):
 def _coordinator(state):
     raw = _json_object(state / 'coordinator-status.json', limit=64 * 1024)
     if not raw:
+        probed = query_service_status(COORDINATOR_SERVICE, LEGACY_COORDINATOR_SERVICE)
         return {
-            'configured': False, 'service': COORDINATOR_SERVICE, 'status': 'offline',
+            'configured': False, 'service': probed['service'], 'status': probed['status'],
             'paused': False, 'updated_at': None, 'heartbeat_epoch': None, 'leases_active': 0,
             'totals': dict.fromkeys(COORDINATOR_TOTAL_FIELDS, 0), 'nodes': [],
             'fulltext': cnki_acquisition.queue_counts(None),
