@@ -28,10 +28,11 @@ def setup(tmp_path, monkeypatch):
     c.data_root.mkdir()
     s = Store(c)
     migration_rows = s.execute('SELECT * FROM schema_migrations')
-    identity_rows = s.execute('SELECT * FROM cirdc_identity')
+    identity_table = 'siftra_identity' if s.execute("SHOW TABLES LIKE 'siftra_identity'") else 'cirdc_identity'
+    identity_rows = s.execute('SELECT * FROM ' + identity_table)
     # Connection-local tables isolate fixtures from the existing metadata corpus and jobs.
     for table in ['schema_migrations', 'venues', 'papers', 'paper_files', 'manifests',
-                  'sync_cursors', 'runs', 'tasks', 'exports', 'cirdc_identity']:
+                  'sync_cursors', 'runs', 'tasks', 'exports', identity_table]:
         definition = s.execute('SHOW CREATE TABLE ' + table)[0]['Create Table']
         with s.db.cursor() as cursor:
             cursor.execute(definition.replace('CREATE TABLE', 'CREATE TEMPORARY TABLE', 1))
@@ -44,7 +45,7 @@ def setup(tmp_path, monkeypatch):
     # Seed only the connection-local contract markers; optional persistent tables
     # make an empty-template migration inappropriate for this fixture.
     with s.db.cursor() as cursor:
-        for table, rows in [('schema_migrations', migration_rows), ('cirdc_identity', identity_rows)]:
+        for table, rows in [('schema_migrations', migration_rows), (identity_table, identity_rows)]:
             columns = list(rows[0])
             cursor.executemany('INSERT INTO ' + table + '(' + ','.join(columns) + ') VALUES ('
                                + ','.join(['%s'] * len(columns)) + ')',
@@ -66,7 +67,8 @@ def setup(tmp_path, monkeypatch):
     (index / 'all_conferences.json').write_text('{}')
     service = Service(c, store=s)
     context = {'config': c, 'store': s, 'service': service, 'rows': rows,
-               'numbers': numbers, 'relative': relative, 'publication': publication, 'runs': []}
+               'numbers': numbers, 'relative': relative, 'publication': publication,
+               'identity_table': identity_table, 'runs': []}
     yield context
     # All test tables are connection-local, including deliberately malformed schemas.
     s.close()

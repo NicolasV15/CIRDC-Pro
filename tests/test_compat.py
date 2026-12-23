@@ -169,12 +169,19 @@ def test_metadata_provider_group_fallback_and_precedence(tmp_path, monkeypatch):
 class _FakeSchemaStore:
     """In-memory mock of Store queries used by schema.inspect() and schema.initialize()."""
 
-    def __init__(self, application=None, empty=False):
+    def __init__(self, application=None, empty=False, identity_table='siftra_identity', migrations=None):
         self.config = Config(Path('/tmp/data'), Path('/tmp/state'), {'database': 'test_db'})
         self._initializing = False
         self._schema_report = None
-        self.empty = empty
-        self.identity = (
+        if empty:
+            self.tables = set()
+        elif identity_table == 'both':
+            self.tables = set(schema.CORE_TABLES) | {'siftra_identity', 'cirdc_identity'}
+        elif identity_table is None:
+            self.tables = set(schema.CORE_TABLES)
+        else:
+            self.tables = set(schema.CORE_TABLES) | {identity_table}
+        marker = (
             None
             if empty or application is None
             else {
@@ -184,7 +191,17 @@ class _FakeSchemaStore:
                 'instance_id': str(uuid.uuid4()),
             }
         )
-        self.migrations = [] if empty else [1, 2, schema.MIGRATION_VERSION]
+        self.identities = {}
+        if marker is not None:
+            if identity_table == 'both':
+                self.identities['siftra_identity'] = [dict(marker)]
+                self.identities['cirdc_identity'] = [dict(marker)]
+            elif identity_table:
+                self.identities[identity_table] = [dict(marker)]
+        if migrations is not None:
+            self.migrations = list(migrations)
+        else:
+            self.migrations = [] if empty else [1, 2, schema.MIGRATION_VERSION]
         self.db = self
 
     def commit(self):
@@ -200,15 +217,18 @@ class _FakeSchemaStore:
             raise schema.SchemaError(report)
         return report
 
+    def _table_spec(self, table):
+        if table in ('siftra_identity', 'cirdc_identity'):
+            return schema.CONTRACT['tables']['siftra_identity']
+        return schema.CONTRACT['tables'][table]
+
     def execute(self, sql, params=()):
         upper = sql.strip().upper()
         if upper == 'SHOW FULL TABLES':
-            if self.empty:
-                return []
-            return [{'Tables_in_test_db': name, 'Table_type': 'BASE TABLE'} for name in schema.CONTRACT['tables']]
+            return [{'Tables_in_test_db': name, 'Table_type': 'BASE TABLE'} for name in sorted(self.tables)]
         if upper.startswith('SHOW COLUMNS FROM `'):
             table = sql.split('`')[1]
-            spec = schema.CONTRACT['tables'][table]['columns']
+            spec = self._table_spec(table)['columns']
             rows = []
             for field, col in spec.items():
                 rows.append({
@@ -221,7 +241,7 @@ class _FakeSchemaStore:
             return rows
         if upper.startswith('SHOW INDEX FROM `'):
             table = sql.split('`')[1]
-            spec = schema.CONTRACT['tables'][table]['indexes']
+            spec = self._table_spec(table)['indexes']
             rows = []
             for key_name, idx in spec.items():
                 for seq, (col_name, prefix) in enumerate(zip(idx['columns'], idx['prefixes']), 1):
@@ -238,48 +258,82 @@ class _FakeSchemaStore:
             return [{'Create Table': f'CREATE TABLE `{table}` () ENGINE=InnoDB DEFAULT CHARSET=utf8mb4'}]
         if upper.startswith('SELECT VERSION FROM SCHEMA_MIGRATIONS'):
             return [{'version': v} for v in sorted(set(self.migrations))]
-        if upper.startswith('SELECT SINGLETON,APPLICATION,SCHEMA_VERSION,INSTANCE_ID FROM CIRDC_IDENTITY'):
-            return [self.identity] if self.identity else []
+        if upper.startswith('SELECT SINGLETON,APPLICATION,SCHEMA_VERSION,INSTANCE_ID FROM '):
+            table = sql.strip().split()[-1].strip('`')
+            return list(self.identities.get(table, []))
+        if upper.startswith('SELECT 1 AS PRESENT FROM `'):
+            table = sql.split('`')[1]
+            if table in ('siftra_identity', 'cirdc_identity'):
+                return [{'present': 1}] if self.identities.get(table) else []
+            return []
         if upper.startswith('CREATE TABLE '):
-            self.empty = False
+            tokens = sql.replace('(', ' ').split()
+            table = tokens[5] if upper.startswith('CREATE TABLE IF NOT EXISTS ') else tokens[2]
+            self.tables.add(table.strip('`'))
+            return []
+        if upper.startswith('DROP TABLE '):
+            table = sql.strip().split()[-1].strip('`')
+            self.tables.discard(table)
+            self.identities.pop(table, None)
             return []
         if upper.startswith('INSERT IGNORE INTO SCHEMA_MIGRATIONS'):
             self.migrations.append(params[0])
             return []
-        if upper.startswith('INSERT INTO CIRDC_IDENTITY'):
-            self.identity = {
+        if upper.startswith('INSERT INTO SIFTRA_IDENTITY'):
+            self.identities['siftra_identity'] = [{
                 'singleton': params[0],
                 'application': params[1],
                 'schema_version': params[2],
                 'instance_id': params[3],
-            }
+            }]
             return []
         raise AssertionError(f'Unexpected SQL in fake store: {sql}')
 
 
+@pytest.mark.parametrize('identity_table', ['siftra_identity', 'cirdc_identity'])
 @pytest.mark.parametrize('application', ['siftra', 'cirdc-pro'])
-def test_cirdc_identity_accepts_both_siftra_and_legacy_cirdc_pro(application):
-    store = _FakeSchemaStore(application=application)
+def test_identity_tables_accept_both_siftra_and_legacy_cirdc_pro(identity_table, application):
+    store = _FakeSchemaStore(application=application, identity_table=identity_table)
     report = schema.inspect(store)
     assert report['state'] == 'ready'
     assert report['compatible'] is True
     assert report['identity']['application'] == application
+    assert report['extra_tables'] == []
 
 
-def test_cirdc_identity_rejects_unrelated_application():
-    store = _FakeSchemaStore(application='unrelated-app')
+@pytest.mark.parametrize('identity_table', ['siftra_identity', 'cirdc_identity'])
+def test_identity_table_rejects_unrelated_application(identity_table):
+    store = _FakeSchemaStore(application='unrelated-app', identity_table=identity_table)
     report = schema.inspect(store)
     assert report['state'] == 'incompatible'
     assert report['compatible'] is False
     assert any(issue['rule'] == 'application_identity' for issue in report['issues'])
 
 
-def test_db_init_writes_siftra_application_identity():
+def test_ambiguous_dual_identity_tables_are_rejected():
+    store = _FakeSchemaStore(application='siftra', identity_table='both')
+    report = schema.inspect(store)
+    assert report['state'] == 'incompatible'
+    assert report['compatible'] is False
+    assert {'table': 'siftra_identity', 'rule': 'ambiguous_identity_table'} in report['issues']
+
+
+def test_db_init_writes_siftra_identity_and_preserves_ready_legacy_db():
     store = _FakeSchemaStore(empty=True)
     report = schema.initialize(store)
     assert report['state'] == 'ready'
     assert report['compatible'] is True
     assert report['identity']['application'] == 'siftra'
+    assert 'siftra_identity' in store.tables
+    assert 'cirdc_identity' not in store.tables
+
+    legacy_store = _FakeSchemaStore(application='cirdc-pro', identity_table='cirdc_identity')
+    legacy_report = schema.initialize(legacy_store)
+    assert legacy_report['state'] == 'ready'
+    assert legacy_report['compatible'] is True
+    assert legacy_report['identity']['application'] == 'cirdc-pro'
+    assert 'cirdc_identity' in legacy_store.tables
+    assert 'siftra_identity' not in legacy_store.tables
 
 
 def test_store_lock_names_include_siftra_and_legacy_cirdc_locks(tmp_path):

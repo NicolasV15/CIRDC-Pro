@@ -4,13 +4,13 @@
 
 [schema.sql](schema.sql) contains `CREATE TABLE` statements only, with zero rows and zero deployment values. Provision your database and account outside this repository, import `schema.sql` using your database client, and then run `db-init`.
 
-`db-init` writes the runtime application identity and migration metadata while keeping all business tables empty. Never copy a `cirdc_identity` UUID from another database.
+`db-init` writes the runtime application identity and migration metadata while keeping all business tables empty. Never copy a `siftra_identity` UUID from another database.
 
 ## Tables
 
 | Table | Responsibility |
 | --- | --- |
-| `cirdc_identity` | Application identifier, schema version, and generated database UUID |
+| `siftra_identity` | Application identifier, schema version, and generated database UUID (legacy `cirdc_identity` tables remain silently supported for one release) |
 | `schema_migrations` | Applied migration versions |
 | `venues` | Journal and conference series catalog metadata |
 | `papers` | Article identifiers, bibliographic metadata, and field completion states |

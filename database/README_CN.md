@@ -4,13 +4,13 @@
 
 [schema.sql](schema.sql) 仅包含 `CREATE TABLE` 建表语句，不含任何数据行或部署配置。请在仓库外自行准备数据库与应用账户，使用数据库客户端导入 `schema.sql` 后，再执行 `db-init`。
 
-`db-init` 会在运行时写入应用身份与迁移版本元数据，所有业务表保持为空。切勿从其他数据库复制 `cirdc_identity` 的 UUID。
+`db-init` 会在运行时写入应用身份与迁移版本元数据，所有业务表保持为空。切勿从其他数据库复制 `siftra_identity` 的 UUID。
 
 ## 表结构清单
 
 | 表名 | 用途 |
 | --- | --- |
-| `cirdc_identity` | 应用标识、Schema 版本与自动生成的数据库 UUID |
+| `siftra_identity` | 应用标识、Schema 版本与自动生成的数据库 UUID（兼容既有旧库 `cirdc_identity` 表，无需立即迁移） |
 | `schema_migrations` | 已应用的数据库迁移版本记录 |
 | `venues` | 期刊与会议系列目录元数据 |
 | `papers` | 论文编号、基础文献元数据与字段补全状态 |

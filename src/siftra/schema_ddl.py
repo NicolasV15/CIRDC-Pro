@@ -35,7 +35,7 @@ SCHEMA = [
         path VARCHAR(512) NOT NULL, staged_path TEXT NOT NULL, digest CHAR(64) NOT NULL,
         status VARCHAR(24) NOT NULL DEFAULT 'pending', error LONGTEXT,
         UNIQUE KEY unique_export(run_id,path)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci""",
-    """CREATE TABLE IF NOT EXISTS cirdc_identity (
+    """CREATE TABLE IF NOT EXISTS siftra_identity (
     singleton TINYINT PRIMARY KEY, application VARCHAR(64) NOT NULL,
     schema_version INT NOT NULL, instance_id CHAR(36) NOT NULL,
     created_at TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP,

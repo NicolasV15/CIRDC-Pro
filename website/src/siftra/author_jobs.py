@@ -92,6 +92,30 @@ def connection_failure(error):
             error.args[0] in (2002, 2003, 2006, 2013, 2055))
 
 
+def _table_missing_error(error):
+    return (isinstance(error, pymysql.err.ProgrammingError)
+            and (not error.args or error.args[0] == 1146 or not isinstance(error.args[0], int)))
+
+
+def _read_identity_marker(store):
+    primary_exists = True
+    try:
+        marker = store.execute('SELECT application,schema_version,instance_id FROM siftra_identity WHERE singleton=1')
+    except pymysql.err.ProgrammingError as error:
+        if not _table_missing_error(error):
+            raise
+        primary_exists = False
+        marker = []
+    if marker:
+        return marker
+    try:
+        return store.execute('SELECT application,schema_version,instance_id FROM cirdc_identity WHERE singleton=1')
+    except pymysql.err.ProgrammingError as error:
+        if primary_exists and _table_missing_error(error):
+            return []
+        raise
+
+
 class Bridge:
     def __init__(self, settings):
         self.settings=settings
@@ -113,7 +137,7 @@ class Bridge:
             return
         store = Store(self.config)
         try:
-            marker = store.execute('SELECT application,schema_version,instance_id FROM cirdc_identity WHERE singleton=1')
+            marker = _read_identity_marker(store)
             if (len(marker) != 1 or marker[0]['application'] not in ('siftra', 'cirdc-pro')
                     or marker[0]['schema_version'] != 4
                     or marker[0]['instance_id'] != self.expected_database_id):

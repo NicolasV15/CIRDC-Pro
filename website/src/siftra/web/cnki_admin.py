@@ -9,6 +9,7 @@ import os
 import re
 import sqlite3
 import stat
+import subprocess
 import tempfile
 from contextlib import contextmanager
 from pathlib import Path
@@ -41,8 +42,10 @@ JOB_FIELDS = ('kind', 'filename', 'status', 'duration_ms', 'completed_at',
 ERROR_FIELDS = ('filename', 'kind', 'error_code', 'diagnostic', 'quarantined_at', 'sha256')
 INBOX_FIELDS = ('exports_pending', 'files_pending', 'processing_count', 'processed_today', 'quarantined_count')
 TOTAL_FIELDS = ('exports_processed', 'files_processed', 'records_ingested', 'bundles_built', 'quarantined_total')
-SERVICE = 'cirdc-cnki-ingest.service'
-COORDINATOR_SERVICE = 'cirdc-cnki-coordinator.service'
+SERVICE = 'siftra-cnki-ingest.service'
+LEGACY_SERVICE = 'cirdc-cnki-ingest.service'
+COORDINATOR_SERVICE = 'siftra-cnki-coordinator.service'
+LEGACY_COORDINATOR_SERVICE = 'cirdc-cnki-coordinator.service'
 COORDINATOR_TOTAL_FIELDS = ('batches_received', 'records_received', 'empty_shards_confirmed',
                             'split_shards_reported', 'challenge_pauses')
 COORDINATOR_NODE_STATES = ('idle', 'working', 'cooldown', 'challenge_paused', 'route_blocked', 'offline')
@@ -53,6 +56,51 @@ _SECRET_RE = re.compile(
     r"""|\bssh\s+[^\n"'<>]+|(?<![A-Za-z0-9._-])[\w.-]+@[\w.-]+"""
     r"""|\b(?:token|password|secret|cookie)\s*[:=]\s*[^\s,;}]+)"""
 )
+
+
+def _systemd_show(unit, *, user=True, runner=subprocess.run):
+    command = ['systemctl']
+    if user:
+        command.append('--user')
+    command.extend(['show', unit, '--property=LoadState,ActiveState,SubState', '--no-pager'])
+    try:
+        result = runner(command, capture_output=True, text=True, timeout=5, check=False)
+    except (OSError, subprocess.SubprocessError):
+        return None
+    if result.returncode != 0:
+        return None
+    props = {}
+    for line in (result.stdout or '').splitlines():
+        if '=' in line:
+            key, value = line.split('=', 1)
+            props[key.strip()] = value.strip()
+    return props or None
+
+
+def query_service_status(primary=SERVICE, legacy=LEGACY_SERVICE, *, user=True, runner=subprocess.run):
+    """Query a systemd unit, falling back to its legacy unit name during transition."""
+    candidates = (primary, legacy) if legacy and legacy != primary else (primary,)
+    for unit in candidates:
+        props = _systemd_show(unit, user=user, runner=runner)
+        if not props:
+            continue
+        load_state = props.get('LoadState', '')
+        if load_state and load_state != 'not-found':
+            active_state = props.get('ActiveState', '') or 'unknown'
+            return {
+                'service': unit,
+                'load_state': load_state,
+                'active_state': active_state,
+                'sub_state': props.get('SubState', '') or None,
+                'status': active_state if active_state in ('active', 'activating', 'reloading') else 'offline',
+            }
+    return {
+        'service': primary,
+        'load_state': 'not-found',
+        'active_state': 'inactive',
+        'sub_state': None,
+        'status': 'offline',
+    }
 
 
 def _json_object(path, *, limit=None):

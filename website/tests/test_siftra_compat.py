@@ -205,19 +205,36 @@ def test_legacy_skill_manifest_and_client_alias_and_unavailable_route(agent_site
 
 
 def test_author_bridge_and_cnki_reader_accept_both_siftra_and_cirdc_identities(tmp_path, monkeypatch):
+    import pymysql
     from siftra import author_jobs
+    from siftra.author_profiles import AuthorError
     from siftra.web import cnki
 
     expected_uuid = '11111111-1111-4111-8111-111111111111'
 
     class FakeStore:
-        def __init__(self, app_name):
+        def __init__(self, app_name, mode='siftra_only', instance_id=expected_uuid):
             self._app_name = app_name
+            self._mode = mode
+            self._instance_id = instance_id
+            self.queries = []
             self.db = SimpleNamespace(open=False, close=lambda: None)
 
         def execute(self, sql, *args):
+            self.queries.append(sql)
+            row = [{'application': self._app_name, 'schema_version': 4, 'instance_id': self._instance_id}]
+            if 'siftra_identity' in sql:
+                if self._mode == 'siftra_only':
+                    return row
+                if self._mode == 'legacy_1146':
+                    raise pymysql.err.ProgrammingError(1146, "Table 'db.siftra_identity' doesn't exist")
+                if self._mode == 'permission_denied':
+                    raise pymysql.err.ProgrammingError(1142, 'SELECT command denied')
+                return []
             if 'cirdc_identity' in sql:
-                return [{'application': self._app_name, 'schema_version': 4, 'instance_id': expected_uuid}]
+                if self._mode in ('legacy_1146', 'legacy_mock_empty'):
+                    return row
+                raise pymysql.err.ProgrammingError(1146, "Table 'db.cirdc_identity' doesn't exist")
             return []
 
     class FakeRepo:
@@ -228,15 +245,46 @@ def test_author_bridge_and_cnki_reader_accept_both_siftra_and_cirdc_identities(t
             return True
 
     monkeypatch.setattr(author_jobs, 'AuthorRepository', FakeRepo)
-    for app_name in ('siftra', 'cirdc-pro'):
-        monkeypatch.setattr(author_jobs, 'Store', lambda _cfg, a=app_name: FakeStore(a))
-        bridge = object.__new__(author_jobs.Bridge)
-        bridge.config = Config(tmp_path, tmp_path / 'state', {})
-        bridge.expected_database_id = expected_uuid
-        bridge.store = None
-        bridge.repo = None
-        with bridge.repository() as repo:
-            assert isinstance(repo, FakeRepo)
+    for mode in ('siftra_only', 'legacy_1146', 'legacy_mock_empty'):
+        for app_name in ('siftra', 'cirdc-pro'):
+            created = []
+
+            def make_store(_cfg, a=app_name, m=mode):
+                store = FakeStore(a, mode=m)
+                created.append(store)
+                return store
+
+            monkeypatch.setattr(author_jobs, 'Store', make_store)
+            bridge = object.__new__(author_jobs.Bridge)
+            bridge.config = Config(tmp_path, tmp_path / 'state', {})
+            bridge.expected_database_id = expected_uuid
+            bridge.store = None
+            bridge.repo = None
+            with bridge.repository() as repo:
+                assert isinstance(repo, FakeRepo)
+            if mode == 'siftra_only':
+                assert len(created[0].queries) == 1 and 'siftra_identity' in created[0].queries[0]
+            else:
+                assert len(created[0].queries) == 2
+                assert 'siftra_identity' in created[0].queries[0]
+                assert 'cirdc_identity' in created[0].queries[1]
+
+    # Mismatched siftra_identity fails cleanly without falling back.
+    monkeypatch.setattr(author_jobs, 'Store', lambda _cfg: FakeStore('other-app', mode='siftra_only'))
+    bridge = object.__new__(author_jobs.Bridge)
+    bridge.config = Config(tmp_path, tmp_path / 'state', {})
+    bridge.expected_database_id = expected_uuid
+    bridge.store = None
+    bridge.repo = None
+    with pytest.raises(AuthorError, match='author_database_identity_mismatch'):
+        with bridge.repository():
+            pass
+
+    # Non-1146 ProgrammingError is never swallowed as a fallback.
+    monkeypatch.setattr(author_jobs, 'Store', lambda _cfg: FakeStore('siftra', mode='permission_denied'))
+    with pytest.raises(pymysql.err.ProgrammingError):
+        with bridge.repository():
+            pass
 
     class FakeCursor:
         def __init__(self, app_name):

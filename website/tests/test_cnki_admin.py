@@ -144,7 +144,7 @@ def test_overview_reads_worker_files_and_filters_private_fields(admin, configure
          'records': 7, 'shards': ['CDFD/CLC/TN30/2026', str(raw / 'private')], 'source': str(inbox)}
     ] * 21
     write_json(state / 'ingest-heartbeat.json', {
-        'service': 'cirdc-cnki-ingest.service', 'status': 'active', 'updated_at': '2026-11-18T03:00:00Z',
+        'service': 'siftra-cnki-ingest.service', 'status': 'active', 'updated_at': '2026-11-18T03:00:00Z',
         'heartbeat_epoch': 1, 'inbox': {'exports_pending': 3, 'processing_count': 2, 'path': str(state)},
         'totals': {'exports_processed': 9, 'records_ingested': 31, 'path': str(raw)},
         'backpressure': {'active': False, 'last_error': f'Cannot open {raw / "file with spaces"}'},
@@ -224,12 +224,13 @@ def test_overview_defaults_when_coordinator_snapshot_is_unavailable(admin, confi
     result = client.get(BASE + '/overview')
     assert result.status_code == 200
     assert result.json()['coordinator'] == {
-        'configured': False, 'service': 'cirdc-cnki-coordinator.service', 'status': 'offline',
+        'configured': False, 'service': 'siftra-cnki-coordinator.service', 'status': 'offline',
         'paused': False, 'updated_at': None, 'heartbeat_epoch': None, 'leases_active': 0,
         'totals': {'batches_received': 0, 'records_received': 0, 'empty_shards_confirmed': 0,
                    'split_shards_reported': 0, 'challenge_pauses': 0},
         'nodes': [], 'fulltext': dict.fromkeys(cnki_admin.cnki_acquisition.COUNT_FIELDS, 0),
     }
+    assert result.json()['heartbeat']['service'] == 'siftra-cnki-ingest.service'
     if content is None:
         assert not state.exists()
 
@@ -241,7 +242,7 @@ def test_overview_reads_current_three_node_coordinator_snapshot(admin, configure
     totals = {'batches_received': 18, 'records_received': 4120, 'empty_shards_confirmed': 9,
               'split_shards_reported': 1, 'challenge_pauses': 1}
     value = {
-        'service': 'cirdc-cnki-coordinator.service', 'status': 'active', 'paused': False,
+        'service': 'siftra-cnki-coordinator.service', 'status': 'active', 'paused': False,
         'updated_at': '2026-11-28T08:20:00Z', 'heartbeat_epoch': 1795854000.0,
         'leases_active': 2, 'totals': totals,
         'fulltext': {**dict.fromkeys(cnki_admin.cnki_acquisition.COUNT_FIELDS, 0), 'queued': 2, 'ready_total': 3},
@@ -502,3 +503,63 @@ def test_excel_exports_are_accepted_into_the_exports_lane(admin, configured, suf
     response = post_chunk(admin, filename, data=b'workbook')
     assert response.status_code == 201
     assert (inbox / 'exports' / filename).read_bytes() == b'workbook'
+
+
+def test_cnki_service_names_and_legacy_systemd_fallback(admin, configured):
+    from types import SimpleNamespace
+
+    assert cnki_admin.SERVICE == 'siftra-cnki-ingest.service'
+    assert cnki_admin.LEGACY_SERVICE == 'cirdc-cnki-ingest.service'
+    assert cnki_admin.COORDINATOR_SERVICE == 'siftra-cnki-coordinator.service'
+    assert cnki_admin.LEGACY_COORDINATOR_SERVICE == 'cirdc-cnki-coordinator.service'
+
+    # Legacy snapshots from pre-rename units remain visible without blanking the admin view.
+    client, _ = admin
+    _, state, _, _ = configured
+    write_json(state / 'ingest-heartbeat.json', {'service': 'cirdc-cnki-ingest.service', 'status': 'active'})
+    write_json(state / 'coordinator-status.json', {'service': 'cirdc-cnki-coordinator.service', 'status': 'active'})
+    overview = client.get(BASE + '/overview').json()
+    assert overview['heartbeat']['service'] == 'cirdc-cnki-ingest.service'
+    assert overview['coordinator']['service'] == 'cirdc-cnki-coordinator.service'
+
+    # Systemd query helper falls back to cirdc-cnki-*.service when siftra-cnki-*.service is not-found.
+    calls = []
+
+    def fake_runner(units):
+        def _run(cmd, **kwargs):
+            unit = cmd[3] if '--user' in cmd else cmd[2]
+            calls.append(unit)
+            stdout = units.get(unit, 'LoadState=not-found\nActiveState=inactive\nSubState=dead\n')
+            return SimpleNamespace(returncode=0, stdout=stdout)
+        return _run
+
+    fallback = cnki_admin.query_service_status(
+        cnki_admin.SERVICE, cnki_admin.LEGACY_SERVICE,
+        runner=fake_runner({'cirdc-cnki-ingest.service': 'LoadState=loaded\nActiveState=active\nSubState=running\n'}),
+    )
+    assert fallback == {
+        'service': 'cirdc-cnki-ingest.service', 'load_state': 'loaded',
+        'active_state': 'active', 'sub_state': 'running', 'status': 'active',
+    }
+    assert calls == ['siftra-cnki-ingest.service', 'cirdc-cnki-ingest.service']
+
+    # When primary siftra-cnki-coordinator.service is loaded, it wins without querying legacy.
+    calls.clear()
+    primary = cnki_admin.query_service_status(
+        cnki_admin.COORDINATOR_SERVICE, cnki_admin.LEGACY_COORDINATOR_SERVICE,
+        runner=fake_runner({
+            'siftra-cnki-coordinator.service': 'LoadState=loaded\nActiveState=active\nSubState=running\n',
+            'cirdc-cnki-coordinator.service': 'LoadState=loaded\nActiveState=active\nSubState=running\n',
+        }),
+    )
+    assert primary['service'] == 'siftra-cnki-coordinator.service'
+    assert primary['status'] == 'active'
+    assert calls == ['siftra-cnki-coordinator.service']
+
+    # When neither unit is loaded, report offline under the primary service name.
+    absent = cnki_admin.query_service_status(
+        cnki_admin.COORDINATOR_SERVICE, cnki_admin.LEGACY_COORDINATOR_SERVICE,
+        runner=fake_runner({}),
+    )
+    assert absent['service'] == 'siftra-cnki-coordinator.service'
+    assert absent['status'] == 'offline'
