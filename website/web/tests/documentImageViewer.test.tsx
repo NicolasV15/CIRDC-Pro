@@ -196,26 +196,26 @@ test('the backdrop switcher offers theme-following, presets and a custom colour,
  await click(dark);
  expect(dialog.dataset.backdrop).toBe('dark');expect(dialog.dataset.viewerTone).toBe('dark');
  expect(dark.getAttribute('aria-pressed')).toBe('true');expect(white.getAttribute('aria-pressed')).toBe('false');
- expect(localStorage.getItem('cirdc.image-viewer.backdrop')).toBe('dark');
+ expect(localStorage.getItem('siftra.image-viewer.backdrop')).toBe('dark');
  await click(gray);expect(dialog.dataset.backdrop).toBe('gray');expect(dialog.dataset.viewerTone).toBe('light');
  // A light custom colour keeps dark controls; a deep one switches to light controls.
  await pickColor('#f5e6c8');
  expect(dialog.dataset.backdropChoice).toBe('custom');expect(dialog.dataset.backdrop).toBe('custom');expect(dialog.dataset.viewerTone).toBe('light');
  expect(dialog.style.getPropertyValue('--viewer-bg')).toBe('#f5e6c8');expect(dialog.style.getPropertyValue('--viewer-mat')).toBe('#f5e6c8');
  expect($('.doc-viewer-custom')?.classList.contains('is-active')).toBe(true);
- expect(localStorage.getItem('cirdc.image-viewer.backdrop')).toBe('#f5e6c8');
+ expect(localStorage.getItem('siftra.image-viewer.backdrop')).toBe('#f5e6c8');
  await pickColor('#3a1f5d');
  expect(dialog.dataset.viewerTone).toBe('dark');expect(dialog.style.getPropertyValue('--viewer-ink')).toBe('#ffffff');
  // Following the theme tracks the page's light/dark scheme live.
  await click(auto);
- expect(auto.getAttribute('aria-pressed')).toBe('true');expect(localStorage.getItem('cirdc.image-viewer.backdrop')).toBe('auto');
+ expect(auto.getAttribute('aria-pressed')).toBe('true');expect(localStorage.getItem('siftra.image-viewer.backdrop')).toBe('auto');
  expect(dialog.dataset.backdropChoice).toBe('auto');expect(dialog.dataset.viewerTone).toBe('light');
  await act(async()=>{document.documentElement.style.colorScheme='dark';await new Promise(resolve=>setTimeout(resolve,0));});
  expect(dialog.dataset.viewerTone).toBe('dark');
 });
 
 test('the viewer opens with the stored custom colour',async()=>{
- localStorage.setItem('cirdc.image-viewer.backdrop','#1A2B3C');
+ localStorage.setItem('siftra.image-viewer.backdrop','#1A2B3C');
  await renderViewer(0);
  const dialog=$<HTMLDialogElement>('dialog.doc-viewer')!;
  expect(dialog.dataset.backdrop).toBe('custom');expect(dialog.dataset.viewerTone).toBe('dark');

@@ -1,4 +1,4 @@
--- Optional author schema v1. Initialize using cirdc author init.
+-- Optional author schema v1. Initialize using siftra author init.
 -- Does not advance schema_migrations or modify papers.
 CREATE TABLE authors (
   `source` varchar(16) COLLATE utf8mb4_bin NOT NULL,

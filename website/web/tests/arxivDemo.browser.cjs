@@ -2,12 +2,12 @@
 const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 const assert=require('node:assert/strict'),fs=require('node:fs/promises'),path=require('node:path'),crypto=require('node:crypto');
 (async()=>{
- const origin=process.env.CIRDC_DEMO_ORIGIN;if(!origin)throw Error('Set CIRDC_DEMO_ORIGIN to the standalone demo URL');
+ const origin=(process.env.SIFTRA_DEMO_ORIGIN||process.env.CIRDC_DEMO_ORIGIN);if(!origin)throw Error('Set SIFTRA_DEMO_ORIGIN to the standalone demo URL');
  const about=await fetch(origin+'/api/demo').then(r=>r.json());assert.equal(about.offline,true);
  const browser=await chromium.launch({headless:true,...(process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE?{executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE}:{})});
  try{for(const width of [1440,390,320]){
   const context=await browser.newContext({viewport:{width,height:1000},acceptDownloads:true});
-  await context.addInitScript(()=>localStorage.setItem('cirdc.ui.language','zh'));
+  await context.addInitScript(()=>localStorage.setItem('siftra.ui.language','zh'));
   const page=await context.newPage(),errors=[],writes=[],external=[];
   page.on('pageerror',e=>errors.push(e.message));page.on('request',r=>{if(!['GET','HEAD'].includes(r.method()))writes.push(r.url());});
   await context.route('**/*',route=>{if(new URL(route.request().url()).origin!==new URL(origin).origin){external.push(route.request().url());return route.abort();}return route.continue();});
@@ -30,7 +30,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs/promises'),path=r
   const manifest=JSON.parse(await fs.readFile(path.resolve(__dirname,'../../demo/arxiv/manifest.json'),'utf8'));
   assert.equal(crypto.createHash('sha256').update(bytes).digest('hex'),manifest.files.find(f=>f.attachment).sha256);
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'real body overflows at '+width);
-  if(process.env.CIRDC_BROWSER_OUTPUT){await fs.mkdir(process.env.CIRDC_BROWSER_OUTPUT,{recursive:true});await page.screenshot({path:path.join(process.env.CIRDC_BROWSER_OUTPUT,'arxiv-demo-'+width+'.png')});}
+  if((process.env.SIFTRA_BROWSER_OUTPUT||process.env.CIRDC_BROWSER_OUTPUT)){await fs.mkdir((process.env.SIFTRA_BROWSER_OUTPUT||process.env.CIRDC_BROWSER_OUTPUT),{recursive:true});await page.screenshot({path:path.join((process.env.SIFTRA_BROWSER_OUTPUT||process.env.CIRDC_BROWSER_OUTPUT),'arxiv-demo-'+width+'.png')});}
   await page.goto(origin+'/?sources=ieee');await page.locator('.paper-row').nth(2).waitFor();assert.equal(await page.locator('.paper-row').count(),3);
   assert.deepEqual(errors,[]);assert.deepEqual(writes,[]);assert.deepEqual(external,[]);
   console.log(JSON.stringify({width,realArxiv:43,realIEEE:3,pagination:true,citation:true,versionHistory:true,realBody:true,htmlHash:true,acquisitions:0,missingImages:4}));

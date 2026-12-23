@@ -5,7 +5,7 @@ import pytest
 from starlette.applications import Starlette
 from starlette.testclient import TestClient
 
-from cirdc.web.arxiv import Catalog, resolve, routes
+from siftra.web.arxiv import Catalog, resolve, routes
 
 
 def test_identifiers_and_versions():
@@ -313,7 +313,7 @@ def test_papers_by_ids_batches_versions_and_skips_empty():
 
 
 def test_connection_caches_arxiv_identity_within_ttl_and_never_caches_failures(monkeypatch):
-    import cirdc.web.arxiv as arxiv_mod
+    import siftra.web.arxiv as arxiv_mod
 
     now = [1000.0]
     monkeypatch.setattr(arxiv_mod.time, "monotonic", lambda: now[0])

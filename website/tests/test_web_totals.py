@@ -2,8 +2,8 @@ from contextlib import closing
 
 import pytest
 
-from cirdc.web.index import put_rows, search
-from cirdc.web.settings import connect
+from siftra.web.index import put_rows, search
+from siftra.web.settings import connect
 from test_web import website as website
 
 

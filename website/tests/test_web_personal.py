@@ -13,11 +13,11 @@ from starlette.responses import JSONResponse, Response, StreamingResponse
 from starlette.routing import Route
 from starlette.testclient import TestClient
 
-import cirdc.web.app as web_app
-from cirdc.web.app import create_app
-from cirdc.web.auth import Accounts
-from cirdc.web.personal import ARCHIVE_SECONDS, Directory
-from cirdc.web.settings import connect
+import siftra.web.app as web_app
+from siftra.web.app import create_app
+from siftra.web.auth import Accounts
+from siftra.web.personal import ARCHIVE_SECONDS, Directory
+from siftra.web.settings import connect
 from test_web import website as website  # noqa: F401 - shared fixture
 from test_cnki_reader import cnki_catalog as cnki_catalog  # noqa: PLC0414
 from test_cnki_resources_web import reading as reading  # noqa: PLC0414
@@ -193,7 +193,7 @@ def test_settings_are_per_account_validated_and_merged(site):
 def test_theme_and_font_ids_match_the_frontend_catalog():
     import re
     from pathlib import Path
-    from cirdc.web.personal import DARK_THEMES, FONTS, LIGHT_THEMES, THEMES
+    from siftra.web.personal import DARK_THEMES, FONTS, LIGHT_THEMES, THEMES
     source = (Path(__file__).parents[1] / 'web/src/themeCatalog.ts').read_text()
     theme_block = re.search(r'export const themeSpecs=\[(.*?)\] as const;', source, re.S).group(1)
     font_block = re.search(r'export const fontSpecs=\[(.*?)\] as const;', source, re.S).group(1)
@@ -263,7 +263,7 @@ def test_cnki_archives_obey_reader_guard_and_package_favorites(website, reading,
     catalog, _, bundle, _ = reading
     profile = tmp_path / 'reader.json'
     profile.write_text(json.dumps(catalog.config))
-    monkeypatch.setenv('CIRDC_CNKI_READER_CONFIG', str(profile))
+    monkeypatch.setenv('SIFTRA_CNKI_READER_CONFIG', str(profile))
     app = create_app(website, resource_providers=Provider(), reader_auth='public')
     endpoint = '/api/resources/cnki/archives'
     same_origin = {'Origin': ORIGIN}
@@ -369,7 +369,7 @@ def test_site_directory_accepts_existing_provider_pdf_media_type():
 
 
 def test_site_directory_and_personal_batch_verify_and_annotate(reading):
-    from cirdc.web.personal import LATEST, Personal
+    from siftra.web.personal import LATEST, Personal
 
     cnki_catalog_fixture, _, _, _ = reading
     # Real cnki.Catalog.papers_by_ids batches lookup in one query and skips missing/invalid ids.

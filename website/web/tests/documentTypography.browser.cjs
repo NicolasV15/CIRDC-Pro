@@ -1,7 +1,7 @@
 /* Semantic arXiv typography in the shared reader; no source acquisition. */
 const fs=require('node:fs/promises'),path=require('node:path'),assert=require('node:assert/strict');
 const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
-const root=path.resolve(__dirname,'../../src/cirdc/web/static'),origin='http://typography-fixture.test';
+const root=path.resolve(__dirname,'../../src/siftra/web/static'),origin='http://typography-fixture.test';
 const types={'.html':'text/html','.js':'text/javascript','.css':'text/css','.woff2':'font/woff2','.woff':'font/woff','.ttf':'font/ttf'};
 const tex=String.raw`x^{2}+y^{2}=z^{2}`;
 const body='<article class="ltx_document"><h1 id="title" class="ltx_title ltx_title_document">Paper title</h1><div class="ltx_authors">A. Author</div><div class="ltx_dates">2026-11-13</div><div class="ltx_abstract"><h6 id="abstract" class="ltx_title ltx_title_abstract">Abstract</h6><p id="abstract-p">Original abstract text.</p></div><h6 class="ltx_title ltx_title_keywords">Keywords</h6><section><h2 id="section">I. Introduction</h2><p id="prose">Original paragraph text.</p><p><span class="doc-math" data-copy-tex="'+tex+'">'+tex+'</span></p><figure><figcaption>Figure 1: Original caption.</figcaption></figure></section></article>';

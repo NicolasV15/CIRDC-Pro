@@ -17,7 +17,7 @@ import httpx
 from mcp import ClientSession
 from mcp.client.streamable_http import streamable_http_client
 
-from cirdc.web.app import create_app
+from siftra.web.app import create_app
 from test_agent import agent_site, website  # noqa: F401
 
 
@@ -44,8 +44,8 @@ def serve(app):
 
 @pytest.fixture
 def client_script(tmp_path):
-    source = Path(__file__).parents[1] / '.agents/skills/cirdc-research/scripts/cirdc_client.py'
-    target = tmp_path / 'cirdc_client.py'
+    source = Path(__file__).parents[1] / '.agents/skills/siftra-research/scripts/siftra_client.py'
+    target = tmp_path / 'siftra_client.py'
     shutil.copyfile(source, target)
     return target
 
@@ -81,7 +81,7 @@ def test_standalone_http_helper_acquire_resume_read_download(agent_site, client_
 def test_hosted_mcp_real_http_workflow(agent_site, tmp_path, monkeypatch):
     import sqlite3
     path = tmp_path / 'mcp-visits.sqlite'
-    monkeypatch.setenv('CIRDC_WEB_VISITS_FILE', str(path))
+    monkeypatch.setenv('SIFTRA_WEB_VISITS_FILE', str(path))
     config, provider, resources = agent_site
     with serve(create_app(config, resource_providers=resources, reader_auth='required')) as origin:
         async def exercise():
@@ -105,7 +105,7 @@ def test_hosted_mcp_real_http_workflow(agent_site, tmp_path, monkeypatch):
                     capabilities = await call('capabilities')
                     assert capabilities['authentication'] == 'none'
                     assert capabilities['mcp_url'] == origin + '/api/agent/v1/mcp'
-                    skill = await session.read_resource('cirdc://research/skill')
+                    skill = await session.read_resource('siftra://research/skill')
                     assert 'next_cursor' in skill.contents[0].text
                     assert (await call('search_papers', {'query': 'RF'}))['items']
                     receipt = await call('ensure_resources', {'number': '100', 'resources': ['content', 'pdf'], 'wait_seconds': 0})

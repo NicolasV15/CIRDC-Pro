@@ -1,5 +1,5 @@
 import pytest
-from cirdc.web.agent_documents import DocumentError, page_document
+from siftra.web.agent_documents import DocumentError, page_document
 
 
 def document(html, version='v1'):

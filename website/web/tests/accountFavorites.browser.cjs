@@ -1,11 +1,11 @@
 /* Register → sign in → save favorites → select → download ZIP → settings → sign out, against the offline demo
  * (`sh tools/web demo`). Accounts are the demo's isolated store; PDFs are labelled test material except the
- * packaged real 2611.14519v1 file. Set CIRDC_DEMO_ORIGIN, PLAYWRIGHT_MODULE and optionally
+ * packaged real 2611.14519v1 file. Set SIFTRA_DEMO_ORIGIN, PLAYWRIGHT_MODULE and optionally
  * PLAYWRIGHT_CHROMIUM_EXECUTABLE. One account is registered per run; registration allows five per address and hour,
  * so start the demo with a fresh `--state` folder when rerunning often. */
 const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 const assert=require('node:assert/strict'),crypto=require('node:crypto'),fs=require('node:fs/promises'),path=require('node:path'),zlib=require('node:zlib');
-const origin=process.env.CIRDC_DEMO_ORIGIN;
+const origin=(process.env.SIFTRA_DEMO_ORIGIN||process.env.CIRDC_DEMO_ORIGIN);
 function entries(zip){ // Minimal reader for the stored (uncompressed) ZIP the server writes.
  const files={};let at=zip.lastIndexOf(Buffer.from([0x50,0x4b,0x05,0x06]));const count=zip.readUInt16LE(at+10);let pos=zip.readUInt32LE(at+16);
  for(let i=0;i<count;i++){const method=zip.readUInt16LE(pos+10),size=zip.readUInt32LE(pos+20),nameLength=zip.readUInt16LE(pos+28),extra=zip.readUInt16LE(pos+30),comment=zip.readUInt16LE(pos+32),local=zip.readUInt32LE(pos+42),name=zip.subarray(pos+46,pos+46+nameLength).toString();
@@ -13,13 +13,13 @@ function entries(zip){ // Minimal reader for the stored (uncompressed) ZIP the s
  return files;
 }
 (async()=>{
- if(!origin)throw Error('Set CIRDC_DEMO_ORIGIN to the standalone demo URL');
+ if(!origin)throw Error('Set SIFTRA_DEMO_ORIGIN to the standalone demo URL');
  const browser=await chromium.launch({headless:true,...(process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE?{executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE}:{})});
  const name='flow-'+crypto.randomBytes(3).toString('hex'),password='flow-password-'+crypto.randomBytes(4).toString('hex'),reports=[];
  const sources=[];
  try{for(const [index,width] of [1440,390,320].entries()){
   const context=await browser.newContext({viewport:{width,height:900},acceptDownloads:true});
-  await context.addInitScript(()=>{if(!localStorage.getItem('cirdc.ui.language'))localStorage.setItem('cirdc.ui.language','zh');});
+  await context.addInitScript(()=>{if(!localStorage.getItem('siftra.ui.language'))localStorage.setItem('siftra.ui.language','zh');});
   const page=await context.newPage(),errors=[],writes=[];
   page.on('pageerror',e=>errors.push(e.message));
   context.on('request',r=>{if(r.method()!=='GET'&&r.method()!=='HEAD')writes.push(r.method()+' '+new URL(r.url()).pathname);});
@@ -109,7 +109,7 @@ function entries(zip){ // Minimal reader for the stored (uncompressed) ZIP the s
   }
   await page.reload();await page.locator('.account-page').waitFor();await page.waitForFunction(()=>document.documentElement.dataset.theme==='midnight');
   assert.equal(await page.evaluate(()=>document.documentElement.lang),'en');
-  assert.equal(await page.evaluate(()=>localStorage.getItem('cirdc.ui.theme.v1')),null);
+  assert.equal(await page.evaluate(()=>localStorage.getItem('siftra.ui.theme.v1')),null);
   await page.getByRole('button',{name:'Sign out'}).click();await page.waitForURL(u=>new URL(u).pathname==='/');
   await page.waitForFunction(()=>document.documentElement.dataset.theme!=='midnight');
   assert.equal(await page.evaluate(()=>document.documentElement.lang),'zh-CN');

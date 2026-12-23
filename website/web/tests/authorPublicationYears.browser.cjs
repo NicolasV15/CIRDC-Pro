@@ -3,12 +3,12 @@ const fs=require('node:fs/promises'),path=require('node:path'),assert=require('n
 const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 /** Phones keep the language switch in the header menu. */
 async function chooseLanguage(page,name){const menu=page.locator('.header-more-trigger');if(await menu.isVisible())await menu.click();await page.locator('.app-header .language-switch').getByRole('button',{name,exact:true}).click();}
-const root=path.resolve(__dirname,'../../src/cirdc/web/static'),origin='http://author-years.test';
+const root=path.resolve(__dirname,'../../src/siftra/web/static'),origin='http://author-years.test';
 const initial=[{name:'2028',num_records:6},{name:'2020',num_records:0},{name:'2024',num_records:null},{name:'2026',num_records:12},{name:'2021',num_records:3}];
 (async()=>{const browser=await chromium.launch({headless:true,executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE}),reports=[];
 try{for(const width of [1440,390,320]){
  const context=await browser.newContext({viewport:{width,height:960},isMobile:width<500,hasTouch:width<500,colorScheme:width===320?'dark':'light'});let years=initial,reads=0;const blocked=[],errors=[];
- await context.addInitScript(()=>localStorage.setItem('cirdc.ui.language','zh'));
+ await context.addInitScript(()=>localStorage.setItem('siftra.ui.language','zh'));
  await context.route('**/*',async route=>{const req=route.request(),url=new URL(req.url()),p=url.pathname;
   if(req.method()!=='GET'||url.origin!==origin){blocked.push(req.method()+' '+p);return route.abort();}
   if(p==='/authors/ieee/123')return route.fulfill({contentType:'text/html',body:await fs.readFile(root+'/index.html')});
@@ -30,7 +30,7 @@ try{for(const width of [1440,390,320]){
  assert.equal(heights[0],0);assert(Math.abs(heights[1]-heights[3]/4)<1);assert(Math.abs(heights[4]-heights[3]/2)<1);
  assert((await columns().nth(2).getAttribute('aria-label')).includes('来源未提供'));assert.equal(await section().locator('table').count(),0);
  const colors=[];for(const theme of ['classic-green','plain-white','graphite','paper','midnight','lavender']){await page.evaluate(value=>document.documentElement.dataset.theme=value,theme);colors.push(await columns().nth(3).locator('.author-year-bar').evaluate(el=>getComputedStyle(el).backgroundColor));assert(!await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth));}
- assert(new Set(colors).size>1);if(process.env.CIRDC_BROWSER_OUTPUT){await section().scrollIntoViewIfNeeded();await section().screenshot({path:path.join(process.env.CIRDC_BROWSER_OUTPUT,'author-years-'+width+'.png')});}
+ assert(new Set(colors).size>1);if((process.env.SIFTRA_BROWSER_OUTPUT||process.env.CIRDC_BROWSER_OUTPUT)){await section().scrollIntoViewIfNeeded();await section().screenshot({path:path.join((process.env.SIFTRA_BROWSER_OUTPUT||process.env.CIRDC_BROWSER_OUTPUT),'author-years-'+width+'.png')});}
  const before=reads;await chooseLanguage(page,'English');assert.equal(await section().locator('figcaption').innerText(),'IEEE article count');assert.equal(reads,before);assert((await columns().nth(3).getAttribute('aria-label')).includes('IEEE article count'));
  await section().locator('summary').press('Enter');assert.equal(await section().getAttribute('open'),null);await section().locator('summary').press('Enter');assert.notEqual(await section().getAttribute('open'),null);
  years=Array.from({length:60},(_,i)=>({name:String(1960+i),num_records:i%13}));await page.reload({waitUntil:'networkidle'});await section().locator('summary').click();const scroll=section().locator('.author-year-scroll');
@@ -40,5 +40,5 @@ try{for(const width of [1440,390,320]){
  years=[];await page.reload({waitUntil:'networkidle'});await section().locator('summary').click();assert.equal(await section().locator('.author-year-chart').count(),0);assert((await section().innerText()).includes('来源未提供'));
  assert.deepEqual(blocked,[]);assert.deepEqual(errors,[]);reports.push({width,chronological:true,sourceCounts:true,proportionalBars:true,missingNotZero:true,futureYearAutomatic:true,zeroAndSingleYear:true,emptyState:true,internalScrollOnly:true,disclosureKeyboard:true,sixThemes:true,bilingual:true,sourceAcquisitions:0,writes:0});console.log(JSON.stringify(reports.at(-1)));await context.close();
 }}finally{await browser.close();}
-if(process.env.CIRDC_BROWSER_OUTPUT)await fs.writeFile(path.join(process.env.CIRDC_BROWSER_OUTPUT,'author-years-result.json'),JSON.stringify({status:'passed',reports},null,2)+'\n');
+if((process.env.SIFTRA_BROWSER_OUTPUT||process.env.CIRDC_BROWSER_OUTPUT))await fs.writeFile(path.join((process.env.SIFTRA_BROWSER_OUTPUT||process.env.CIRDC_BROWSER_OUTPUT),'author-years-result.json'),JSON.stringify({status:'passed',reports},null,2)+'\n');
 })().catch(error=>{console.error(error);process.exitCode=1});

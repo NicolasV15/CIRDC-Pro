@@ -2,8 +2,8 @@ import json
 from types import SimpleNamespace
 import pymysql
 import pytest
-from cirdc.author_jobs import Bridge
-from cirdc.author_profiles import AuthorError,envelope
+from siftra.author_jobs import Bridge
+from siftra.author_profiles import AuthorError,envelope
 
 
 @pytest.fixture
@@ -28,9 +28,9 @@ def setup_bridge(tmp_path,monkeypatch):
             state.writes+=1
             if state.broken_write:raise pymysql.err.OperationalError(2013,'commit response lost')
             return {'status':'saved'}
-    monkeypatch.setattr('cirdc.author_jobs.Store',Store)
-    monkeypatch.setattr('cirdc.author_jobs.AuthorRepository',Repo)
-    monkeypatch.setattr('cirdc.author_jobs.Config.load',lambda _:SimpleNamespace(state_dir=tmp_path))
+    monkeypatch.setattr('siftra.author_jobs.Store',Store)
+    monkeypatch.setattr('siftra.author_jobs.AuthorRepository',Repo)
+    monkeypatch.setattr('siftra.author_jobs.Config.load',lambda _:SimpleNamespace(state_dir=tmp_path))
     bridge=Bridge({'config':str(config),'queue':str(tmp_path/'queue.sqlite')})
     yield bridge,state
     bridge.close()

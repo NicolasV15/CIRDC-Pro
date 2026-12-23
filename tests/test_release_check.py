@@ -51,16 +51,16 @@ def test_combined_release_checks_cover_docs_and_website(tmp_path, where):
     (tmp_path / 'database/schema.sql').write_text('\n'.join(
         f'CREATE TABLE fixture_{i}(id INT);' for i in range(10)))
     for base in [tmp_path, tmp_path / 'website']:
-        (base / 'src/cirdc').mkdir(parents=True)
-        (base / 'src/cirdc/__init__.py').write_text("__version__ = '1.0'\n")
+        (base / 'src/siftra').mkdir(parents=True)
+        (base / 'src/siftra/__init__.py').write_text("__version__ = '1.0'\n")
         for first, second in [('README.md', 'README_CN.md'), ('README_CN.md', 'README.md')]:
             (base / first).write_text(f'[Language]({second})\n')
         (base / 'dist').mkdir()
-        with zipfile.ZipFile(base / 'dist/cirdc_pro-1.0-py3-none-any.whl', 'w') as archive:
-            archive.writestr('cirdc/__init__.py', '# fixture\n')
-        with tarfile.open(base / 'dist/cirdc_pro-1.0.tar.gz', 'w:gz') as archive:
+        with zipfile.ZipFile(base / 'dist/siftra-1.0-py3-none-any.whl', 'w') as archive:
+            archive.writestr('siftra/__init__.py', '# fixture\n')
+        with tarfile.open(base / 'dist/siftra-1.0.tar.gz', 'w:gz') as archive:
             data = b'# fixture\n'
-            member = tarfile.TarInfo('cirdc_pro-1.0/README.md')
+            member = tarfile.TarInfo('siftra-1.0/README.md')
             member.size = len(data)
             archive.addfile(member, io.BytesIO(data))
     secret = 'fixture-private-alias'
@@ -73,14 +73,14 @@ def test_combined_release_checks_cover_docs_and_website(tmp_path, where):
         (tmp_path / 'docs').mkdir()
         (tmp_path / 'docs/deployment.md').write_text(secret)
     elif where == 'website_source':
-        (tmp_path / 'website/src/cirdc/deployment.py').write_text(secret)
+        (tmp_path / 'website/src/siftra/deployment.py').write_text(secret)
     elif where == 'website_wheel':
-        with zipfile.ZipFile(tmp_path / 'website/dist/cirdc_pro-1.0-py3-none-any.whl', 'a') as archive:
-            archive.writestr('cirdc/deployment.py', secret)
+        with zipfile.ZipFile(tmp_path / 'website/dist/siftra-1.0-py3-none-any.whl', 'a') as archive:
+            archive.writestr('siftra/deployment.py', secret)
     else:
-        with tarfile.open(tmp_path / 'website/dist/cirdc_pro-1.0.tar.gz', 'w:gz') as archive:
+        with tarfile.open(tmp_path / 'website/dist/siftra-1.0.tar.gz', 'w:gz') as archive:
             data = secret.encode()
-            member = tarfile.TarInfo('cirdc_pro-1.0/docs/deployment.md')
+            member = tarfile.TarInfo('siftra-1.0/docs/deployment.md')
             member.size = len(data)
             archive.addfile(member, io.BytesIO(data))
     result = subprocess.run(command, capture_output=True, text=True)

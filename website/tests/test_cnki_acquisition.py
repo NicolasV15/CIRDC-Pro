@@ -8,9 +8,9 @@ from types import SimpleNamespace
 import pytest
 from starlette.testclient import TestClient
 
-from cirdc.config import Config
-from cirdc.web import cnki, cnki_acquisition as acquisition
-from cirdc.web.app import create_app
+from siftra.config import Config
+from siftra.web import cnki, cnki_acquisition as acquisition
+from siftra.web.app import create_app
 from test_cnki_admin import admin as admin  # noqa: PLC0414
 from test_cnki_admin import website as website  # noqa: PLC0414
 from test_cnki_reader import cnki_catalog as cnki_catalog  # noqa: PLC0414
@@ -68,12 +68,12 @@ def coordinator(monkeypatch):
 
 @pytest.fixture
 def reader(cnki_catalog, tmp_path, monkeypatch):
-    for name in ('CIRDC_CNKI_COORDINATOR_URL', 'CIRDC_CNKI_INTERNAL_TOKEN', 'CIRDC_CNKI_ADMIN_CONFIG'):
+    for name in ('SIFTRA_CNKI_COORDINATOR_URL', 'SIFTRA_CNKI_INTERNAL_TOKEN', 'SIFTRA_CNKI_ADMIN_CONFIG'):
         monkeypatch.delenv(name, raising=False)
-    monkeypatch.setenv('CIRDC_WEB_STATE', str(tmp_path / 'web'))
-    monkeypatch.setenv('CIRDC_CNKI_READER_CONFIG', 'fixture-profile')
+    monkeypatch.setenv('SIFTRA_WEB_STATE', str(tmp_path / 'web'))
+    monkeypatch.setenv('SIFTRA_CNKI_READER_CONFIG', 'fixture-profile')
     monkeypatch.setattr(cnki, 'Catalog', lambda _: cnki_catalog)
-    from cirdc.web import app
+    from siftra.web import app
     monkeypatch.setattr(app.SearchRateLimiter, 'allow', lambda *_: False)
     with TestClient(create_app(Config(tmp_path, tmp_path / 'runtime', {}), reader_auth='public')) as client:
         yield client
@@ -184,8 +184,8 @@ def test_profile_env_fallback_and_connection_failure(coordinator, monkeypatch, t
     profile = tmp_path / 'reader.json'
     profile.write_text(json.dumps({'coordinator_url': coordinator.url,
                                     'coordinator_internal_token': TOKEN}))
-    monkeypatch.setenv('CIRDC_CNKI_ADMIN_CONFIG', str(tmp_path / 'absent'))
-    monkeypatch.setenv('CIRDC_CNKI_READER_CONFIG', str(profile))
+    monkeypatch.setenv('SIFTRA_CNKI_ADMIN_CONFIG', str(tmp_path / 'absent'))
+    monkeypatch.setenv('SIFTRA_CNKI_READER_CONFIG', str(profile))
     assert acquisition.is_configured(None) and acquisition.is_configured(profile)
     for config in (None, profile):
         assert acquisition.paper_status(config, 1)['state'] == 'queued'
@@ -209,8 +209,8 @@ def test_admin_overview_manual_batch_and_audit(admin, coordinator, cnki_catalog,
     profile.write_text(json.dumps({'coordinator_url': coordinator.url, 'coordinator_internal_token': TOKEN}))
     reader_profile = tmp_path / 'reader.json'
     reader_profile.write_text(json.dumps(cnki_catalog.config))
-    monkeypatch.setenv('CIRDC_CNKI_ADMIN_CONFIG', str(profile))
-    monkeypatch.setenv('CIRDC_CNKI_READER_CONFIG', str(reader_profile))
+    monkeypatch.setenv('SIFTRA_CNKI_ADMIN_CONFIG', str(profile))
+    monkeypatch.setenv('SIFTRA_CNKI_READER_CONFIG', str(reader_profile))
     coordinator.error = 'Bearer ' + TOKEN
     value = client.get(endpoint + '/overview').json()
     assert value['enabled'] and value['configured'] and value['counts']['queued'] == 3
@@ -242,7 +242,7 @@ def test_admin_overview_manual_batch_and_audit(admin, coordinator, cnki_catalog,
 def test_mcp_ensure_and_status_dispatch_to_agent_namespace(reader, cnki_catalog, coordinator):
     import asyncio
 
-    from cirdc.web.agent_mcp import ResearchMCP
+    from siftra.web.agent_mcp import ResearchMCP
 
     assert reader.get('/api/agent/v1/capabilities').json()['sources']['cnki'] == {
         'enabled': True, 'api_base': AGENT, 'ensure': False, 'read_only': True,
@@ -297,7 +297,7 @@ def test_skill_cli_submits_and_polls_cnki_only(tmp_path):
         state = 'converting' if len(calls) == 2 else 'ready'
         return JSONResponse({'state': state}, headers={'Retry-After': '1'})
 
-    script = SOURCE / 'scripts/cirdc_client.py'
+    script = SOURCE / 'scripts/siftra_client.py'
     module = load_script(script)
     app = Starlette(routes=[Route(AGENT + '/papers/1/ensure', ensure, methods=['POST']),
                              Route(AGENT + '/requests/{request_id}', status)])
@@ -305,7 +305,7 @@ def test_skill_cli_submits_and_polls_cnki_only(tmp_path):
         def cli(*args):
             result = subprocess.run([sys.executable, '-I', str(script), '--base-url', origin, *args],
                                     capture_output=True, text=True, check=True, timeout=15,
-                                    env={**os.environ, 'CIRDC_SKILL_UPDATE_CHECK': '0'})
+                                    env={**os.environ, 'SIFTRA_SKILL_UPDATE_CHECK': '0'})
             return json.loads(result.stdout)
         assert cli('cnki-ensure', '1', '--retry')['request_id'] == 'request_A-1'
         assert cli('cnki-status', 'request_A-1', '--wait-seconds', '3')['state'] == 'ready'

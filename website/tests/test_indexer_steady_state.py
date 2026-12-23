@@ -8,9 +8,9 @@ from types import SimpleNamespace
 import pymysql
 import pytest
 
-from cirdc import cli
-from cirdc.config import Config
-from cirdc.web import authors, fulltext, index, settings
+from siftra import cli
+from siftra.config import Config
+from siftra.web import authors, fulltext, index, settings
 
 SECRET = 'fixture-sensitive-sql-config-connection-value'
 
@@ -28,7 +28,7 @@ def no_backoff(monkeypatch):
 
 @pytest.fixture
 def site(tmp_path, monkeypatch):
-    monkeypatch.setenv('CIRDC_WEB_STATE', str(tmp_path / 'web'))
+    monkeypatch.setenv('SIFTRA_WEB_STATE', str(tmp_path / 'web'))
     return Config(tmp_path, tmp_path / 'state', {})
 
 
@@ -106,9 +106,9 @@ class SourceSessions:
 
 
 def source(monkeypatch):
-    import cirdc.store
+    import siftra.store
     value = SourceSessions()
-    monkeypatch.setattr(cirdc.store, 'Store', value.open)
+    monkeypatch.setattr(siftra.store, 'Store', value.open)
     return value
 
 
@@ -421,7 +421,7 @@ def test_rollback_failure_preserves_original_and_does_not_record_content_failure
 
 @pytest.mark.parametrize('command', ['index', 'fulltext-index'])
 def test_cli_infrastructure_budget_exhaustion_is_nonzero_and_sanitized(site, monkeypatch, capsys, command):
-    import cirdc.web.cli as web_cli
+    import siftra.web.cli as web_cli
     monkeypatch.setattr(cli.Config, 'load', lambda filename: site)
     if command == 'fulltext-index':
         provider = Provider()
@@ -436,7 +436,7 @@ def test_cli_infrastructure_budget_exhaustion_is_nonzero_and_sanitized(site, mon
             index.initialize(db)
             index.save_meta(db, phase='ready', authors_phase='ready', capture_seeded_version=1)
             db.commit()
-        import cirdc.web.capture as capture
+        import siftra.web.capture as capture
         monkeypatch.setattr(capture, 'require_ready', lambda store: None)
         monkeypatch.setattr(web_cli, 'run', lambda config, **kwargs: index.run_index(config, once=True))
         expected_phase = 'index.queue.read'
@@ -445,7 +445,7 @@ def test_cli_infrastructure_budget_exhaustion_is_nonzero_and_sanitized(site, mon
     response, diagnostic = json.loads(captured.out), json.loads(captured.err)['diagnostic']
     assert response['status'] == 'error' and response['error_type'] == 'OperationalError'
     assert response['code'] == 'operation_failed'
-    assert response['message'] == 'Operation failed. Run cirdc doctor and inspect the task state.'
+    assert response['message'] == 'Operation failed. Run siftra doctor and inspect the task state.'
     assert diagnostic['command'] == 'web' and diagnostic['phase'] == expected_phase
     assert diagnostic['exception_class'] == 'OperationalError'
     assert diagnostic['location']['line'] > 0 and '/' not in diagnostic['location']['file']
@@ -462,13 +462,13 @@ def test_cli_infrastructure_budget_exhaustion_is_nonzero_and_sanitized(site, mon
 
 
 def test_cli_config_failure_is_generic_and_restores_environment(monkeypatch, capsys):
-    monkeypatch.setenv('CIRDC_CONFIG', 'previous-profile')
+    monkeypatch.setenv('SIFTRA_CONFIG', 'previous-profile')
     def fail(filename):
         raise OSError(13, SECRET)
     monkeypatch.setattr(cli.Config, 'load', fail)
     assert cli.main(['--config', 'fixture-profile.json', 'doctor']) == 1
     import os
-    assert os.environ['CIRDC_CONFIG'] == 'previous-profile'
+    assert os.environ['SIFTRA_CONFIG'] == 'previous-profile'
     captured = capsys.readouterr()
     assert SECRET not in captured.out + captured.err
     diagnostic = json.loads(captured.err)['diagnostic']
@@ -518,7 +518,7 @@ def test_catalog_provider_busy_recovers_without_skipping_cursor(site):
 
 
 def test_actual_sqlite_writer_busy_exhaustion_exits_without_advancing_catalog(site, monkeypatch, capsys):
-    import cirdc.web.cli as web_cli
+    import siftra.web.cli as web_cli
     provider = Provider()
     original = provider.agent_document_catalog
     blockers = []

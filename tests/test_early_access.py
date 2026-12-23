@@ -2,10 +2,10 @@ import json
 import pytest
 from unittest.mock import Mock
 
-from cirdc.config import Config
-from cirdc.early_access import publication_stage
-from cirdc.engine import Service
-from cirdc.provider import UpstreamError
+from siftra.config import Config
+from siftra.early_access import publication_stage
+from siftra.engine import Service
+from siftra.provider import UpstreamError
 from test_engine import setup as setup, run_id
 
 
@@ -168,7 +168,7 @@ def test_access_failure_keeps_record_and_bounded_retry_recovers_same_job(setup):
 
 @pytest.mark.parametrize('failure', ['sql', 'json'])
 def test_early_access_recovers_single_sided_write_failure_without_refetching_or_double_counting(setup, monkeypatch, failure):
-    import cirdc.engine as engine
+    import siftra.engine as engine
     ctx = setup
     number = prepare(ctx)
     source = source_for(number);ctx['service'].provider = source
@@ -295,7 +295,7 @@ def test_all_selected_identifiers_cross_the_seed_batch_boundary_without_duplicat
 
 
 def test_root_engine_completion_outcome_blocks_pending_tasks_and_exports():
-    from cirdc.engine import _completion_outcome
+    from siftra.engine import _completion_outcome
     assert _completion_outcome({'done': 3, 'total': 3, 'exports_pending': 0}) == ('completed', '')
     assert _completion_outcome({'done': 2, 'deferred': 1, 'total': 3, 'exports_pending': 0}) == ('partial', '')
     status, error = _completion_outcome({'done': 2, 'pending': 1, 'total': 3, 'exports_pending': 0})

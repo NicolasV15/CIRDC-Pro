@@ -1,8 +1,8 @@
 """Tests for local citation normalization and provider delegation."""
 import pytest
 
-from cirdc.citation_source import count, fetch_citations, normalize_citation
-from cirdc.provider import UpstreamError
+from siftra.citation_source import count, fetch_citations, normalize_citation
+from siftra.provider import UpstreamError
 
 
 def test_count_parsing():

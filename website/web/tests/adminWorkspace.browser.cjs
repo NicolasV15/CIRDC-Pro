@@ -1,16 +1,16 @@
 /* Administrator workspace over the demo's isolated test adapter (`sh tools/web demo --admin-port PORT`).
  * Every original operation stays reachable; job actions ask for confirmation and reach only the adapter.
- * Set CIRDC_DEMO_ADMIN_ORIGIN (use localhost), CIRDC_DEMO_ADMIN_CREDENTIALS (the printed credentials file),
+ * Set SIFTRA_DEMO_ADMIN_ORIGIN (use localhost), SIFTRA_DEMO_ADMIN_CREDENTIALS (the printed credentials file),
  * PLAYWRIGHT_MODULE and optionally PLAYWRIGHT_CHROMIUM_EXECUTABLE. */
 const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 const assert=require('node:assert/strict'),fs=require('node:fs'),crypto=require('node:crypto');
-const origin=process.env.CIRDC_DEMO_ADMIN_ORIGIN,credentials=process.env.CIRDC_DEMO_ADMIN_CREDENTIALS;
+const origin=(process.env.SIFTRA_DEMO_ADMIN_ORIGIN||process.env.CIRDC_DEMO_ADMIN_ORIGIN),credentials=(process.env.SIFTRA_DEMO_ADMIN_CREDENTIALS||process.env.CIRDC_DEMO_ADMIN_CREDENTIALS);
 (async()=>{
- if(!origin||!credentials)throw Error('Set CIRDC_DEMO_ADMIN_ORIGIN and CIRDC_DEMO_ADMIN_CREDENTIALS');
+ if(!origin||!credentials)throw Error('Set SIFTRA_DEMO_ADMIN_ORIGIN and SIFTRA_DEMO_ADMIN_CREDENTIALS');
  const password=fs.readFileSync(credentials,'utf8').split('password: ')[1].trim();
  const browser=await chromium.launch({headless:true,...(process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE?{executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE}:{})}),reports=[];
  try{for(const [language,width] of [['zh',1440],['en',390],['zh',320]]){
-  const context=await browser.newContext({viewport:{width,height:900}});await context.addInitScript(lang=>localStorage.setItem('cirdc.ui.language',lang),language);
+  const context=await browser.newContext({viewport:{width,height:900}});await context.addInitScript(lang=>localStorage.setItem('siftra.ui.language',lang),language);
   const page=await context.newPage(),errors=[],writes=[];page.on('pageerror',e=>errors.push(e.message));
   context.on('request',r=>{if(r.method()==='POST')writes.push(new URL(r.url()).pathname);});
   const zh=language==='zh',L=(a,b)=>zh?a:b;

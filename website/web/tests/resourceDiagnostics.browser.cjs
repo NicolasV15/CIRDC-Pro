@@ -3,7 +3,7 @@ const fs=require('node:fs/promises'),path=require('node:path'),assert=require('n
 const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 /** Phones keep the language switch in the header menu. */
 async function chooseLanguage(page,name){const menu=page.locator('.header-more-trigger');if(await menu.isVisible())await menu.click();await page.locator('.app-header .language-switch').getByRole('button',{name,exact:true}).click();}
-const root=process.env.CIRDC_WEB_STATIC||path.resolve(__dirname,'../../src/cirdc/web/static');
+const root=(process.env.SIFTRA_WEB_STATIC||process.env.CIRDC_WEB_STATIC)||path.resolve(__dirname,'../../src/siftra/web/static');
 const origin='http://resource-outcomes.test';
 const types={'.html':'text/html','.js':'text/javascript','.css':'text/css','.woff2':'font/woff2','.woff':'font/woff'};
 const diagnostic={nodes:[{id:'fixture-node',label:'Fixture node',last_seen:Date.now()/1000}],counts:{},
@@ -59,11 +59,11 @@ async function main(){
   const exhausted=pending.getByRole('row').filter({hasText:'12345681'});assert.match(await exhausted.innerText(),/3\/3/);assert.match(await exhausted.innerText(),profile.lang==='en'?/Retry limit reached/:/次数耗尽/);
   const manual=pending.getByRole('row').filter({hasText:'12345682'});assert.match(await manual.innerText(),profile.lang==='en'?/Manual handling required/:/待人工处理/);
   assert.deepEqual(mutations,[]);assert.deepEqual(external,[]);assert.deepEqual(errors,[]);
-  if(process.env.CIRDC_BROWSER_OUTPUT){await fs.mkdir(process.env.CIRDC_BROWSER_OUTPUT,{recursive:true});await pending.screenshot({path:path.join(process.env.CIRDC_BROWSER_OUTPUT,profile.name+'-retry.png')});await section.locator('.resource-node-diagnostics').evaluate(el=>{el.scrollTop=0});await section.screenshot({path:path.join(process.env.CIRDC_BROWSER_OUTPUT,profile.name+'.png')});}
+  if((process.env.SIFTRA_BROWSER_OUTPUT||process.env.CIRDC_BROWSER_OUTPUT)){await fs.mkdir((process.env.SIFTRA_BROWSER_OUTPUT||process.env.CIRDC_BROWSER_OUTPUT),{recursive:true});await pending.screenshot({path:path.join((process.env.SIFTRA_BROWSER_OUTPUT||process.env.CIRDC_BROWSER_OUTPUT),profile.name+'-retry.png')});await section.locator('.resource-node-diagnostics').evaluate(el=>{el.scrollTop=0});await section.screenshot({path:path.join((process.env.SIFTRA_BROWSER_OUTPUT||process.env.CIRDC_BROWSER_OUTPUT),profile.name+'.png')});}
   reports.push({...profile,unavailable:1,unresolved:3,pending:3,rawHistoryPreserved:true,existingPdfRefreshPreserved:true,mutations:0,sourceRequests:0});
   await context.close();
  }}finally{await browser.close();}
- if(process.env.CIRDC_BROWSER_OUTPUT)await fs.writeFile(path.join(process.env.CIRDC_BROWSER_OUTPUT,'result.json'),JSON.stringify(reports,null,2)+'\n');
+ if((process.env.SIFTRA_BROWSER_OUTPUT||process.env.CIRDC_BROWSER_OUTPUT))await fs.writeFile(path.join((process.env.SIFTRA_BROWSER_OUTPUT||process.env.CIRDC_BROWSER_OUTPUT),'result.json'),JSON.stringify(reports,null,2)+'\n');
  console.log(JSON.stringify(reports));
 }
 main().catch(error=>{console.error(error);process.exitCode=1;});

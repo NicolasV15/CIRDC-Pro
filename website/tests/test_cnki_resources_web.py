@@ -15,8 +15,8 @@ from starlette.applications import Starlette
 from starlette.testclient import TestClient
 from test_cnki_reader import cnki_catalog as cnki_catalog  # noqa: PLC0414 - pytest fixture re-export
 
-from cirdc.web import cnki, cnki_resources
-from cirdc.web.cnki_bundle.builder import build_bundle, safe_item_key
+from siftra.web import cnki, cnki_resources
+from siftra.web.cnki_bundle.builder import build_bundle, safe_item_key
 
 ARCHIVES = '/api/resources/cnki/archives'
 
@@ -132,7 +132,7 @@ def test_ready_bundle_document_body_assets_pdf_headers_ranges_and_gets_never_wri
 
 @pytest.fixture
 def archive_site(reading, tmp_path, monkeypatch):
-    monkeypatch.setenv('CIRDC_WEB_STATE', str(tmp_path / 'web'))
+    monkeypatch.setenv('SIFTRA_WEB_STATE', str(tmp_path / 'web'))
     return Starlette(routes=cnki.routes(reading[0])), tmp_path / 'web' / 'cnki-archives'
 
 
@@ -169,7 +169,7 @@ def test_cnki_archives_store_verified_pdfs_and_record_skips(reading, archive_sit
         assert downloaded.status_code == 200
         assert downloaded.headers['content-type'] == 'application/zip'
         assert downloaded.headers['cache-control'] == 'private, no-store'
-        assert downloaded.headers['content-disposition'] == f'attachment; filename="cirdc-cnki-{token[:8]}.zip"'
+        assert downloaded.headers['content-disposition'] == f'attachment; filename="siftra-cnki-{token[:8]}.zip"'
         with zipfile.ZipFile(io.BytesIO(downloaded.content)) as archive:
             filename = '2024_电路_Å.PDF'
             assert archive.namelist() == [filename, '_download_report.json']
@@ -407,20 +407,20 @@ def test_safe_keys_match_builder_and_external_provider_route_ownership(reading):
     catalog.config['resource_backend'] = 'external'
     declared = cnki.routes(catalog)
     assert not any(route.path.endswith('/resources') for route in declared)
-    # The same read-only interface may be registered by cirdc.web_resources.
+    # The same read-only interface may be registered by siftra.web_resources.
     declared += cnki_resources.resource_routes(catalog, provider)
     with TestClient(Starlette(routes=declared)) as client:
         assert client.get('/api/cnki/papers/1/resources').json()['state'] == 'ready'
 
 
 def test_real_application_mount_and_security_headers(reading, tmp_path, monkeypatch):
-    from cirdc.config import Config
-    from cirdc.web.app import create_app
+    from siftra.config import Config
+    from siftra.web.app import create_app
     catalog, _, _, version = reading
     profile = tmp_path / 'reader.json'
     profile.write_text(json.dumps(catalog.config))
-    monkeypatch.setenv('CIRDC_CNKI_READER_CONFIG', str(profile))
-    monkeypatch.setenv('CIRDC_WEB_STATE', str(tmp_path / 'state'))
+    monkeypatch.setenv('SIFTRA_CNKI_READER_CONFIG', str(profile))
+    monkeypatch.setenv('SIFTRA_WEB_STATE', str(tmp_path / 'state'))
     with TestClient(create_app(Config(tmp_path, tmp_path / 'runtime', {}), reader_auth="public"), base_url='http://localhost') as client:
         assert client.get('/api/cnki/papers/1/resources').json()['reading_ready']
         body = client.get('/api/cnki/papers/1/body', params={'version': version})

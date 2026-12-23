@@ -1,5 +1,8 @@
+import {readMigratedLocalStorage} from './storageMigration.ts';
+
 export type ReaderLayout={pageWidth:number;tocWidth:number;infoWidth:number;infoOpen:boolean;fontScale:number};
-export const readerLayoutPreference='cirdc.reader.layout.v1';
+export const readerLayoutPreference='siftra.reader.layout.v1';
+const legacyReaderLayoutPreference='cirdc.reader.layout.v1';
 export const readerLayoutDefaults:Readonly<ReaderLayout>=Object.freeze({pageWidth:2000,tocWidth:200,infoWidth:220,infoOpen:true,fontScale:100});
 export const readerLayoutRanges={fontScale:{min:80,max:150,step:5},pageWidth:{min:1280,max:2200,step:40},tocWidth:{min:180,max:280,step:10},infoWidth:{min:180,max:280,step:10}} as const;
 export function normalizeReaderLayout(value:unknown):ReaderLayout{
@@ -13,5 +16,5 @@ export function normalizeReaderLayout(value:unknown):ReaderLayout{
  return result;
 }
 export function loadReaderLayout():ReaderLayout{
- try{return normalizeReaderLayout(JSON.parse(localStorage.getItem(readerLayoutPreference)||'null'));}catch{return {...readerLayoutDefaults};}
+ try{return normalizeReaderLayout(JSON.parse(readMigratedLocalStorage(readerLayoutPreference,legacyReaderLayoutPreference)||'null'));}catch{return {...readerLayoutDefaults};}
 }

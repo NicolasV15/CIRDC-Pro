@@ -10,10 +10,10 @@ from mcp import ClientSession
 from mcp.client.streamable_http import streamable_http_client
 from starlette.testclient import TestClient
 
-from cirdc.web import arxiv, cnki, index, ranking
-from cirdc.web.app import create_app
-from cirdc.web.resources import ResourceProviders
-from cirdc.web.settings import connect
+from siftra.web import arxiv, cnki, index, ranking
+from siftra.web.app import create_app
+from siftra.web.resources import ResourceProviders
+from siftra.web.settings import connect
 from test_agent_clients import serve
 from test_cnki_reader import cnki_catalog  # noqa: F401
 from test_unified_search import FakeArxivCatalog
@@ -151,7 +151,7 @@ def test_cache_and_cursor_signatures(catalog):
 
 
 def test_optional_provider_policies_fail_open(catalog, monkeypatch):
-    monkeypatch.delenv('CIRDC_WEB_RESOURCE_PROVIDERS', raising=False)
+    monkeypatch.delenv('SIFTRA_WEB_RESOURCE_PROVIDERS', raising=False)
     resources = ResourceProviders(catalog)
     assert resources.search_demotions() == ('', frozenset())
 
@@ -175,8 +175,8 @@ def site(catalog, cnki_catalog, monkeypatch):
     old_arxiv = {'paper_id': 1, 'arxiv_id': '1201.00123', 'year': 2012, 'title': 'CMOS arXiv'}
     monkeypatch.setattr(arxiv, 'configured_catalog', lambda: FakeArxivCatalog([old_arxiv]))
     monkeypatch.setattr(cnki, 'Catalog', lambda _: cnki_catalog)
-    monkeypatch.setenv('CIRDC_CNKI_READER_CONFIG', 'test-only-profile')
-    monkeypatch.delenv('CIRDC_WEB_RESOURCE_PROVIDERS', raising=False)
+    monkeypatch.setenv('SIFTRA_CNKI_READER_CONFIG', 'test-only-profile')
+    monkeypatch.delenv('SIFTRA_WEB_RESOURCE_PROVIDERS', raising=False)
     resources = ResourceProviders(catalog)
     provider = SimpleNamespace(search_demotions=lambda: ('revision', DEMOTED), routes=lambda: [], links=lambda _: {})
     resources.providers.append(provider)
@@ -234,7 +234,7 @@ def test_unified_top_and_public_http_agent_mcp_strip_tiers(site):
 
 
 def test_page_boundary_unranked_uses_row_value_avoiding_multi_index_or():
-    from cirdc.web.index import page_boundary
+    from siftra.web.index import page_boundary
     clause, values = page_boundary(False, {'year': 2026, 'order_number': '000011409346', 'number': '11409346'})
     assert clause == '(d.year,d.order_number,d.number)<(?,?,?)'
     assert values == (2026, '000011409346', '11409346')

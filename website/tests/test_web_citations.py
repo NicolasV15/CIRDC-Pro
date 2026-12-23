@@ -1,8 +1,8 @@
 from datetime import datetime,timedelta,timezone
 import pytest
 from starlette.testclient import TestClient
-from cirdc.web.app import create_app
-from cirdc.web import paper_citations as api
+from siftra.web.app import create_app
+from siftra.web import paper_citations as api
 from test_web import website as website
 
 
@@ -62,7 +62,7 @@ def test_read_bridge_filters_private_output_and_preserves_snapshot_parameters(we
 
 
 def test_joint_update_is_one_queue_command_and_keeps_existing_api_contract(website,monkeypatch):
-    from cirdc.web import patent_citations
+    from siftra.web import patent_citations
     website.web['citations']={'enabled':True}
     website.web['patent_citations']={'enabled':True}
     queued=[False];commands=[]
@@ -84,7 +84,7 @@ def test_joint_update_is_one_queue_command_and_keeps_existing_api_contract(websi
 
 
 def test_joint_update_busy_response_joins_already_queued_work(website,monkeypatch):
-    from cirdc.web import patent_citations
+    from siftra.web import patent_citations
     website.web['citations']={'enabled':True};website.web['patent_citations']={'enabled':True}
     queued=[False]
     monkeypatch.setattr(api,'read',lambda *args,**kwargs:view(state='queued' if queued[0] else 'complete'))

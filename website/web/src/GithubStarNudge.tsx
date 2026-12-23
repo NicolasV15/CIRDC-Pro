@@ -32,7 +32,7 @@ export default function GithubStarNudge({dialogOpen}:{dialogOpen:boolean}){
  if(thanks)return <div className="github-nudge github-nudge-thanks" role="status"><Icon name="heart"/><span>{t('感谢支持！')}</span></div>;
  if(!open||dialogOpen)return null;
  return <aside className="github-nudge" aria-labelledby="github-nudge-title">
-  <div className="github-nudge-head"><span className="github-nudge-icon" aria-hidden="true"><Icon name="star"/></span><div><p id="github-nudge-title" className="github-nudge-title">{t('CIRDC Pro 对你有帮助吗？')}</p><p className="github-nudge-text">{t('它是开源项目，在 GitHub 点个 Star 就是对作者最好的支持。')}</p></div>
+  <div className="github-nudge-head"><span className="github-nudge-icon" aria-hidden="true"><Icon name="star"/></span><div><p id="github-nudge-title" className="github-nudge-title">{t('Siftra 对你有帮助吗？')}</p><p className="github-nudge-text">{t('它是开源项目，在 GitHub 点个 Star 就是对作者最好的支持。')}</p></div>
    <button type="button" className="github-nudge-close" aria-label={t('以后再说')} title={t('以后再说')} onClick={()=>{snoozeNudge();setOpen(false);}}><Icon name="close"/></button></div>
   <div className="github-nudge-actions">
    <a className="button primary" href={repository.home} target="_blank" rel="noopener noreferrer" onClick={()=>{markSupported();setOpen(false);setThanks(true);}}><Icon name="github"/>{t('去点 Star')}</a>

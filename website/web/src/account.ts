@@ -4,6 +4,7 @@ import {resolveLanguagePreference,setLanguage,currentLanguage,type Language} fro
 import type {User} from './types';
 import {applyAccountImageBackdrop,getBrowserImageBackdrop,restoreImageBackdrop,setBrowserImageBackdrop,setImageBackdropAccountMode,type ImageBackdrop} from './imageBackdrop';
 import {defaultThemePair,type DarkThemeId,type FontPreference,type LightThemeId,type ThemePair,type ThemePreference} from './themeCatalog';
+import {readMigratedLocalStorage} from './storageMigration.ts';
 
 /** The signed-in reader shared by the header, favorites and settings pages. */
 type State={user:User|null;publicReader:boolean;registration:boolean;syncError:string};
@@ -29,7 +30,7 @@ export function signInHref(path=location.pathname+location.search){return '/logi
 // Theme, system pair, reading font, language and image viewer backdrop follow the account while
 // signed in; anonymous browser choices stay isolated and are restored on sign-out.
 type SettingsPatch={theme?:ThemePreference;theme_pair?:ThemePair;language?:Language;font?:FontPreference;image_backdrop?:ImageBackdrop};
-const accountSyncKey='cirdc.ui.account-sync.v1';
+const accountSyncKey='siftra.ui.account-sync.v1';
 const tabId=Math.random().toString(36).slice(2);
 let sessionSeq=0;
 let peerRefreshSeq=0;
@@ -41,15 +42,15 @@ let saving=false;
 let syncChannel:BroadcastChannel|null=null;
 
 function browserTheme():ThemePreference{
- return (window.CIRDCTheme?.getBrowserPreference?.()||(window.CIRDCTheme?.getSnapshot()||'system/plain-white').split('/')[0]||'system') as ThemePreference;
+ return (window.SiftraTheme?.getBrowserPreference?.()||(window.SiftraTheme?.getSnapshot()||'system/plain-white').split('/')[0]||'system') as ThemePreference;
 }
 function browserPair():ThemePair{
- return (window.CIRDCTheme?.getBrowserPair?.()||window.CIRDCTheme?.getPairSnapshot?.()||defaultThemePair) as ThemePair;
+ return (window.SiftraTheme?.getBrowserPair?.()||window.SiftraTheme?.getPairSnapshot?.()||defaultThemePair) as ThemePair;
 }
 function browserFont():FontPreference{
- return (window.CIRDCTheme?.getBrowserFont?.()||window.CIRDCTheme?.getFontSnapshot?.()||'serif') as FontPreference;
+ return (window.SiftraTheme?.getBrowserFont?.()||window.SiftraTheme?.getFontSnapshot?.()||'serif') as FontPreference;
 }
-function storedLanguage(){try{return resolveLanguagePreference(localStorage.getItem('cirdc.ui.language'));}catch{return resolveLanguagePreference(undefined);}}
+function storedLanguage(){return resolveLanguagePreference(readMigratedLocalStorage('siftra.ui.language','cirdc.ui.language'));}
 
 function applyRemoteSettings(settings:SettingsPatch,skipPending:boolean){
  const hasPendingTheme=skipPending&&'theme' in pendingPatch;
@@ -58,9 +59,9 @@ function applyRemoteSettings(settings:SettingsPatch,skipPending:boolean){
  const hasPendingLanguage=skipPending&&'language' in pendingPatch;
  const hasPendingBackdrop=skipPending&&'image_backdrop' in pendingPatch;
  const remotePair=!hasPendingPair&&settings.theme_pair?settings.theme_pair:undefined;
- if(!hasPendingTheme&&settings.theme)window.CIRDCTheme?.applyAccount(settings.theme,remotePair);
- else if(remotePair)window.CIRDCTheme?.applyAccountPair?.(remotePair);
- if(!hasPendingFont&&settings.font)window.CIRDCTheme?.applyAccountFont(settings.font);
+ if(!hasPendingTheme&&settings.theme)window.SiftraTheme?.applyAccount(settings.theme,remotePair);
+ else if(remotePair)window.SiftraTheme?.applyAccountPair?.(remotePair);
+ if(!hasPendingFont&&settings.font)window.SiftraTheme?.applyAccountFont(settings.font);
  if(!hasPendingLanguage&&settings.language)setLanguage(settings.language,false);
  if(!hasPendingBackdrop&&settings.image_backdrop)applyAccountImageBackdrop(settings.image_backdrop);
 }
@@ -95,7 +96,7 @@ function handlePeerSignal(raw:unknown){
 
 if(typeof BroadcastChannel!=='undefined'){
  try{
-  syncChannel=new BroadcastChannel('cirdc.account.settings.v1');
+  syncChannel=new BroadcastChannel('siftra.account.settings.v1');
   syncChannel.onmessage=event=>handlePeerSignal(event.data);
  }catch{syncChannel=null;}
 }
@@ -149,7 +150,7 @@ async function startPreferences(username:string){
   font:browserFont(),
   image_backdrop:getBrowserImageBackdrop(),
  };
- window.CIRDCTheme?.setAccountMode?.(true);
+ window.SiftraTheme?.setAccountMode?.(true);
  setImageBackdropAccountMode(true);
  try{
   const {settings}=await api('/api/me/settings');
@@ -178,8 +179,8 @@ function endPreferences(){
  phase='idle';
  pendingPatch={};
  saving=false;
- window.CIRDCTheme?.restore();
- window.CIRDCTheme?.restoreFont();
+ window.SiftraTheme?.restore();
+ window.SiftraTheme?.restoreFont();
  restoreImageBackdrop();
  setLanguage(storedLanguage(),false);
  update({syncError:''});
@@ -188,17 +189,17 @@ function endPreferences(){
 function inAccountSession(){return activeUser!==null&&(phase==='loading'||phase==='ready');}
 
 export function chooseTheme(value:ThemePreference){
- if(inAccountSession()){window.CIRDCTheme?.applyAccount(value);queueAccountPatch({theme:value});}
- else window.CIRDCTheme?.setPreference(value);
+ if(inAccountSession()){window.SiftraTheme?.applyAccount(value);queueAccountPatch({theme:value});}
+ else window.SiftraTheme?.setPreference(value);
 }
 export function chooseThemePair(light:LightThemeId,dark:DarkThemeId){
  const pair=`${light}:${dark}` as ThemePair;
- if(inAccountSession()){window.CIRDCTheme?.applyAccountPair?.(pair);queueAccountPatch({theme_pair:pair});}
- else window.CIRDCTheme?.setPair?.(pair);
+ if(inAccountSession()){window.SiftraTheme?.applyAccountPair?.(pair);queueAccountPatch({theme_pair:pair});}
+ else window.SiftraTheme?.setPair?.(pair);
 }
 export function chooseFont(value:FontPreference){
- if(inAccountSession()){window.CIRDCTheme?.applyAccountFont(value);queueAccountPatch({font:value});}
- else window.CIRDCTheme?.setFontPreference(value);
+ if(inAccountSession()){window.SiftraTheme?.applyAccountFont(value);queueAccountPatch({font:value});}
+ else window.SiftraTheme?.setFontPreference(value);
 }
 export function chooseLanguage(value:Language){
  if(inAccountSession()){setLanguage(value,false);queueAccountPatch({language:value});}

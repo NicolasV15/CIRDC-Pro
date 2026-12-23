@@ -2,8 +2,8 @@ import json
 
 import pytest
 
-from cirdc.profiles import save_private, select
-from cirdc.config import Config
+from siftra.profiles import save_private, select
+from siftra.config import Config
 from test_engine import setup as setup
 
 
@@ -43,10 +43,10 @@ def test_selected_project_contains_only_a_profile_pointer(setup, monkeypatch):
             return ctx['store'].require_schema(force=force)
         def close(self):
             pass
-    monkeypatch.setattr('cirdc.store.Store', Connection)
+    monkeypatch.setattr('siftra.store.Store', Connection)
     result = select(ctx['config'], project)
     assert result['status'] == 'selected'
-    pointer = project / '.cirdc/active-target'
+    pointer = project / '.siftra/active-target'
     assert pointer.read_text().strip() == str(path)
     assert 'private-fixture.invalid' not in pointer.read_text()
     assert 'private-fixture-secret' not in pointer.read_text()

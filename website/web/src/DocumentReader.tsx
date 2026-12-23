@@ -121,8 +121,8 @@ export function DocumentReader({resource,fetcher,onReady,paperNumber,onReference
  },[body,value?.document?.source,paperNumber,arxiv]);
  useEffect(()=>{
   const container=element.current;if(!container||!body)return;
-  const reveal=()=>setExpanded(true);container.addEventListener('cirdc-document-reveal',reveal);
-  return()=>container.removeEventListener('cirdc-document-reveal',reveal);
+  const reveal=()=>setExpanded(true);container.addEventListener('siftra-document-reveal',reveal);
+  return()=>container.removeEventListener('siftra-document-reveal',reveal);
  },[body]);
  useEffect(()=>{
   const ready=value?.document?.assets_ready;
@@ -224,14 +224,14 @@ export function DocumentReader({resource,fetcher,onReady,paperNumber,onReference
   const block=blocks[index],ranges=blockRanges(block,focus.alternatives);
   const registry=(globalThis as any).CSS?.highlights,Highlight=(globalThis as any).Highlight;
   block.classList.add('document-passage-focus');
-  if(registry&&Highlight&&ranges.length)registry.set('cirdc-passage',new Highlight(...ranges));
+  if(registry&&Highlight&&ranges.length)registry.set('siftra-passage',new Highlight(...ranges));
   const reveal=()=>block.scrollIntoView({block:'center',behavior:'auto'});
   const frame=requestAnimationFrame(reveal),until=Date.now()+2500;
   // Late images move the passage; keep it in view while they settle.
   const settle=(event:Event)=>{if(event.target instanceof HTMLImageElement&&Date.now()<until)reveal();};
   container.addEventListener('load',settle,true);
   focusCallback.current?.({status:index===focus.ordinal&&(!focus.version||focus.version===current)?'located':'relocated',version:current});
-  return()=>{cancelAnimationFrame(frame);container.removeEventListener('load',settle,true);block.classList.remove('document-passage-focus');registry?.delete('cirdc-passage');};
+  return()=>{cancelAnimationFrame(frame);container.removeEventListener('load',settle,true);block.classList.remove('document-passage-focus');registry?.delete('siftra-passage');};
  },[focus?.token,body,expanded]);
  // A failed image is retried only after the catalog reports more completed assets.
  useEffect(()=>{

@@ -4,7 +4,7 @@ import Icon from './Icon';
 import {t,useLanguage} from './i18n';
 import {chooseFont,chooseTheme,chooseThemePair,dismissSyncError,useAccount} from './account';
 import ImageBackdropPicker from './ImageBackdropPicker';
-declare global{interface Window{CIRDCTheme?:{
+declare global{interface Window{SiftraTheme?:{
  getSnapshot:()=>string;getPairSnapshot?:()=>ThemePair;
  getBrowserPreference?:()=>ThemePreference;getBrowserPair?:()=>ThemePair;getBrowserFont?:()=>FontPreference;
  setAccountMode?:(active:boolean)=>void;
@@ -13,11 +13,11 @@ declare global{interface Window{CIRDCTheme?:{
  restore:()=>void;subscribe:(listener:()=>void)=>()=>void;
  getFontSnapshot:()=>FontPreference;setFontPreference:(value:FontPreference)=>void;applyAccountFont:(value:string)=>void;restoreFont:()=>void;subscribeFont:(listener:()=>void)=>()=>void;
 }}}
-const subscribe=(listener:()=>void)=>window.CIRDCTheme?.subscribe(listener)||(()=>{});
-const getSnapshot=()=>window.CIRDCTheme?.getSnapshot()||'system/plain-white';
-const getPairSnapshot=():ThemePair=>window.CIRDCTheme?.getPairSnapshot?.()||defaultThemePair;
-const subscribeFont=(listener:()=>void)=>window.CIRDCTheme?.subscribeFont(listener)||(()=>{});
-const getFontSnapshot=():FontPreference=>window.CIRDCTheme?.getFontSnapshot()||'serif';
+const subscribe=(listener:()=>void)=>window.SiftraTheme?.subscribe(listener)||(()=>{});
+const getSnapshot=()=>window.SiftraTheme?.getSnapshot()||'system/plain-white';
+const getPairSnapshot=():ThemePair=>window.SiftraTheme?.getPairSnapshot?.()||defaultThemePair;
+const subscribeFont=(listener:()=>void)=>window.SiftraTheme?.subscribeFont(listener)||(()=>{});
+const getFontSnapshot=():FontPreference=>window.SiftraTheme?.getFontSnapshot()||'serif';
 const lightThemes=themeSpecs.filter(theme=>theme.scheme==='light');
 const darkThemes=themeSpecs.filter(theme=>theme.scheme==='dark');
 function themeLabel(theme:typeof themeSpecs[number],language:'zh'|'en'){return language==='en'?theme.english:theme.name;}

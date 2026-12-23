@@ -2,7 +2,7 @@
 
 [English](arxiv-reading.md) | [简体中文](arxiv-reading_CN.md) | [Website Guide](../README.md)
 
-The metadata maintenance package owns the independently migrated database and metadata index. The website reads those through `CIRDC_ARXIV_READER_CONFIG`, a private JSON profile containing `mysql`, `database_id`, and `index_path`. Use a SELECT-only account. The adapter also opens a read-only transaction and validates database/index identity. No website operation imports or synchronizes metadata. The index may still be unavailable during initialization; this returns 503, never an upstream search.
+The metadata maintenance package owns the independently migrated database and metadata index. The website reads those through `SIFTRA_ARXIV_READER_CONFIG`, a private JSON profile containing `mysql`, `database_id`, and `index_path`. Use a SELECT-only account. The adapter also opens a read-only transaction and validates database/index identity. No website operation imports or synchronizes metadata. The index may still be unavailable during initialization; this returns 503, never an upstream search.
 
 The home page searches both sources through `/api/search/unified`; `/?sources=arxiv&q=...` limits it to arXiv, and older `/?source=arxiv` links open with only arXiv checked. Detail pages stay at `/arxiv/papers/INTERNAL_ID?v=VERSION`. Opening a page, selecting versions and polling are read-only. The explicit acquisition button requests all three formats and reading preparation. The metadata schema's current title and abstract do not represent historical per-version snapshots.
 
@@ -35,7 +35,7 @@ Resource-specific acquisition errors have three automatic attempts with persiste
 
 The implementation's tests distinguish fixture transport/browser behavior from real export and converter acceptance. Read the task's private verification records for actual source requests, converter images and input hashes. Production deployment is separate; source changes do not restart IEEE services or metadata jobs.
 
-Current integration entrypoints: website module `cirdc.web.arxiv`, source-specific `/api/arxiv/` routes, and the existing resource plugin registry. Run website pytest, frontend tests/build and `web/tests/arxiv.browser.cjs`; private worker tests run in its owning repository. Do not install maintenance and website packages into one environment.
+Current integration entrypoints: website module `siftra.web.arxiv`, source-specific `/api/arxiv/` routes, and the existing resource plugin registry. Run website pytest, frontend tests/build and `web/tests/arxiv.browser.cjs`; private worker tests run in its owning repository. Do not install maintenance and website packages into one environment.
 
 ## HTML typography
 
@@ -87,7 +87,7 @@ existing full index without rebuilding or changing it.
 The search page offers circuit-related subject classes as one-click filters and names
 every category with the official arXiv taxonomy (`web/src/arxivTaxonomy.ts`; names
 stay in English as source terms). Category tags in result rows filter by that exact
-class; the free-text category field accepts comma-separated codes, including obsolete ones. The circuit-related shortcuts are multi-select and no longer include an `eess` archive shortcut; archive filters remain supported by the API and explicit category field. An information button beside the heading opens an IEEE-styled guide for all 13 shortcuts, grouped into circuits/devices, AI/learning and optimization/computational methods, with bilingual scope summaries, separate CIRDC reading tips and links to the official taxonomy (reviewed 2026-11-14).
+class; the free-text category field accepts comma-separated codes, including obsolete ones. The circuit-related shortcuts are multi-select and no longer include an `eess` archive shortcut; archive filters remain supported by the API and explicit category field. An information button beside the heading opens an IEEE-styled guide for all 13 shortcuts, grouped into circuits/devices, AI/learning and optimization/computational methods, with bilingual scope summaries, separate Siftra reading tips and links to the official taxonomy (reviewed 2026-11-14).
 
 The detail page shows every observed version with its date. Choosing a version pushes
 a history entry, so back/forward restore it, and clears the previous version's status

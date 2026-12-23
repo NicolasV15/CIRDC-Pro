@@ -1,13 +1,13 @@
 from contextlib import closing
 import pytest
-from cirdc.web.settings import connect
-from cirdc.web.index import initialize, put_rows, search, save_meta
-from cirdc.web.authors import find_authors, author_references, get_author
+from siftra.web.settings import connect
+from siftra.web.index import initialize, put_rows, search, save_meta
+from siftra.web.authors import find_authors, author_references, get_author
 
 
 @pytest.fixture
 def people(tmp_path, monkeypatch):
-    monkeypatch.setenv('CIRDC_WEB_STATE', str(tmp_path))
+    monkeypatch.setenv('SIFTRA_WEB_STATE', str(tmp_path))
     rows = [
         ('1', [{'id': 11, 'preferredName': 'Alex Kim'}]),
         ('2', [{'id': 22, 'preferredName': 'Alex Kim'}]),
@@ -69,8 +69,8 @@ def test_identity_changes_and_deleted_papers_remove_old_relationships(people):
 
 def test_author_endpoints_are_authenticated_and_id_search_is_not_a_paper_lookup(people,tmp_path):
     from starlette.testclient import TestClient
-    from cirdc.config import Config
-    from cirdc.web.app import create_app
+    from siftra.config import Config
+    from siftra.web.app import create_app
     app=create_app(Config(tmp_path,tmp_path/'runtime',{}))
     app.state.accounts.create('reader','fixture-personal-password')
     app.state.accounts.reset('reader','fixture-personal-password',False)
@@ -91,9 +91,9 @@ def test_author_endpoints_are_authenticated_and_id_search_is_not_a_paper_lookup(
 
 def test_author_backfill_resumes_and_consolidates_without_duplicate_signatures(people,monkeypatch):
     import json
-    from cirdc.web.authors import backfill_step, consolidate_step
-    from cirdc.web.index import metadata
-    from cirdc.web import authors
+    from siftra.web.authors import backfill_step, consolidate_step
+    from siftra.web.index import metadata
+    from siftra.web import authors
     class Transaction:
         def rollback(self): pass
         def commit(self): pass
@@ -127,7 +127,7 @@ def test_author_backfill_resumes_and_consolidates_without_duplicate_signatures(p
 
 
 def test_paper_results_expose_ordered_identity_links_without_loading_canonical_payloads(people):
-    from cirdc.web.authors import attach_author_references
+    from siftra.web.authors import attach_author_references
     items=[{'number':'5'},{'number':'4'},{'number':'unknown'}]
     attach_author_references(items)
     assert [a['author_id'] for a in items[0]['author_refs']]==['33','44']

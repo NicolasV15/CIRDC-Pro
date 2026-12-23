@@ -65,7 +65,7 @@ def samples():
                          'body': SUPPLEMENT / 'body.html', 'files': {'html': (SUPPLEMENT / 'article.html', 'text/html')}}
     for entry in verified(FIXTURES)['samples']:
         record = {'paper_id': entry['paper_id'], 'arxiv_id': entry['label'], 'title': entry['title'], 'abstract': entry['abstract'],
-                  'authors_raw': 'CIRDC fixture', 'source': 'arxiv', 'deleted': 0,
+                  'authors_raw': 'Siftra fixture', 'source': 'arxiv', 'deleted': 0,
                   'metadata': {'categories': ['eess.SP'], 'demo_record': 'representative fixture, not a paper'},
                   'versions': [{'version': 1, 'version_date': None}],
                   'metadata_coverage': {'scope': 'demo_reading_fixture', 'verified_through': None}}

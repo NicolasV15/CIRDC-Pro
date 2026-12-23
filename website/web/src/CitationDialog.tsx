@@ -36,7 +36,7 @@ export default function CitationDialog({numbers,fetcher,onClose,filenamePrefix='
  function download(){
   const url=URL.createObjectURL(new Blob([value+'\n'],{type:format==='bibtex'?'application/x-bibtex;charset=utf-8':'text/plain;charset=utf-8'}));
   const downloadId=record?.source==='arxiv'?(record.sourceId+'v'+record.sourceVersion).replace(/[\/]/g,'-'):number;
-  const link=document.createElement('a');link.href=url;link.download=(numbers.length>1?(filenamePrefix==='ieee'?'cirdc':filenamePrefix)+'-references':filenamePrefix+downloadId)+(format==='bibtex'?'.bib':'.txt');document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+  const link=document.createElement('a');link.href=url;link.download=(numbers.length>1?(filenamePrefix==='ieee'?'siftra':filenamePrefix)+'-references':filenamePrefix+downloadId)+(format==='bibtex'?'.bib':'.txt');document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
   recordPositiveAction('cite:'+key);
  }
  const missingNames:Record<string,string>={title:'标题',authors:'作者',publication:'刊会名称',year:'出版年份',online_date:'在线发表日期'};

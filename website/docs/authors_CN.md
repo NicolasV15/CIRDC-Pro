@@ -11,17 +11,17 @@
 在独立 Python 3.12 环境中使用（CLI 与 stdio MCP 共享同一实现）：
 
 ```sh
-cirdc doctor --json
-cirdc author init --json
-cirdc author fetch AUTHOR_ID --output author.json --json
-cirdc author import author.json --json
-cirdc author update AUTHOR_ID --json
-cirdc author show AUTHOR_ID --json
+siftra doctor --json
+siftra author init --json
+siftra author fetch AUTHOR_ID --output author.json --json
+siftra author import author.json --json
+siftra author update AUTHOR_ID --json
+siftra author show AUTHOR_ID --json
 ```
 
 - `fetch` 无需数据库凭据，可在允许访问源站的机器上执行，仅将脱敏 JSON 快照传回数据库主机后执行 `import`。
 - `update` 在本机对单个 `AUTHOR_ID` 执行拉取与入库；`show` 为纯本地读取。
-- `init` 仅校验论文库并创建独立的 `authors` 表（表注释 `cirdc-author-schema:1`），不修改 `papers` 表或触发任何论文维护任务。
+- `init` 仅校验论文库并创建独立的 `authors` 表（表注释保留兼容标识 `cirdc-author-schema:1`），不修改 `papers` 表或触发任何论文维护任务。
 - 对应 MCP 工具：`author_init`、`author_fetch`、`author_import`、`author_update`、`author_show`（均不枚举作者 ID）。
 
 ---

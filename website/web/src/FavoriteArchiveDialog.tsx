@@ -2,12 +2,13 @@ import {useEffect,useRef,useState} from 'react';
 import {api} from './api';
 import {locale,t,useLanguage} from './i18n';
 import Icon from './Icon';
-import {defaultFilenameTemplate,downloadFilenames,filenameKey,filenameTemplateError} from './downloadNames';
+import {defaultFilenameTemplate,downloadFilenames,filenameKey,legacyFilenameKey,filenameTemplateError} from './downloadNames';
+import {readMigratedLocalStorage} from './storageMigration.ts';
 import type {FavoriteRow} from './FavoritesPage';
 
 const reasons:Record<string,string>={missing:'没有已缓存的 PDF',restricted:'访问受限',not_packaged:'离线包未包含此文件',unreadable:'文件无法读取',paper_missing:'论文暂不可读取'};
 type Result={files:{id:number;filename:string}[];skipped:{id:number;reason:string}[];archive:{id:string;href:string;expires:number}|null};
-function storedTemplate(){try{return localStorage.getItem(filenameKey)||defaultFilenameTemplate;}catch{return defaultFilenameTemplate;}}
+function storedTemplate(){return readMigratedLocalStorage(filenameKey,legacyFilenameKey)||defaultFilenameTemplate;}
 
 /** One ZIP of cached PDFs across sources and arXiv versions; missing files are listed, never fetched. */
 export default function FavoriteArchiveDialog({rows,onClose}:{rows:FavoriteRow[];onClose:()=>void}){

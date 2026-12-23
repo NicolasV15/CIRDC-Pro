@@ -20,7 +20,7 @@ def test_cnki_helper_reads_only_its_namespace_and_preserves_pins():
         calls.append((request.method, request.url.path, dict(request.query_params)))
         return JSONResponse({'content': 'Isolated cached thesis', 'version': request.query_params.get('version')})
 
-    module = load_script(SOURCE / 'scripts/cirdc_client.py')
+    module = load_script(SOURCE / 'scripts/siftra_client.py')
     with serve(Starlette(routes=[Route('/api/cnki/{path:path}', endpoint)])) as origin:
         client = module.Client(origin, check_updates=False)
         assert client.cnki_read('1', version='a' * 32, cursor='opaque-pin')['content']
@@ -55,9 +55,9 @@ def test_cnki_cli_dispatches_all_readonly_commands(tmp_path):
                     ('cnki-advisors', '--institution', '示例大学'), ('cnki-references', '1'),
                     ('cnki-resources', '1'), ('cnki-read', '1', '--version', 'a' * 32)]
         for command in commands:
-            result = subprocess.run([sys.executable, '-I', str(SOURCE / 'scripts/cirdc_client.py'),
+            result = subprocess.run([sys.executable, '-I', str(SOURCE / 'scripts/siftra_client.py'),
                 '--base-url', origin, *command], capture_output=True, text=True, timeout=15,
-                env={**os.environ, 'CIRDC_SKILL_UPDATE_CHECK': '0'})
+                env={**os.environ, 'SIFTRA_SKILL_UPDATE_CHECK': '0'})
             assert result.returncode == 0, result.stdout + result.stderr
             assert json.loads(result.stdout)['http_status'] == 200
     assert len(calls) == len(commands) and all(method == 'GET' for method, _ in calls)

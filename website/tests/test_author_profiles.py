@@ -5,7 +5,7 @@ from datetime import datetime, timedelta, timezone
 import pytest
 import requests
 
-from cirdc.author_profiles import (
+from siftra.author_profiles import (
     AuthorClient,
     AuthorError,
     AuthorRepository,
@@ -17,7 +17,7 @@ from cirdc.author_profiles import (
     read_snapshot,
     validate,
 )
-from cirdc.config import Config
+from siftra.config import Config
 
 AID = '37086128853'
 
@@ -94,7 +94,7 @@ def test_atomic_export_keeps_old_file_on_interruption(tmp_path, monkeypatch):
 
 
 def test_author_client_requires_installed_plugin_and_delegates(tmp_path, monkeypatch):
-    monkeypatch.setattr('cirdc.author_profiles.entry_points', lambda group=None: [])
+    monkeypatch.setattr('siftra.author_profiles.entry_points', lambda group=None: [])
     with pytest.raises(AuthorError, match='author_provider_not_installed'):
         AuthorClient(Config(tmp_path, tmp_path, {})).fetch(AID)
 
@@ -108,17 +108,17 @@ def test_author_client_requires_installed_plugin_and_delegates(tmp_path, monkeyp
                     return snapshot()
             return FakeProvider
 
-    monkeypatch.setattr('cirdc.author_profiles.entry_points', lambda group=None: [FakeEntryPoint()])
+    monkeypatch.setattr('siftra.author_profiles.entry_points', lambda group=None: [FakeEntryPoint()])
     value = AuthorClient(Config(tmp_path, tmp_path, {})).fetch(AID)
     assert value['author_id'] == AID
 
 
 def test_fetch_dispatch_does_not_open_mysql(tmp_path, monkeypatch):
-    from cirdc.author_cli import invoke_author
+    from siftra.author_cli import invoke_author
     monkeypatch.setattr(AuthorClient,'fetch',lambda self, aid:snapshot())
     def forbidden(*args):
         raise AssertionError('fetch opened MySQL')
-    monkeypatch.setattr('cirdc.store.Store',forbidden)
+    monkeypatch.setattr('siftra.store.Store',forbidden)
     path=tmp_path/'one.json'
     result=invoke_author('fetch',Config(tmp_path,tmp_path,{}),author_id=AID,output=str(path))
     assert result['status']=='fetched' and read_snapshot(path)['author_id']==AID
@@ -128,11 +128,11 @@ def test_fetch_dispatch_does_not_open_mysql(tmp_path, monkeypatch):
 def repository(tmp_path, monkeypatch):
     if os.environ.get('CIRDC_INTEGRATION')!='1':
         pytest.skip('Enable configured MySQL integration for connection-local author tables')
-    from cirdc.author_schema import ddl
-    from cirdc.store import Store
+    from siftra.author_schema import ddl
+    from siftra.store import Store
     store=Store(Config.load())
     store.execute(ddl().replace('CREATE TABLE authors', 'CREATE TEMPORARY TABLE authors'))
-    monkeypatch.setattr('cirdc.author_schema.check',lambda s:True)
+    monkeypatch.setattr('siftra.author_schema.check',lambda s:True)
     repo=AuthorRepository(store,tmp_path)
     yield repo
     store.db.rollback();store.close()
@@ -173,14 +173,14 @@ def test_database_commit_failure_leaves_recoverable_snapshot(repository,monkeypa
 def test_disk_failure_leaves_database_untouched(repository,monkeypatch):
     def fail(*args):
         raise OSError('disk full')
-    monkeypatch.setattr('cirdc.author_profiles.atomic_write',fail)
+    monkeypatch.setattr('siftra.author_profiles.atomic_write',fail)
     with pytest.raises(OSError):
         repository.save(snapshot())
     assert repository.row(AID) is None
 
 
 def test_two_database_connections_cannot_write_same_author(repository):
-    from cirdc.store import Store
+    from siftra.store import Store
     other=Store(Config.load())
     try:
         with author_lock(repository.store,AID), pytest.raises(AuthorError,match='author_write_busy'):
@@ -197,8 +197,8 @@ def test_profile_api_requires_login_and_never_fetches(tmp_path,monkeypatch):
     from starlette.testclient import TestClient
     from test_web import signin
 
-    from cirdc.web.app import create_app
-    monkeypatch.setenv('CIRDC_WEB_STATE',str(tmp_path/'web'))
+    from siftra.web.app import create_app
+    monkeypatch.setenv('SIFTRA_WEB_STATE',str(tmp_path/'web'))
     config=Config(tmp_path,tmp_path,{})
     class DummyStore:
         def __init__(self,*args):
@@ -207,7 +207,7 @@ def test_profile_api_requires_login_and_never_fetches(tmp_path,monkeypatch):
             pass
         def execute(self, *args):
             return []
-    monkeypatch.setattr('cirdc.web.app.Store',DummyStore)
+    monkeypatch.setattr('siftra.web.app.Store',DummyStore)
     monkeypatch.setattr(AuthorRepository,'show',lambda self,aid,public:None)
     def no_fetch(*args):
         pytest.fail('page triggered source retrieval')

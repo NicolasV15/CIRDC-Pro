@@ -1,10 +1,10 @@
 /* Fixture-only browser acceptance. Set PLAYWRIGHT_MODULE, optionally
- * PLAYWRIGHT_CHROMIUM_EXECUTABLE and CIRDC_BROWSER_OUTPUT for local tooling. */
+ * PLAYWRIGHT_CHROMIUM_EXECUTABLE and SIFTRA_BROWSER_OUTPUT for local tooling. */
 const fs=require('node:fs/promises'),path=require('node:path'),assert=require('node:assert/strict');
 const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 /** Phones keep the language switch in the header menu. */
 async function chooseLanguage(page,name){const menu=page.locator('.header-more-trigger');if(await menu.isVisible())await menu.click();await page.locator('.app-header .language-switch').getByRole('button',{name,exact:true}).click();}
-const root=path.resolve(__dirname,'../../src/cirdc/web/static'),origin='http://patent-citations.test',number='83000002',other='83000003';
+const root=path.resolve(__dirname,'../../src/siftra/web/static'),origin='http://patent-citations.test',number='83000002',other='83000003';
 const v1='11111111111111111111111111111111',v2='22222222222222222222222222222222';
 const types={'.html':'text/html','.js':'text/javascript','.css':'text/css','.woff2':'font/woff2','.woff':'font/woff','.ttf':'font/ttf'};
 async function main(){
@@ -93,7 +93,7 @@ async function main(){
   readError=true;await refresh();assert.equal(await panel().locator('li').count(),2);assert.equal(await panel().getByRole('alert').innerText(),'专利被引暂不可读取。');readError=false;
   ensureError=true;await update();assert.equal(await panel().locator('li').count(),2);assert(!(await panel().innerText()).includes('patent_citations_unavailable'));ensureError=false;await refresh();
   await chooseLanguage(page,'English');assert.equal(await toggle().innerText(),'Citations');assert.equal(await toggle().getAttribute('aria-label'),'Collapse citations');assert((await panel().innerText()).includes('2 / 3 loaded'));assert((await panel().innerText()).includes('Patent on Google Patents'));await chooseLanguage(page,'中文');
-  if(process.env.CIRDC_BROWSER_OUTPUT){await fs.mkdir(process.env.CIRDC_BROWSER_OUTPUT,{recursive:true});await combined().screenshot({path:path.join(process.env.CIRDC_BROWSER_OUTPUT,profile.name+'-patent-panel.png')});}
+  if((process.env.SIFTRA_BROWSER_OUTPUT||process.env.CIRDC_BROWSER_OUTPUT)){await fs.mkdir((process.env.SIFTRA_BROWSER_OUTPUT||process.env.CIRDC_BROWSER_OUTPUT),{recursive:true});await combined().screenshot({path:path.join((process.env.SIFTRA_BROWSER_OUTPUT||process.env.CIRDC_BROWSER_OUTPUT),profile.name+'-patent-panel.png')});}
   mode='disabled';const beforeDisabled=pposts().length;await open();assert.equal(pposts().length,beforeDisabled);assert.equal(await combined().getByRole('button',{name:'更新被引',exact:true}).isDisabled(),false);await refresh();assert.equal(pposts().length,beforeDisabled);
   mode='unknown';await open();assert.equal(pposts().length,beforeDisabled+1);assert.equal(await patentTab().locator('span').innerText(),'—');const unknownReads=preads().length;await page.clock.fastForward(6100);assert.equal(preads().length,unknownReads);
   mode='old';state='queued';holdEnsure=true;const held=new Promise(resolve=>{heldResolve=resolve;});await page.reload({waitUntil:'domcontentloaded'});await held;
@@ -106,11 +106,11 @@ async function main(){
   paperGroups='absent';mode='absent';await open();await paperTab().click();await page.waitForFunction(()=>document.querySelector('.paper-citations .references-status>span')?.textContent==='官网未提供被引论文');
   assert.equal((await combined().innerText()).split('官网未提供被引论文').length-1,1);assert.equal(await combined().locator('.citation-overview').count(),0);assert.equal(await page.locator('.paper-citations .citation-snapshot-meta time').count(),1);assert(!(await combined().innerText()).includes('上次检查'));assert(!(await combined().innerText()).includes('最近更新尝试'));assert((await page.locator('.paper-citations time').getAttribute('title')).includes('最近更新尝试'));
   await patentTab().click();await settled();assert.equal((await combined().innerText()).split('官网未提供专利被引').length-1,1);assert.equal(await panel().locator('.citation-snapshot-meta time').count(),1);
-  if(process.env.CIRDC_BROWSER_OUTPUT)await combined().screenshot({path:path.join(process.env.CIRDC_BROWSER_OUTPUT,profile.name+'-single-absence.png')});
+  if((process.env.SIFTRA_BROWSER_OUTPUT||process.env.CIRDC_BROWSER_OUTPUT))await combined().screenshot({path:path.join((process.env.SIFTRA_BROWSER_OUTPUT||process.env.CIRDC_BROWSER_OUTPUT),profile.name+'-single-absence.png')});
   await toggle().click();assert.equal(await combined().innerText(),'被引');assert.equal(await combined().locator('.citation-overview').count(),0);
   await chooseLanguage(page,'English');assert.equal(await combined().innerText(),'Citations');await toggle().click();assert((await paperTab().innerText()).includes('By Papers'));assert((await patentTab().innerText()).includes('By Patents'));assert.equal(await patentTab().getAttribute('aria-selected'),'true');assert((await panel().locator('time').innerText()).startsWith('Checked:'));
   const report={profile:profile.name,collapsedTitleOnly:true,expandedTabCountsPreserved:true,localizedTypeTabs:true,tabStylesMatchGroupButtons:true,singleStatusMessage:true,singleCheckTime:true,latestAttemptAvailableOnHover:true,mergedPanel:true,twoCitationTypeTabs:true,tabSwitchDoesNotEnsureAgain:true,keyboardTabNavigation:true,defaultCollapsed:true,placement:true,independentPaperCounts:true,paperGroupVisibilityPreserved:true,sourceAndSavedCounts:true,pinnedPagination:true,mismatchRejected:true,statusRefreshReadOnly:true,ensureOncePerOpen:true,explicitRefresh:true,pendingOnlyPolling:true,pollingStopsOnReadError:true,preservedFailedSnapshot:true,absenceZeroUnknownDistinct:true,zeroCountsBoundedToPublisher:true,internalErrorsHidden:true,disabledDoesNotPost:true,paperSwitchRaceCleared:true,googlePatentsOnly:true,formulaRendering:true,bilingual:true,noHorizontalOverflow:true,sourceRequests:0,realApiRequests:0};reports.push(report);console.log(JSON.stringify(report));await context.close();
  }}finally{await browser.close();}
- if(process.env.CIRDC_BROWSER_OUTPUT)await fs.writeFile(path.join(process.env.CIRDC_BROWSER_OUTPUT,'browser-result.json'),JSON.stringify({reports},null,2)+'\n');
+ if((process.env.SIFTRA_BROWSER_OUTPUT||process.env.CIRDC_BROWSER_OUTPUT))await fs.writeFile(path.join((process.env.SIFTRA_BROWSER_OUTPUT||process.env.CIRDC_BROWSER_OUTPUT),'browser-result.json'),JSON.stringify({reports},null,2)+'\n');
 }
 main().catch(error=>{console.error(error);process.exitCode=1;});

@@ -10,9 +10,9 @@ import pytest
 from starlette.testclient import TestClient
 from test_web import signin
 
-from cirdc.config import Config
-from cirdc.web import cnki_admin
-from cirdc.web.app import create_app
+from siftra.config import Config
+from siftra.web import cnki_admin
+from siftra.web.app import create_app
 
 BASE = '/api/admin/cnki'
 UPLOAD = BASE + '/inbox/upload'
@@ -25,8 +25,8 @@ def write_json(path, value):
 
 @pytest.fixture(autouse=True)
 def clear_configuration(monkeypatch):
-    monkeypatch.delenv('CIRDC_CNKI_ADMIN_CONFIG', raising=False)
-    monkeypatch.delenv('CIRDC_CNKI_READER_CONFIG', raising=False)
+    monkeypatch.delenv('SIFTRA_CNKI_ADMIN_CONFIG', raising=False)
+    monkeypatch.delenv('SIFTRA_CNKI_READER_CONFIG', raising=False)
 
 
 @pytest.fixture
@@ -34,13 +34,13 @@ def configured(tmp_path, monkeypatch):
     inbox, state, raw = (tmp_path / name for name in ('inbox', 'ingest-state', 'raw'))
     config = tmp_path / 'cnki-config.json'
     write_json(config, {'inbox_dir': str(inbox), 'state_dir': str(state), 'raw_root': str(raw)})
-    monkeypatch.setenv('CIRDC_CNKI_ADMIN_CONFIG', str(config))
+    monkeypatch.setenv('SIFTRA_CNKI_ADMIN_CONFIG', str(config))
     return inbox, state, raw, config
 
 
 @pytest.fixture
 def website(tmp_path, monkeypatch):
-    monkeypatch.setenv('CIRDC_WEB_STATE', str(tmp_path / 'web'))
+    monkeypatch.setenv('SIFTRA_WEB_STATE', str(tmp_path / 'web'))
     return Config(tmp_path, tmp_path / 'runtime', {})
 
 
@@ -93,7 +93,7 @@ def test_unconfigured(admin, mode, tmp_path, monkeypatch):
     client, _ = admin
     config = tmp_path / 'config.json'
     if mode != 'unset':
-        monkeypatch.setenv('CIRDC_CNKI_ADMIN_CONFIG', str(config))
+        monkeypatch.setenv('SIFTRA_CNKI_ADMIN_CONFIG', str(config))
     if mode == 'invalid':
         config.write_text('{ invalid', encoding='utf-8')
     if mode == 'missing_inbox':
@@ -189,8 +189,8 @@ def test_overview_reads_worker_files_and_filters_private_fields(admin, configure
 def test_offline_counts_and_dynamic_reader_config_fallback(admin, configured, monkeypatch):
     client, _ = admin
     inbox, _, _, config = configured
-    monkeypatch.delenv('CIRDC_CNKI_ADMIN_CONFIG')
-    monkeypatch.setenv('CIRDC_CNKI_READER_CONFIG', str(config))
+    monkeypatch.delenv('SIFTRA_CNKI_ADMIN_CONFIG')
+    monkeypatch.setenv('SIFTRA_CNKI_READER_CONFIG', str(config))
     write_json(config, {'inbox_dir': str(inbox)})
     for name in ('exports/batch.xml', 'exports/batch.xml.ready', 'exports/.hidden', 'exports/chunk.part',
                  'exports/incomplete.tmp', 'exports/browser.crdownload', 'exports/inbox.lock',
@@ -343,8 +343,11 @@ def test_shard_filters_pagination_and_hints(admin, shard_catalog):
     assert item['next_range_hint'] == '501-1000'
     assert item['missing_item_ranges'] == ['501-1100', '1300-1400']
     assert 'path' not in item
-    # Read the maintenance contract without importing its separate cirdc package.
-    source = Path(__file__).resolve().parents[2] / 'src/cirdc/cnki/shards.py'
+    # Read the maintenance contract without importing its separate package.
+    repo_root = Path(__file__).resolve().parents[2]
+    source = repo_root / 'src/siftra/cnki/shards.py'
+    if not source.is_file():
+        source = repo_root / 'src/cirdc/cnki/shards.py'
     contract = next(node.value for node in ast.parse(source.read_text()).body
                     if isinstance(node, ast.Assign) and node.targets[0].id == 'PRECISE_BATCH_RE')
     pattern = ast.literal_eval(contract.args[0])

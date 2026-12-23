@@ -1,12 +1,12 @@
 /* Phone and desktop layout across the site, against the offline demo (`sh tools/web demo --admin-port PORT`).
  * Phones (390/320) keep a one-row header with the site tools in a menu, fold the search options behind a summary row,
  * and show no wrapped buttons, out-of-bounds controls or page overflow; 1440 keeps the desktop layout.
- * Set CIRDC_DEMO_ORIGIN, CIRDC_DEMO_ADMIN_ORIGIN (use localhost), CIRDC_DEMO_ADMIN_CREDENTIALS, PLAYWRIGHT_MODULE,
- * optionally PLAYWRIGHT_CHROMIUM_EXECUTABLE and CIRDC_SCREENSHOTS (a directory for page screenshots).
+ * Set SIFTRA_DEMO_ORIGIN, SIFTRA_DEMO_ADMIN_ORIGIN (use localhost), SIFTRA_DEMO_ADMIN_CREDENTIALS, PLAYWRIGHT_MODULE,
+ * optionally PLAYWRIGHT_CHROMIUM_EXECUTABLE and SIFTRA_SCREENSHOTS (a directory for page screenshots).
  * Registers one reader account; use a fresh demo state when the registration limit is reached. */
 const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
-const origin=process.env.CIRDC_DEMO_ORIGIN,adminOrigin=process.env.CIRDC_DEMO_ADMIN_ORIGIN,credentials=process.env.CIRDC_DEMO_ADMIN_CREDENTIALS,shots=process.env.CIRDC_SCREENSHOTS;
+const origin=(process.env.SIFTRA_DEMO_ORIGIN||process.env.CIRDC_DEMO_ORIGIN),adminOrigin=(process.env.SIFTRA_DEMO_ADMIN_ORIGIN||process.env.CIRDC_DEMO_ADMIN_ORIGIN),credentials=(process.env.SIFTRA_DEMO_ADMIN_CREDENTIALS||process.env.CIRDC_DEMO_ADMIN_CREDENTIALS),shots=(process.env.SIFTRA_SCREENSHOTS||process.env.CIRDC_SCREENSHOTS);
 const profiles=[['zh',390],['en',390],['zh',320],['en',320],['zh',1440],['en',1440]];
 /** Runs in the page: overflow, buttons whose own text breaks onto a second line, and controls outside the viewport. */
 function layout(){
@@ -30,14 +30,14 @@ function header(){
   inline:['.header-ai-trigger','.language-switch','.appearance-trigger'].filter(s=>document.querySelector(s)).map(s=>shown(document.querySelector(s))),overflow:document.documentElement.scrollWidth-innerWidth};
 }
 (async()=>{
- if(!origin||!adminOrigin||!credentials)throw Error('Set CIRDC_DEMO_ORIGIN, CIRDC_DEMO_ADMIN_ORIGIN and CIRDC_DEMO_ADMIN_CREDENTIALS');
+ if(!origin||!adminOrigin||!credentials)throw Error('Set SIFTRA_DEMO_ORIGIN, SIFTRA_DEMO_ADMIN_ORIGIN and SIFTRA_DEMO_ADMIN_CREDENTIALS');
  assert.equal((await fetch(origin+'/api/demo').then(r=>r.json())).offline,true);
  const password=fs.readFileSync(credentials,'utf8').split('password: ')[1].trim();
  if(shots)fs.mkdirSync(shots,{recursive:true});
  const browser=await chromium.launch({headless:true,...(process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE?{executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE}:{})}),reports=[];
  try{
   // One reader with two favorites (one IEEE, one arXiv) for the personal pages.
-  const setup=await browser.newContext();await setup.addInitScript(()=>localStorage.setItem('cirdc.ui.language','zh'));
+  const setup=await browser.newContext();await setup.addInitScript(()=>localStorage.setItem('siftra.ui.language','zh'));
   const sp=await setup.newPage(),reader='mobile-'+crypto.randomBytes(3).toString('hex');
   await sp.goto(origin+'/register');await sp.getByLabel('用户名',{exact:true}).fill(reader);
   const fields=sp.locator('input[type=password]');for(let i=0;i<await fields.count();i++)await fields.nth(i).fill('mobile-pass-123');
@@ -46,7 +46,7 @@ function header(){
   const signedIn=await setup.storageState();await setup.close();
   for(const [language,width] of profiles){
    const phone=width<=760,zh=language==='zh',L=(a,b)=>zh?a:b,report={language,width,pages:0};
-   const open=async(state)=>{const context=await browser.newContext({viewport:{width,height:844},...(state?{storageState:state}:{})});await context.addInitScript(lang=>localStorage.setItem('cirdc.ui.language',lang),language);const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));return {context,page,errors};};
+   const open=async(state)=>{const context=await browser.newContext({viewport:{width,height:844},...(state?{storageState:state}:{})});await context.addInitScript(lang=>localStorage.setItem('siftra.ui.language',lang),language);const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));return {context,page,errors};};
    const check=async(page,name)=>{const facts=await page.evaluate(layout);assert.ok(facts.overflow<=1,`${name} ${language}/${width}: page overflow ${facts.overflow}`);assert.deepEqual(facts.issues,[],`${name} ${language}/${width}`);report.pages++;if(shots)await page.screenshot({path:path.join(shots,`${name}-${language}-${width}.png`)});};
    const checkHeader=async(page,name)=>{const h=await page.evaluate(header);if(phone){assert.ok(h.height<=60,`${name}: header height ${h.height}`);assert.ok(h.spread<=2,`${name}: header controls on one row (${h.spread})`);assert.ok(h.menu);assert.ok(h.inline.every(shown=>!shown),`${name}: site tools fold into the menu`);}else{assert.ok(!h.menu);assert.ok(h.inline.every(Boolean));assert.ok(h.spread<=2);}assert.ok(h.overflow<=1);};
    // Anonymous reader: the unified home (IEEE and arXiv).

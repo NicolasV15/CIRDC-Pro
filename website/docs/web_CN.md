@@ -2,7 +2,7 @@
 
 [English](web.md) | [简体中文](web_CN.md) | [网站指南](../README_CN.md)
 
-本文档概述 CIRDC-Pro 网站的运行边界、会话安全、多源搜索一致性以及版本化发布回滚机制。完整底层细节与全部参数契约请同时参考 [web.md](web.md)。
+本文档概述 Siftra（原名 CIRDC-Pro）网站的运行边界、会话安全、多源搜索一致性以及版本化发布回滚机制。完整底层细节与全部参数契约请同时参考 [web.md](web.md)。
 
 ---
 
@@ -13,7 +13,7 @@
 - 网站账户独立于操作系统账户和数据库账户，密码使用 Argon2 散列：
   - 读者端登录与自助注册签发 30 天持久化 `HttpOnly; SameSite=Strict` Cookie，访问时按天续期，浏览器或服务重启不掉登录；退出登录吊销当前会话，修改密码或禁用账户吊销该账号全部会话。
   - 管理员会话 1 小时无续期自动过期。
-  - 首次初始化使用 `cirdc web init-users --username admin`（或私有配置 `web.bootstrap_users`），重置密码使用 `cirdc web passwd --username <name>`。
+  - 首次初始化使用 `siftra web init-users --username admin`（或私有配置 `web.bootstrap_users`），重置密码使用 `siftra web passwd --username <name>`。
 
 ---
 
@@ -22,7 +22,7 @@
 向已有部署发布时，从仓库根目录运行：
 
 ```sh
-CIRDC_WEB_ROOT=/path/to/existing/deployment sh tools/web deploy <release-id>
+SIFTRA_WEB_ROOT=/path/to/existing/deployment sh tools/web deploy <release-id>
 ```
 
 发布流程具备以下保护机制：
@@ -48,6 +48,6 @@ CIRDC_WEB_ROOT=/path/to/existing/deployment sh tools/web deploy <release-id>
 
 ## 私有配置与状态目录
 
-- `CIRDC_WEB_STATE` 指向本地存储的状态目录（目录权限 `0700`，数据库文件 `0600`），存放账户与会话库、搜索索引、索引器检查点与 Agent 资源回执。
+- `SIFTRA_WEB_STATE` 指向本地存储的状态目录（目录权限 `0700`，数据库文件 `0600`），存放账户与会话库、搜索索引、索引器检查点与 Agent 资源回执。
 - 真实监听地址、SSH 别名、数据集挂载路径、引导账户名单与凭据一律保存在 Git 之外的私有配置中。
 - 更多关于阅读资源插件、缓存头、ZIP 打包、CORS 与服务模板的完整实现说明，请参阅 [web.md](web.md)。

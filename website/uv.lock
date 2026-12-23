@@ -407,45 +407,6 @@ wheels = [
 ]
 
 [[package]]
-name = "cirdc-pro"
-version = "0.3.2"
-source = { editable = "." }
-dependencies = [
-    { name = "lxml" },
-    { name = "mcp" },
-    { name = "pymysql" },
-    { name = "requests" },
-]
-
-[package.optional-dependencies]
-dev = [
-    { name = "build" },
-    { name = "pytest" },
-    { name = "ruff" },
-]
-web = [
-    { name = "argon2-cffi" },
-    { name = "starlette", version = "1.7.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
-    { name = "starlette", version = "1.10.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },
-    { name = "uvicorn" },
-]
-
-[package.metadata]
-requires-dist = [
-    { name = "argon2-cffi", marker = "extra == 'web'", specifier = ">=23,<26" },
-    { name = "build", marker = "extra == 'dev'", specifier = ">=1.2" },
-    { name = "lxml", specifier = ">=6.1,<7" },
-    { name = "mcp", specifier = ">=1.30,<2" },
-    { name = "pymysql", specifier = ">=1.1.1,<2" },
-    { name = "pytest", marker = "extra == 'dev'", specifier = ">=8,<10" },
-    { name = "requests", specifier = ">=2.33,<3" },
-    { name = "ruff", marker = "extra == 'dev'", specifier = ">=0.11" },
-    { name = "starlette", marker = "extra == 'web'", specifier = ">=1.3.1,<2" },
-    { name = "uvicorn", marker = "extra == 'web'", specifier = ">=0.34,<1" },
-]
-provides-extras = ["web", "dev"]
-
-[[package]]
 name = "click"
 version = "8.5.0"
 source = { registry = "https://pypi.org/simple" }
@@ -1510,6 +1471,45 @@ wheels = [
     { url = "https://files.pythonhosted.org/packages/d0/a0/f08c1631bfd81faa6a90eaf70c37c786c11bed2046302b56bb506c25e1a0/ruff-0.17.3-py3-none-win_amd64.whl", hash = "sha256:56b8ffb3f3b3cbccb8b76b71b38261b7ed982ef5d20f5b447b1b61a7f4949b24", size = 10341333, upload-time = "2026-10-27T00:34:02.099Z" },
     { url = "https://files.pythonhosted.org/packages/99/d5/4ad4ed31413c301430918e70d3d38ae6f097af0766cb9ab8c9d502b2a4d6/ruff-0.17.3-py3-none-win_arm64.whl", hash = "sha256:81fce74bcd6be0e9da7c67c7553fd0f1f12964a2052cd728ef917b937a5ca1d9", size = 9854332, upload-time = "2026-10-27T00:34:03.847Z" },
 ]
+
+[[package]]
+name = "siftra"
+version = "0.3.2.post3"
+source = { editable = "." }
+dependencies = [
+    { name = "lxml" },
+    { name = "mcp" },
+    { name = "pymysql" },
+    { name = "requests" },
+]
+
+[package.optional-dependencies]
+dev = [
+    { name = "build" },
+    { name = "pytest" },
+    { name = "ruff" },
+]
+web = [
+    { name = "argon2-cffi" },
+    { name = "starlette", version = "1.7.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
+    { name = "starlette", version = "1.10.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },
+    { name = "uvicorn" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "argon2-cffi", marker = "extra == 'web'", specifier = ">=23,<26" },
+    { name = "build", marker = "extra == 'dev'", specifier = ">=1.2" },
+    { name = "lxml", specifier = ">=6.1,<7" },
+    { name = "mcp", specifier = ">=1.30,<2" },
+    { name = "pymysql", specifier = ">=1.1.1,<2" },
+    { name = "pytest", marker = "extra == 'dev'", specifier = ">=8,<10" },
+    { name = "requests", specifier = ">=2.33,<3" },
+    { name = "ruff", marker = "extra == 'dev'", specifier = ">=0.11" },
+    { name = "starlette", marker = "extra == 'web'", specifier = ">=1.3.1,<2" },
+    { name = "uvicorn", marker = "extra == 'web'", specifier = ">=0.34,<1" },
+]
+provides-extras = ["web", "dev"]
 
 [[package]]
 name = "sse-starlette"

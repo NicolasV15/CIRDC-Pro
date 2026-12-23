@@ -1,5 +1,5 @@
 /* Fixture-only full-text search and passage location. Set PLAYWRIGHT_MODULE, optionally
- * PLAYWRIGHT_CHROMIUM_EXECUTABLE and CIRDC_BROWSER_OUTPUT. All requests are mocked; nothing is written. */
+ * PLAYWRIGHT_CHROMIUM_EXECUTABLE and SIFTRA_BROWSER_OUTPUT. All requests are mocked; nothing is written. */
 const {serveUnifiedFromLegacy}=require('./unifiedFixture.cjs');
 const fs=require('node:fs/promises'),path=require('node:path'),assert=require('node:assert/strict');
 const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
@@ -7,7 +7,7 @@ const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 async function openOptions(page){const toggle=page.locator('.search-options-toggle');if(await toggle.isVisible()&&await toggle.getAttribute('aria-expanded')!=='true')await toggle.click();}
 /** Phones keep the language switch in the header menu. */
 async function chooseLanguage(page,name){const menu=page.locator('.header-more-trigger');if(await menu.isVisible())await menu.click();await page.locator('.app-header .language-switch').getByRole('button',{name,exact:true}).click();}
-const root=path.resolve(__dirname,'../../src/cirdc/web/static'),origin='http://fulltext-search.test';
+const root=path.resolve(__dirname,'../../src/siftra/web/static'),origin='http://fulltext-search.test';
 const types={'.html':'text/html','.js':'text/javascript','.css':'text/css','.json':'application/json','.svg':'image/svg+xml','.woff2':'font/woff2','.woff':'font/woff','.ttf':'font/ttf'};
 const fixture=require('./fixtures/fulltextPassages.json');
 const alternatives=[['sar adc','sar adcs','successive approximation adc','successive approximation register adc']];
@@ -21,7 +21,7 @@ async function main(){
  const browser=await chromium.launch({headless:true,...(process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE?{executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE}:{})}),reports=[];
  try{for(const profile of [{name:'desktop',width:1440,height:1000},{name:'mobile',width:390,height:844,touch:true},{name:'narrow-dark',width:320,height:760,touch:true,dark:true}]){
   const context=await browser.newContext({viewport:{width:profile.width,height:profile.height},locale:'zh-CN',isMobile:!!profile.touch,hasTouch:!!profile.touch,colorScheme:profile.dark?'dark':'light'});
-  await context.addInitScript(()=>localStorage.setItem('cirdc.ui.language','zh'));
+  await context.addInitScript(()=>localStorage.setItem('siftra.ui.language','zh'));
   const requests=[],writes=[],blocked=[],errors=[];let document={version:'v1',html:fixture.html},passageMode='hits',indexFailed=false;
   await context.route('**/*',async route=>{
    const req=route.request(),url=new URL(req.url()),p=url.pathname;
@@ -96,7 +96,7 @@ await serveUnifiedFromLegacy(context);  const page=await context.newPage();page.
   assert.equal(await page.locator('.passage-count').innerText(),'3 / 3');
   assert(await page.getByRole('button',{name:'下一处命中',exact:true}).isDisabled());
   await noOverflow('reader');
-  if(process.env.CIRDC_BROWSER_OUTPUT){await fs.mkdir(process.env.CIRDC_BROWSER_OUTPUT,{recursive:true});await page.screenshot({path:path.join(process.env.CIRDC_BROWSER_OUTPUT,profile.name+'-located.png')});}
+  if((process.env.SIFTRA_BROWSER_OUTPUT||process.env.CIRDC_BROWSER_OUTPUT)){await fs.mkdir((process.env.SIFTRA_BROWSER_OUTPUT||process.env.CIRDC_BROWSER_OUTPUT),{recursive:true});await page.screenshot({path:path.join((process.env.SIFTRA_BROWSER_OUTPUT||process.env.CIRDC_BROWSER_OUTPUT),profile.name+'-located.png')});}
   await page.getByRole('button',{name:'退出定位',exact:true}).click();
   assert.equal(await page.locator('.passage-navigator').count(),0);
   assert.equal(await focused().count(),0);
@@ -160,6 +160,6 @@ await serveUnifiedFromLegacy(context);  const page=await context.newPage();page.
   reports.push({profile:profile.name,bodyResultsExplained:true,highlighted:true,locatedFromResult:true,hitNavigation:3,parityPassages:fixture.passages.length,versionRelocation:true,missingReported:true,topK:true,aliasToggle:true,bilingual:true,writes:0,sourceRequests:0});
   console.log(JSON.stringify(reports.at(-1)));await context.close();
  }}finally{await browser.close();}
- if(process.env.CIRDC_BROWSER_OUTPUT)await fs.writeFile(path.join(process.env.CIRDC_BROWSER_OUTPUT,'fulltext-search-result.json'),JSON.stringify({reports},null,2)+'\n');
+ if((process.env.SIFTRA_BROWSER_OUTPUT||process.env.CIRDC_BROWSER_OUTPUT))await fs.writeFile(path.join((process.env.SIFTRA_BROWSER_OUTPUT||process.env.CIRDC_BROWSER_OUTPUT),'fulltext-search-result.json'),JSON.stringify({reports},null,2)+'\n');
 }
 main().catch(error=>{console.error(error);process.exitCode=1;});

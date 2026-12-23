@@ -23,7 +23,7 @@ test('system language changes apply only without a manual preference and clearin
  const original=Object.getOwnPropertyDescriptor(globalThis,'navigator');let languages=['en-US'];
  Object.defineProperty(globalThis,'navigator',{configurable:true,value:{get languages(){return languages},get language(){return languages[0]}}});
  try{
-  events.get('storage')!({key:'cirdc.ui.language',newValue:null});assert.equal(locale(),'en-US');
+  events.get('storage')!({key:'siftra.ui.language',newValue:null});assert.equal(locale(),'en-US');
   languages=['zh-TW'];events.get('languagechange')!({});assert.equal(locale(),'zh-CN');
   setLanguage('en');languages=['zh-CN'];events.get('languagechange')!({});assert.equal(locale(),'en-US');
   events.get('storage')!({key:'unrelated',newValue:'zh'});assert.equal(locale(),'en-US');
@@ -31,7 +31,7 @@ test('system language changes apply only without a manual preference and clearin
  }finally{if(original)Object.defineProperty(globalThis,'navigator',original);else Reflect.deleteProperty(globalThis,'navigator');}
 });
 test('switching localizes labels, document language and dates while persisting preference',()=>{
- assert.equal(t('关键词'),'关键词');setLanguage('en');assert.equal(t('关键词'),'Keywords');assert.equal(document.documentElement.lang,'en');assert.equal(document.title,'CIRDC Pro · Literature database');assert.equal(locale(),'en-US');assert.equal(memory.get('cirdc.ui.language'),'en');setLanguage('zh');assert.equal(t('Keywords'),'关键词');assert.equal(document.documentElement.lang,'zh-CN');
+ assert.equal(t('关键词'),'关键词');setLanguage('en');assert.equal(t('关键词'),'Keywords');assert.equal(document.documentElement.lang,'en');assert.equal(document.title,'Siftra · Literature database');assert.equal(locale(),'en-US');assert.equal(memory.get('siftra.ui.language'),'en');setLanguage('zh');assert.equal(t('Keywords'),'关键词');assert.equal(document.documentElement.lang,'zh-CN');
 });
 test('visible notices and errors can change language after they were created',()=>{
  setLanguage('en');const template=t('作业已提交：{id}');assert(t(template,{id:'job-123'}).includes('Job submitted: job-123'));const error=errorMessage({error:'invalid_credentials',message:'用户名或密码不正确。'});assert.equal(t(error),'The username or password is incorrect.');setLanguage('zh');assert(t(template,{id:'job-123'}).includes('作业已提交：job-123'));assert.equal(t(error),'用户名或密码不正确。');
@@ -40,7 +40,7 @@ test('provider labels, status categories and metadata labels use the selected la
  setLanguage('en');assert.equal(localizedText({zh:'本地原文',en:'Local original'}),'Local original');assert.equal(stageLabel('enrich'),'Abstracts and keywords');assert.equal(auditLabel('account_create'),'Account created');assert.equal(contentTypeLabel('Journals'),'Journals');assert.equal(keywordGroupLabel('IEEE Keywords'),'IEEE keywords');assert.equal(t('访问受限 / 已暂停'),'Access restricted / paused');assert.equal(t('No data at source'),'No data at source');
 });
 test('storage events update open tabs and disabled browser storage still permits switching',()=>{
- events.get('storage')!({key:'cirdc.ui.language',newValue:'en'});assert.equal(t('摘要'),'Abstract');const original=storage.setItem;storage.setItem=()=>{throw Error('blocked')};try{setLanguage('zh');assert.equal(t('摘要'),'摘要')}finally{storage.setItem=original}
+ events.get('storage')!({key:'siftra.ui.language',newValue:'en'});assert.equal(t('摘要'),'Abstract');const original=storage.setItem;storage.setItem=()=>{throw Error('blocked')};try{setLanguage('zh');assert.equal(t('摘要'),'摘要')}finally{storage.setItem=original}
 });
 test('source content and technical identifiers are preserved',()=>{
  for(const lang of ['en','zh'] as const){setLanguage(lang);assert.equal(t('RF & AI / 5G+'),'RF & AI / 5G+');assert.equal(t('37089502274'),'37089502274');assert.equal(localizedText(undefined,'Unknown provider label'),'Unknown provider label');}
@@ -94,7 +94,7 @@ test('CNKI native export guidance and catalog labels are localized',()=>{
 test('reverse lookup and errorMessage cover translations added via late Object.assign blocks',()=>{
  setLanguage('zh');
  assert.equal(errorMessage({message:'That username is already taken.'}),'该用户名已被使用。');
- assert.equal(t('Sign in to CIRDC Pro'),'登录 CIRDC Pro');
+ assert.equal(t('Sign in to Siftra'),'登录 Siftra');
  assert.equal(t('Search sources'),'检索来源');
  assert.equal(t('Image copied'),'已复制图片');
 });

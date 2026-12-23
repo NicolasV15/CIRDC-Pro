@@ -14,12 +14,12 @@ Use Python 3.12 in a dedicated environment (`uv sync --python python3.12`).
 The CLI and stdio MCP share the same implementation.
 
 ```sh
-cirdc doctor --json
-cirdc author init --json
-cirdc author fetch AUTHOR_ID --output author.json --json
-cirdc author import author.json --json
-cirdc author update AUTHOR_ID --json
-cirdc author show AUTHOR_ID --json
+siftra doctor --json
+siftra author init --json
+siftra author fetch AUTHOR_ID --output author.json --json
+siftra author import author.json --json
+siftra author update AUTHOR_ID --json
+siftra author show AUTHOR_ID --json
 ```
 
 `fetch` needs no database credentials. Run it on an allowed acquisition host,
@@ -28,7 +28,7 @@ then transfer only its sanitized JSON to the database host and run `import`.
 `show` is local-only. `init` checks the paper database and creates only `authors`;
 it does not call paper migrations, modify paper rows or start a maintenance job.
 All operations return versioned JSON; failed operations return a nonzero exit.
-Use `--config FILE` or `CIRDC_CONFIG` for private deployment configuration.
+Use `--config FILE` or `SIFTRA_CONFIG` for private deployment configuration.
 Never place credentials, deployment identities or addresses in committed files.
 
 MCP tools: `author_init`, `author_fetch(author_id, output)`, `author_import(path)`,
@@ -38,7 +38,7 @@ MCP tools: `author_init`, `author_fetch(author_id, output)`, `author_import(path
 
 - [SQL template](author-schema.sql), [column header CSV](author-columns.csv),
   [synthetic JSON example](author-example.json).
-- Independent contract version: table comment `cirdc-author-schema:1`.
+- Independent contract version: table comment `cirdc-author-schema:1` (kept for compatibility with existing databases).
   The paper engine's `schema_migrations` remains unchanged. Existing incompatible
   author tables cause an error; no automatic alteration or data deletion occurs.
 - Primary key: `(source, author_id)`, binary-collated strings, never numeric IDs.
@@ -114,15 +114,15 @@ records as part of application rollback. No database restart is required.
 ## Queue deployment
 
 Enable the optional `authors` coordinator role only after initializing its private
-SQLite queue with `cirdc.author_jobs.Queue`. Its isolated website interpreter runs
-`python -m cirdc.author_jobs COORDINATOR_CONFIG` as a JSON-lines writer adapter.
+SQLite queue with `siftra.author_jobs.Queue`. Its isolated website interpreter runs
+`python -m siftra.author_jobs COORDINATOR_CONFIG` as a JSON-lines writer adapter.
 `jobs.authors` supplies private `python`, `config`, `queue`, `index`, `scope_file`,
 and `background_enabled` settings. No deployment identity belongs in source.
 `scope_file` selects the existing coordinator circuit-scope resource; daily
 discovery resolves current indexed venues and conference series, so newly indexed
 papers are included without changing the frozen repair manifest.
 Workers must configure a local `author_parser_command` argv ending in
-`python -m cirdc.author_jobs parse` before advertising `author_profiles_v1`.
+`python -m siftra.author_jobs parse` before advertising `author_profiles_v1`.
 The parser receives upstream JSON on stdin and exports only whitelisted fields.
 The optional `web.authors` block supplies `enabled`, `coordinator`, `worker_id`,
 and `token` for the existing authenticated loopback coordination endpoint.

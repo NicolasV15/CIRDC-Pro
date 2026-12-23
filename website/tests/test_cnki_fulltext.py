@@ -17,10 +17,10 @@ from test_cnki_resources_web import reading as reading  # noqa: PLC0414 - pytest
 from test_web_fulltext import body_site as body_site  # noqa: PLC0414 - pytest fixture re-export
 from test_web_fulltext import providers
 
-from cirdc.web import cnki, fulltext
-from cirdc.web import cnki_fulltext as ft
-from cirdc.web.app import create_app
-from cirdc.web.cnki_bundle.builder import build_bundle
+from siftra.web import cnki, fulltext
+from siftra.web import cnki_fulltext as ft
+from siftra.web.app import create_app
+from siftra.web.cnki_bundle.builder import build_bundle
 
 BODY = ('<h2 id="design">Bandgap Reference</h2><ul><li><p>设计带隙基准源'
         '<span class="doc-math">x+1</span>与其他电路。</p></li></ul>'
@@ -48,7 +48,7 @@ def test_sync_cli_replacement_and_cleanup(library, tmp_path):
     assert path.name == "cnki-fulltext.sqlite"
     def cli(*args):
         return json.loads(subprocess.check_output(
-            [sys.executable, "-m", "cirdc.web.cnki_fulltext", "--config", str(profile), "sync", *args],
+            [sys.executable, "-m", "siftra.web.cnki_fulltext", "--config", str(profile), "sync", *args],
             env={**os.environ, "PYTHONPATH": str(Path(ft.__file__).resolve().parents[2])}))
     assert cli() == {'status': "complete", 'indexed': 2, 'unchanged': 0, 'removed': 0, 'documents': 2, 'passages': 5, 'path': str(path)}
     assert ft.sync(profile)["unchanged"] == 2
@@ -222,7 +222,7 @@ def test_real_mixed_unified_body_http(library, body_site, tmp_path, monkeypatch)
     ft.sync(catalog.config)
     profile = tmp_path / "unified.json"
     profile.write_text(json.dumps(catalog.config))
-    monkeypatch.setenv("CIRDC_CNKI_READER_CONFIG", str(profile))
+    monkeypatch.setenv("SIFTRA_CNKI_READER_CONFIG", str(profile))
     paths = [Path(catalog.config["index_path"]), ft.fulltext_path(catalog.config),
              fulltext.path(), fulltext.path().with_name("search.sqlite")]
     with TestClient(create_app(cfg, reader_auth="public")) as client:
@@ -260,8 +260,8 @@ def test_pdf_only_bundle_index_agent_pagination_and_legacy_fallback(reading, tmp
     import hashlib
     import pymupdf as fitz
 
-    from cirdc.web import cnki_agent
-    from cirdc.web.cnki_bundle import builder
+    from siftra.web import cnki_agent
+    from siftra.web.cnki_bundle import builder
 
     catalog, _, target, html_version = reading
     source = tmp_path / 'p.pdf'
@@ -335,7 +335,7 @@ def test_pdf_only_bundle_index_agent_pagination_and_legacy_fallback(reading, tmp
 
 
 def test_pdf_cleaning_preserves_physical_pages_and_native_overlay():
-    from cirdc.web.cnki_bundle.extractor import extract_clean_pdf_pages
+    from siftra.web.cnki_bundle.extractor import extract_clean_pdf_pages
 
     raw = ['某大学博士学位论文\n 1\n\nText one.\n—— 1 ——', 'Broken \ue004 page', ' \n',
            'Another page\nFirst\nSecond\n123\nThird\nFourth\nFifth\n VI']

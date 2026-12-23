@@ -4,9 +4,9 @@ import pytest
 
 pytest.importorskip('argon2', reason='Install the web extra')
 from starlette.testclient import TestClient
-from cirdc.web.app import create_app
-from cirdc.web.index import metadata, put_rows, search
-from cirdc.web.settings import connect
+from siftra.web.app import create_app
+from siftra.web.index import metadata, put_rows, search
+from siftra.web.settings import connect
 from test_web import website as website
 
 
@@ -49,7 +49,7 @@ def test_inverted_year_range_is_rejected_before_search_or_direct_database_lookup
     def unexpected_lookup(*args, **kwargs):
         raise AssertionError('Invalid year range must be rejected before database lookup')
 
-    monkeypatch.setattr('cirdc.web.app.Store', unexpected_lookup)
+    monkeypatch.setattr('siftra.web.app.Store', unexpected_lookup)
     with TestClient(create_app(website, reader_auth='public')) as client:
         result = client.get('/api/papers', params={'q': query, 'year_from': '2027', 'year_to': '2025'})
         assert result.status_code == 422

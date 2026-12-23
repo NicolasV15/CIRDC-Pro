@@ -71,7 +71,7 @@ export default function AppHeader({mode,user,publicReader,registration=false,age
  const admin=mode==='admin',account=user,signIn=publicReader&&!user&&!['/login','/register'].includes(location.pathname);
  return <header className={'app-header'+(publicReader?' public-reader-header':'')}>
   <div className="app-header-inner">
-   <div className="header-brand-group"><a className="brand" href={admin?'/admin/':'/'}><BrandMark/><span className="brand-name">{t('CIRDC ')}<em>{t('Pro')}</em></span><span className="brand-sub">{admin?t('管理员工作台'):t('文献数据库')}</span></a></div>
+   <div className="header-brand-group"><a className="brand" href={admin?'/admin/':'/'}><BrandMark/><span className="brand-name">{t('Siftra')}</span><span className="brand-sub">{admin?t('管理员工作台'):t('文献数据库')}</span></a></div>
    <div className="header-tools"><HeaderTools admin={admin} agentOpen={agentOpen} onAgentAccess={onAgentAccess} supportOpen={supportOpen} onSupport={onSupport} register={signIn&&registration?'/register?next='+encodeURIComponent(location.pathname+location.search):null}>{account&&<HeaderMenu user={account} reader={!admin} onPassword={onPassword} onLogout={onLogout}/>}{signIn&&<a className="button header-sign-in" href={signInHref()}>{t('登录')}</a>}</HeaderTools></div>
   </div>
  </header>;

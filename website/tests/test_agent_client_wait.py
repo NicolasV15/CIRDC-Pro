@@ -3,7 +3,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from cirdc.web.app import create_app
+from siftra.web.app import create_app
 from test_agent import agent_site, website  # noqa: F401
 from test_agent_clients import serve
 from test_skill_install import SOURCE, load_script
@@ -15,7 +15,7 @@ PENDING = {'request_id': REQUEST_ID, 'pending': True, 'complete': False,
 
 @pytest.fixture
 def helper():
-    module = load_script(SOURCE / 'scripts/cirdc_client.py')
+    module = load_script(SOURCE / 'scripts/siftra_client.py')
     client = module.Client.__new__(module.Client)
     client.base_url = 'https://papers.example.org'
     client.client_id = 'fixture-wait'

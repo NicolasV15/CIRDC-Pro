@@ -4,8 +4,8 @@ from datetime import datetime, timedelta, timezone
 import pytest
 from starlette.testclient import TestClient
 
-from cirdc.web import patent_citations as api
-from cirdc.web.app import create_app
+from siftra.web import patent_citations as api
+from siftra.web.app import create_app
 from test_web import website as website
 
 
@@ -59,7 +59,7 @@ def test_read_bridge_has_separate_command_and_filters_private_fields(website, mo
 
 
 def test_patent_only_caller_can_join_a_shared_citation_task(website,monkeypatch):
-    from cirdc.web.task_origins import CURRENT
+    from siftra.web.task_origins import CURRENT
     current=view(state='fetching',job={'id':'12','run_id':'a'*32,'kind':'citations'})
     monkeypatch.setattr(api,'read',lambda *args,**kwargs:current)
     context={'kind':'patent_citations','paper':'100'};token=CURRENT.set(context)

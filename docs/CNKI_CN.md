@@ -2,7 +2,7 @@
 
 [English](CNKI.md) | [简体中文](CNKI_CN.md) | [项目总览](../README_CN.md)
 
-独立的 `cirdc.cnki` 模块用于管理博士（`CDFD`）、硕士（`CMFD`）及未指定学位（`CDMD`）的论文元数据（同时预留 `CJFD`、`CPFD` 数据库代码）。MySQL 与本地 SQLite FTS5 共享同一套规范化、别名与摘要质量评估引擎，且与 IEEE、arXiv 及网站写边界完全隔离。完整 CLI 参数与底层契约见 [CNKI.md](CNKI.md)。
+独立的 `siftra.cnki` 模块用于管理博士（`CDFD`）、硕士（`CMFD`）及未指定学位（`CDMD`）的论文元数据（同时预留 `CJFD`、`CPFD` 数据库代码）。MySQL 与本地 SQLite FTS5 共享同一套规范化、别名与摘要质量评估引擎，且与 IEEE、arXiv 及网站写边界完全隔离。完整 CLI 参数与底层契约见 [CNKI.md](CNKI.md)。
 
 ---
 
@@ -19,7 +19,7 @@
 将私有配置保存在 Git 之外，指定 `raw_root`、`state_dir`、`index_path` 与稳定的 `database_id`（本地状态与 SQLite 须位于本机存储）。MySQL 使用独立的 CNKI 专用数据库与绑定身份，不兼容的既有库会被直接拒绝而非静默迁移：
 
 ```sh
-python -m cirdc.cnki.provision --config private/cnki-owner.json --database dedicated_cnki --output private/cnki-provision.sql
+python -m siftra.cnki.provision --config private/cnki-owner.json --database dedicated_cnki --output private/cnki-provision.sql
 sh tools/cnki --config private/cnki.json initialize
 sh tools/cnki --config private/cnki.json db-check
 sh tools/cnki --config private/cnki.json doctor

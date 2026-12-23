@@ -1,7 +1,7 @@
 import asyncio
 import json
-from cirdc.cli import main
-from cirdc.mcp_server import server
+from siftra.cli import main
+from siftra.mcp_server import server
 
 
 def test_mcp_exposes_the_metadata_contract():
@@ -15,7 +15,7 @@ def test_cli_failure_is_structured_without_connection_secrets(tmp_path, capsys, 
     cfg = tmp_path / 'config.json'
     cfg.write_text(json.dumps({'data_root': str(tmp_path), 'mysql': {'host': '127.0.0.1', 'port': 1,
                                                                  'user': 'fixture', 'password': 'never-print-this'}}))
-    monkeypatch.setenv('CIRDC_CONFIG', str(cfg))
+    monkeypatch.setenv('SIFTRA_CONFIG', str(cfg))
     code = main(['--config', str(cfg), 'status', '--json'])
     output = capsys.readouterr().out
     assert code == 1

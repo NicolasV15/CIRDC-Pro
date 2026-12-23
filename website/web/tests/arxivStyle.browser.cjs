@@ -1,12 +1,12 @@
 /* Matching publisher typography and resource controls; all API/file responses are fixtures. */
 const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 const fs=require('node:fs/promises'),path=require('node:path'),assert=require('node:assert/strict');
-const root=path.resolve(__dirname,'../../src/cirdc/web/static');
+const root=path.resolve(__dirname,'../../src/siftra/web/static');
 const http=require('node:http');
 const types={'.js':'text/javascript','.css':'text/css','.woff2':'font/woff2','.woff':'font/woff','.ttf':'font/ttf'};
 (async()=>{const server=http.createServer((req,res)=>{const html=req.url.endsWith('/files/html');res.writeHead(200,{'Content-Type':html?'text/html':'application/gzip','Content-Disposition':'attachment; filename="'+(html?'article.html':'source.tar.gz')+'"'});res.end(html?'<article>HTML source</article>':'fixture archive bytes');});await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));const origin='http://127.0.0.1:'+server.address().port;const browser=await chromium.launch({headless:true,...(process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE?{executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE}:{})});const reports=[];
 try{for(const language of ['zh','en'])for(const width of [1440,390,320]){
- const context=await browser.newContext({viewport:{width,height:1000},acceptDownloads:true});await context.addInitScript(lang=>localStorage.setItem('cirdc.ui.language',lang),language);let posts=0;
+ const context=await browser.newContext({viewport:{width,height:1000},acceptDownloads:true});await context.addInitScript(lang=>localStorage.setItem('siftra.ui.language',lang),language);let posts=0;
  await context.route('**/*',async route=>{const request=route.request(),u=new URL(request.url()),p=u.pathname;if(request.method()==='POST')posts++;
  if(p.startsWith('/api/')){let data={};
   if(p==='/api/auth/session')data={interface:'reader',authentication_required:false,user:null};

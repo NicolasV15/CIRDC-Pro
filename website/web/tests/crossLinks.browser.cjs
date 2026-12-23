@@ -5,7 +5,7 @@ const path=require('node:path');
 const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 
 const origin='https://cross-links.example.test';
-const staticRoot=path.resolve(__dirname,'../../src/cirdc/web/static');
+const staticRoot=path.resolve(__dirname,'../../src/siftra/web/static');
 const types={'.js':'text/javascript','.css':'text/css','.svg':'image/svg+xml','.woff2':'font/woff2'};
 const ieee='/papers/12345678',arxiv='/arxiv/papers/41',unlinked='/papers/87654321';
 const arxivLink={target_kind:'arxiv',target_id:'2401.12345',target_paper_id:'41',target_title:'An amplifier preprint',
@@ -43,7 +43,7 @@ async function main(){
    const card=page.locator('.cross-linked-versions');
    async function checkThemes(){
     for(const theme of themes){
-     await page.evaluate(theme=>window.CIRDCTheme.setPreference(theme),theme);
+     await page.evaluate(theme=>window.SiftraTheme.setPreference(theme),theme);
      assert(await card.evaluate((node,theme)=>{
       const style=getComputedStyle(node);
       return document.documentElement.dataset.theme===theme&&document.documentElement.scrollWidth<=innerWidth&&

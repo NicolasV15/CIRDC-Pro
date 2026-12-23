@@ -1,6 +1,7 @@
 // Image viewer backdrop preference: presets, a theme-following mode and any custom `#rrggbb`.
 // Pure helpers run under Node tests; the store reads `localStorage` and the document only when called.
 import {useSyncExternalStore} from 'react';
+import {readMigratedLocalStorage} from './storageMigration.ts';
 
 export type ImageBackdrop='auto'|'white'|'gray'|'dark'|`#${string}`;
 export type BackdropPreset='white'|'gray'|'dark';
@@ -17,7 +18,7 @@ export const backdropPresets:Record<BackdropPreset,{bg:string;mat:string;tone:Ba
  dark:{bg:'#0c0d10',mat:'#24272d',tone:'dark'},
 };
 const valuePattern=/^(auto|white|gray|dark|#[0-9a-f]{6})$/;
-const storageKey='cirdc.image-viewer.backdrop',customKey='cirdc.image-viewer.backdrop-custom';
+const storageKey='siftra.image-viewer.backdrop',legacyStorageKey='cirdc.image-viewer.backdrop',customKey='siftra.image-viewer.backdrop-custom',legacyCustomKey='cirdc.image-viewer.backdrop-custom';
 // Text colours used on custom backgrounds; picking the tone with the higher contrast keeps every colour readable.
 // Pure black and white guarantee at least 4.58:1 against any background (WCAG AA for normal text).
 const softInk='#0b0d12',lightInk='#000000',darkInk='#ffffff';
@@ -82,11 +83,10 @@ const listeners=new Set<()=>void>();
 let accountMode=false,accountValue:ImageBackdrop|null=null,accountCustom:`#${string}`|null=null;
 let browserFallback:ImageBackdrop|null=null,browserCustomFallback:`#${string}`|null=null;
 function emit(){listeners.forEach(listener=>listener());}
-function read(key:string){try{return localStorage.getItem(key);}catch{return null;}}
 function write(key:string,value:string){try{localStorage.setItem(key,value);return true;}catch{return false;}}
 export function getBrowserImageBackdrop():ImageBackdrop{
  if(browserFallback)return browserFallback;
- return normalizeImageBackdrop(read(storageKey))||defaultImageBackdrop;
+ return normalizeImageBackdrop(readMigratedLocalStorage(storageKey,legacyStorageKey))||defaultImageBackdrop;
 }
 export function getImageBackdrop():ImageBackdrop{return accountMode&&accountValue?accountValue:getBrowserImageBackdrop();}
 /** The last custom colour, so “Custom” can be re-applied with one click. */
@@ -94,7 +94,7 @@ export function getCustomBackdrop():`#${string}`{
  const current=getImageBackdrop();if(isCustomBackdrop(current))return current;
  if(accountMode&&accountCustom)return accountCustom;
  if(browserCustomFallback)return browserCustomFallback;
- const saved=normalizeImageBackdrop(read(customKey));
+ const saved=normalizeImageBackdrop(readMigratedLocalStorage(customKey,legacyCustomKey));
  return isCustomBackdrop(saved)?saved:defaultCustomBackdrop as `#${string}`;
 }
 function rememberBrowserCustom(value:ImageBackdrop){

@@ -3,10 +3,10 @@ import os
 from pathlib import Path
 import uuid
 import pytest
-from cirdc.config import Config
-from cirdc.engine import Service
-from cirdc.store import Store
-from cirdc.provider import UpstreamError
+from siftra.config import Config
+from siftra.engine import Service
+from siftra.store import Store
+from siftra.provider import UpstreamError
 
 
 @pytest.fixture
@@ -111,7 +111,7 @@ def test_export_failure_recovers_without_losing_database_progress(setup, monkeyp
     c['store'].stage_export(n, c['relative'], values)
     c['store'].db.commit()
     old = c['config'].destination(c['relative']).read_bytes()
-    import cirdc.engine as module
+    import siftra.engine as module
     real_write = module.atomic_write
     monkeypatch.setattr(module, 'atomic_write', lambda *a: (_ for _ in ()).throw(OSError('disk unavailable')))
     with pytest.raises(OSError):
@@ -219,7 +219,7 @@ def test_store_counts_counts_both_dirty_and_pending_exports():
 def test_work_never_marks_completed_when_midrun_unsupported_task_or_pending_export_exists():
     from contextlib import contextmanager
     from types import SimpleNamespace
-    from cirdc.engine import IncompatibleJobError
+    from siftra.engine import IncompatibleJobError
 
     class MidRunStore:
         def __init__(self, inject_kind=None, inject_dirty=False, leftover_pending_export=False):
@@ -288,7 +288,7 @@ def test_work_never_marks_completed_when_midrun_unsupported_task_or_pending_expo
 
 
 def test_integration_early_access_pending_rejected_without_mutation(setup):
-    from cirdc.engine import IncompatibleJobError
+    from siftra.engine import IncompatibleJobError
     ctx = setup
     job = run_id(ctx, {'stage': 'metadata', 'skip_import': True, 'skip_catalog': True})
     ctx['store'].set_run(job, status='paused')

@@ -7,9 +7,9 @@ from types import SimpleNamespace
 import pytest
 from starlette.testclient import TestClient
 
-from cirdc.web.app import create_app
-from cirdc.web.resources import ResourceProviders
-from cirdc.web.agent import AgentError, PREFIX
+from siftra.web.app import create_app
+from siftra.web.resources import ResourceProviders
+from siftra.web.agent import AgentError, PREFIX
 from test_web import website  # noqa: F401
 
 
@@ -79,7 +79,7 @@ def agent_site(website, tmp_path, monkeypatch):
             if args and args[0] == '999': return []
             return [{'number': args[0] if args else '100', 'data': json.dumps({'articleTitle': 'RF AI study',
                      'authors': [], 'doi': '10.1234/example', 'publicationYear': '2025'}), 'updated_at': '2026-01-01'}]
-    monkeypatch.setattr('cirdc.web.app.Store', Store)
+    monkeypatch.setattr('siftra.web.app.Store', Store)
     provider = FakeProvider(tmp_path)
     resources = object.__new__(ResourceProviders)
     resources.providers, resources.interface = [provider], 'reader'
@@ -259,9 +259,9 @@ def test_input_bounds_search_and_schema(agent_site):
 
 def test_task_origin_keeps_actual_resource_identity(agent_site, tmp_path, monkeypatch):
     import sqlite3
-    from cirdc.web.task_origins import response_jobs, request_kind
+    from siftra.web.task_origins import response_jobs, request_kind
     path = tmp_path / 'visits.sqlite'
-    monkeypatch.setenv('CIRDC_WEB_VISITS_FILE', str(path))
+    monkeypatch.setenv('SIFTRA_WEB_VISITS_FILE', str(path))
     assert request_kind({'type': 'http', 'method': 'POST', 'path': PREFIX + '/papers/100/ensure'}) == ('agent_resources', '100')
     config, _, resources = agent_site
     with TestClient(create_app(config, resource_providers=resources), client=('198.51.100.7', 1234)) as client:
@@ -275,7 +275,7 @@ def test_task_origin_keeps_actual_resource_identity(agent_site, tmp_path, monkey
 
 def test_openapi_models_validate_real_responses(agent_site):
     from jsonschema import Draft202012Validator
-    from cirdc.web.agent_schema import specification
+    from siftra.web.agent_schema import specification
     spec = specification()
     with client_for(agent_site) as client:
         for model, value in [('Capabilities', client.get(PREFIX + '/capabilities').json()),

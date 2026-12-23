@@ -4,8 +4,8 @@ from datetime import datetime
 import pytest
 from starlette.testclient import TestClient
 
-from cirdc.web import references
-from cirdc.web.app import create_app
+from siftra.web import references
+from siftra.web.app import create_app
 from test_web import website as website
 
 

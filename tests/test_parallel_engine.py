@@ -4,8 +4,8 @@ from dataclasses import replace
 
 import pytest
 
-from cirdc.provider import RequestLimiter, UpstreamError
-from cirdc.store import Store, BusyError
+from siftra.provider import RequestLimiter, UpstreamError
+from siftra.store import Store, BusyError
 from test_engine import setup as setup, run_id
 
 
@@ -121,7 +121,7 @@ def test_local_storage_client_honors_an_older_servers_different_root_lock(setup)
     config = replace(ctx['config'], data_root=ctx['config'].data_root / 'other-mount',
                      storage={'legacy_lock_root': str(ctx['config'].data_root)})
     other = Store(config)
-    legacy = ctx['store'].lock_names()[1]
+    legacy = ctx['store'].lock_names()[-1]
     ctx['store'].execute('SELECT GET_LOCK(%s,0)', (legacy,))
     try:
         with pytest.raises(BusyError):

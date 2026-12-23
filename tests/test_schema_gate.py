@@ -2,8 +2,8 @@ import json
 
 import pytest
 
-from cirdc.api import doctor, invoke
-from cirdc.schema import SchemaError
+from siftra.api import doctor, invoke
+from siftra.schema import SchemaError
 from test_engine import setup as setup
 
 
@@ -98,10 +98,10 @@ def test_invalid_database_blocks_cli_engine_and_network_doctor(setup, monkeypatc
             return getattr(ctx['store'], key)
         def close(self):
             pass
-    monkeypatch.setattr('cirdc.api.Store', Connection)
+    monkeypatch.setattr('siftra.api.Store', Connection)
     def unexpected_source(*args, **kwargs):
         raise AssertionError('Invalid target must never open a source session')
-    monkeypatch.setattr('cirdc.api.IEEE', unexpected_source)
+    monkeypatch.setattr('siftra.api.IEEE', unexpected_source)
     result = doctor(ctx['config'], network=True)
     assert result['status'] == 'not_ready'
     assert result['network'] == {'status': 'skipped', 'code': 'database_not_ready'}

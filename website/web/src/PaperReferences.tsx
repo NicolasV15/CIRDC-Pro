@@ -76,7 +76,7 @@ export default function PaperReferences({number,fetcher,jump,basePath}:{number:s
   const target=panel.current?.querySelector<HTMLElement>('[data-reference-order="'+selected+'"]');
   if(target){target.scrollIntoView({block:'center'});target.focus({preventScroll:true});}
  },[expanded,selected,view?.version,jump?.token]);
- function returnToCitation(){if(jump?.source.isConnected){navigation.current++;const source=jump.source;source.dispatchEvent(new Event('cirdc-document-reveal',{bubbles:true}));requestAnimationFrame(()=>{if(source.isConnected){source.scrollIntoView({block:'center'});source.focus({preventScroll:true});}});}}
+ function returnToCitation(){if(jump?.source.isConnected){navigation.current++;const source=jump.source;source.dispatchEvent(new Event('siftra-document-reveal',{bubbles:true}));requestAnimationFrame(()=>{if(source.isConnected){source.scrollIntoView({block:'center'});source.focus({preventScroll:true});}});}}
  const pending=view&&referencesPending(view.state),empty=view&&!view.items.length&&!pending;
  const stateLabel=view?.state==='no_data'&&(view.source_presence==='absent'||view.empty_reason==='section_absent')?states.unavailable:view?.state==='unavailable'&&view.source_presence!=='absent'&&view.empty_reason!=='section_absent'?'参考文献来源状态尚未确认':view?states[view.state]||'参考文献状态暂不可用':'参考文献暂不可读取。';
  return <section id={panelId} ref={panel} className="panel paper-references" aria-label={t('参考文献')}>

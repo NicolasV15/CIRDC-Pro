@@ -16,9 +16,9 @@ from starlette.applications import Starlette
 from starlette.testclient import TestClient
 from test_cnki_reader import cnki_catalog as cnki_catalog  # noqa: PLC0414 - pytest fixture re-export
 
-from cirdc.web import cnki, cnki_resource_index as ridx, cnki_resources
-from cirdc.web.cnki_bundle.builder import build_bundle
-from cirdc.web.cnki_bundle.cli import main as bundle_cli_main
+from siftra.web import cnki, cnki_resource_index as ridx, cnki_resources
+from siftra.web.cnki_bundle.builder import build_bundle
+from siftra.web.cnki_bundle.cli import main as bundle_cli_main
 
 
 def _make_pdf(path: Path, pages: int = 2) -> None:
@@ -221,12 +221,12 @@ def test_lifecycle_add_invalidate_remove_republish_cli_and_mountpoint_guard(cnki
         assert client.get("/api/cnki/papers?has_fulltext=1").json()["total"] == 0
         assert client.get("/api/cnki/overview").json()["fulltext_ready"] == 0
 
-    # 3. Remove bundle directory and sync via python -m cirdc.web.cnki_resource_index sync.
+    # 3. Remove bundle directory and sync via python -m siftra.web.cnki_resource_index sync.
     shutil.rmtree(bundle_dir)
     profile = tmp_path / "reader.json"
     profile.write_text(json.dumps({"raw_root": str(raw)}), encoding="utf-8")
     proc = subprocess.run(
-        [sys.executable, "-m", "cirdc.web.cnki_resource_index", "--config", str(profile), "sync"],
+        [sys.executable, "-m", "siftra.web.cnki_resource_index", "--config", str(profile), "sync"],
         env={**os.environ, "PYTHONPATH": str(Path(ridx.__file__).resolve().parents[2])},
         capture_output=True, text=True, check=True, timeout=30,
     )

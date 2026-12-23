@@ -1,11 +1,11 @@
 /* Fixture-only acceptance. Set PLAYWRIGHT_MODULE, optionally
- * PLAYWRIGHT_CHROMIUM_EXECUTABLE and CIRDC_BROWSER_OUTPUT. All requests are mocked. */
+ * PLAYWRIGHT_CHROMIUM_EXECUTABLE and SIFTRA_BROWSER_OUTPUT. All requests are mocked. */
 const {serveUnifiedFromLegacy}=require('./unifiedFixture.cjs');
 const fs=require('node:fs/promises'),path=require('node:path'),assert=require('node:assert/strict');
 const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 /** Phones keep the language switch in the header menu. */
 async function chooseLanguage(page,name){const menu=page.locator('.header-more-trigger');if(await menu.isVisible())await menu.click();await page.locator('.app-header .language-switch').getByRole('button',{name,exact:true}).click();}
-const root=process.env.CIRDC_COPY_STATIC_ROOT||path.resolve(__dirname,'../../src/cirdc/web/static'),aid='83000801';
+const root=(process.env.SIFTRA_COPY_STATIC_ROOT||process.env.CIRDC_COPY_STATIC_ROOT)||path.resolve(__dirname,'../../src/siftra/web/static'),aid='83000801';
 const types={'.html':'text/html','.js':'text/javascript','.css':'text/css','.woff2':'font/woff2','.woff':'font/woff','.ttf':'font/ttf'};
 const title='Selection <b>bold</b> $x_1$ + $\\mu$',abstract='<p>Detail <b>bold</b> and <i>italic</i> with $a_1$ and $\\alpha$.</p><p>Second paragraph.</p>';
 const body='<section id="sec1"><h2>SECTION I. Introduction</h2><p id="partial">prefix selected suffix</p><p id="rich">A <strong>bold</strong> and <em>italic</em> <a href="https://example.test/ref">link</a>.</p><p id="mixed">Value <span class="doc-math" id="inline-math">\\(\\frac{x_1}{y^2}\\)</span> end.</p><span class="doc-math" id="block-math">\\[\\begin{align*}a&=b\\\\c&=d\\end{align*}\\]</span><p id="padded">Gain <span class="doc-math" id="padded-math">\\(\\mathrm { g _ { m 2 } ^ { \\mathrm { ~ R ~ } } }\\)</span> end.</p><p>Greek <span class="doc-math" id="greek-inline">\\(\\mu\\)</span> <span class="doc-math" id="greek-variants">\\(\\phi+\\varphi+\\epsilon+\\varepsilon\\)</span> <span class="doc-math" id="greek-fraction">\\(\\frac{\\mu}{\\sigma}\\)</span></p><p id="scripts">H<sub>2</sub>O and x<sup>2</sup></p><ol id="list" start="3"><li>First</li><li>Second</li></ol><table id="simple"><tr><th>A</th><th>B</th></tr><tr><td>1</td><td>2</td></tr></table><table id="merged"><tr><td rowspan="2">A</td><td>B</td></tr><tr><td>C</td></tr></table><p id="special">50% &amp; # _ $ \\ { } ~ ^ &lt; &gt;</p><p id="citation">Source <a id="context_ref_1_2a">[1]</a>.</p></section><section id="sec2"><h2>SECTION II. Results</h2><p>Cached body text.</p></section>';
@@ -100,6 +100,6 @@ await serveUnifiedFromLegacy(context);  const page=await context.newPage();page.
   assert.deepEqual(posts,[]);assert.deepEqual(blocked,[]);assert.deepEqual(errors,[]);assert(!await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth));
   reports.push({profile:profile.name,lazyBeforeSelection:true,listTitle:true,listPreviewDeduplicated:true,detailAbstractMapped:true,bodyHTML:true,pdfHTML:true,partialParagraph:true,partialFormulaAtomic:true,sourceTeXPreserved:true,compactMathAllFormats:true,unicodeGreekTitleAbstractAndBodies:true,greekVariantsPreserved:true,complexGreekTexFallback:true,greekSourceFormatsUnchanged:true,originalFormulaDOMUnchanged:true,mathEnvironmentNotNested:true,htmlScriptsPreserved:true,lists:true,simpleTable:true,mergedTableExplicitFallback:true,modernClipboard:profile.secure,httpOrDeniedPreview:true,noFalseCopied:true,selectionPreserved:true,nativeCopyUnchanged:profile.secure,mobileTouch:!!profile.touch,bilingual:true,existingDisclosureAndReferenceJump:true,sourceRequests:0,realApiRequests:0});console.log(JSON.stringify(reports.at(-1)));await context.close();
  }}finally{await browser.close();}
- if(process.env.CIRDC_BROWSER_OUTPUT)await fs.writeFile(path.join(process.env.CIRDC_BROWSER_OUTPUT,'ui-result.json'),JSON.stringify({reports},null,2)+'\n');
+ if((process.env.SIFTRA_BROWSER_OUTPUT||process.env.CIRDC_BROWSER_OUTPUT))await fs.writeFile(path.join((process.env.SIFTRA_BROWSER_OUTPUT||process.env.CIRDC_BROWSER_OUTPUT),'ui-result.json'),JSON.stringify({reports},null,2)+'\n');
 }
 main().catch(error=>{console.error(error);process.exitCode=1});

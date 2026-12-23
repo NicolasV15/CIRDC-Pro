@@ -13,7 +13,7 @@
 `sh tools/web demo --port 18090 --admin-port 18091` 同时启动阅读端和管理台。
 
 - **账号与收藏**：使用网站正式的注册、登录、设置、收藏和 ZIP 打包代码，数据存放在 `work/arxiv-demo/state`（可用 `--state` 指定，不能放在网站正式状态目录下）。删除这个目录即可清空 Demo 账号。注册按正式规则限制为每个地址每小时 5 次，频繁重跑浏览器测试时请换一个新的状态目录。
-- **测试 PDF**：启动时在状态目录生成，正文写明「CIRDC offline demo TEST MATERIAL - not the paper」，只用于验证收藏打包。覆盖 IEEE 11741266、11126195，arXiv 0704.0001 的 v1、v2，以及 hep-th/9901001 的 v2；其余显示「未打包」。2611.14519v1 打包的是本目录里的真实 PDF 原件，字节不变。测试 PDF 只走 `/api/demo-test-cache/` 路由，论文详情页的资料状态不会把它们当作缓存原件。
+- **测试 PDF**：启动时在状态目录生成，正文写明「Siftra offline demo TEST MATERIAL - not the paper」，只用于验证收藏打包。覆盖 IEEE 11741266、11126195，arXiv 0704.0001 的 v1、v2，以及 hep-th/9901001 的 v2；其余显示「未打包」。2611.14519v1 打包的是本目录里的真实 PDF 原件，字节不变。测试 PDF 只走 `/api/demo-test-cache/` 路由，论文详情页的资料状态不会把它们当作缓存原件。
 - **管理台**：浏览器打开 `http://localhost:18091/admin/`，用户名 `demo-admin`，密码写在状态目录的 `admin-credentials.txt`。账户与审计使用正式代码；作业、索引、资料和采集数据来自隔离的测试适配器（`--admin-scenario mixed` 或 `empty`），启动、恢复、重试只记录请求，不会启动任何作业。
 - **阅读样本**：在原有正文之外增加三个仅限 Demo 的条目，不进入 43 篇检索：
   - `/arxiv/papers/9900001?source=arxiv&v=1`：缓存的 2611.14443v1 原站 HTML 与派生正文（CC BY 4.0，见 `reading-supplement/2611.14443v1/manifest.json`），字节不变。条目信息只取自缓存 HTML：标题、摘要，以及水印中的分类和日期；该 HTML 没有作者信息，因此作者留空。
@@ -74,7 +74,7 @@ sh tools/web demo --port 18090
 ```sh
 website/.venv-dev/bin/python -m pytest website/tests/test_arxiv_demo.py -q
 # 启动 Demo 后，使用已有 Playwright / Chromium；非默认安装按脚本支持的环境变量指定。
-CIRDC_DEMO_ORIGIN=http://127.0.0.1:18090 node website/web/tests/arxivDemo.browser.cjs
+SIFTRA_DEMO_ORIGIN=http://127.0.0.1:18090 node website/web/tests/arxivDemo.browser.cjs
 ```
 
 浏览器脚本直接请求 Demo，不拦截伪造 API。它检查真实列表分页、引用、无缓存 PDF 弹窗、版本前进后退、完整正文/公式、原始 HTML 下载摘要、IEEE 对照，以及 1440 / 390 / 320px 下的溢出和浏览零写请求。真实缺图的 404 为已知限制；数据结构、下载字节、离线隔离和损坏种子保护由 Python 测试覆盖。它不替代生产 provider、完整库性能或线上验收。

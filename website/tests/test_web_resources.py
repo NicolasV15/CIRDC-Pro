@@ -3,8 +3,8 @@ pytest.importorskip('argon2')
 from starlette.routing import Route
 from starlette.responses import JSONResponse
 from starlette.testclient import TestClient
-from cirdc.web.app import create_app
-from cirdc.web.resources import ResourceProviders
+from siftra.web.app import create_app
+from siftra.web.resources import ResourceProviders
 from test_web import website, signin  # noqa: F401
 
 
@@ -35,7 +35,7 @@ def test_related_reading_requires_login_and_password_change(request):
 
 def test_resources_are_disabled_by_default_and_failure_preserves_metadata(request, monkeypatch):
     config = request.getfixturevalue('website')
-    monkeypatch.delenv('CIRDC_WEB_RESOURCE_PROVIDERS', raising=False)
+    monkeypatch.delenv('SIFTRA_WEB_RESOURCE_PROVIDERS', raising=False)
     disabled = ResourceProviders(config)
     item = {'number': '123'}
     disabled.attach([item])

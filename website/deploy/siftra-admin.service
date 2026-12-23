@@ -1,0 +1,17 @@
+[Unit]
+Description=Siftra admin service
+After=network-online.target
+[Service]
+Type=simple
+WorkingDirectory=@SIFTRA_WEB_ROOT@/current
+Environment=SIFTRA_WEB_STATE=@SIFTRA_WEB_STATE@
+Environment=SIFTRA_CONFIG=@SIFTRA_WRITER_CONFIG@
+ExecStart=@SIFTRA_WEB_ROOT@/.venv/bin/siftra web serve --interface admin --host 127.0.0.1 --port 18089
+Restart=on-failure
+RestartSec=5
+StandardOutput=append:@SIFTRA_WEB_STATE@/siftra-admin.log
+StandardError=append:@SIFTRA_WEB_STATE@/siftra-admin.log
+UMask=0077
+NoNewPrivileges=true
+[Install]
+WantedBy=default.target

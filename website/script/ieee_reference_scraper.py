@@ -4,8 +4,8 @@ import csv
 import json
 from collections import Counter
 from pathlib import Path
-from cirdc.analysis import analyze
-from cirdc.config import Config
+from siftra.analysis import analyze
+from siftra.config import Config
 
 if __name__ == '__main__':
     p=argparse.ArgumentParser()

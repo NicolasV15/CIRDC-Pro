@@ -2,7 +2,7 @@
 from datetime import datetime
 import pytest
 from test_engine import setup,run_id
-from cirdc.provider import UpstreamError
+from siftra.provider import UpstreamError
 
 
 DAY=86400

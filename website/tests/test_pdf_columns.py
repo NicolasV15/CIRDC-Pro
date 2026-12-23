@@ -1,4 +1,4 @@
-from cirdc.store import Store, SCHEMA, MIGRATION_VERSION
+from siftra.store import Store, SCHEMA, MIGRATION_VERSION
 
 
 def test_reserved_pdf_columns_use_nullable_defaults_without_changing_metadata_upserts():
@@ -25,7 +25,7 @@ def test_existing_database_migration_requests_instant_addition_and_restores_time
 
 
 def test_trigger_upgrade_captures_metadata_without_a_drop_create_gap():
-    from cirdc.web.capture import install
+    from siftra.web.capture import install
     class Connection:
         def commit(self):pass
     class Capture:

@@ -5,7 +5,7 @@ from starlette.routing import Route
 from starlette.testclient import TestClient
 import pytest
 
-from cirdc.web.http_cache import CatalogCache, PublicTextCompression, accepts_gzip
+from siftra.web.http_cache import CatalogCache, PublicTextCompression, accepts_gzip
 
 
 @pytest.mark.parametrize('header,expected', [('gzip', True), ('br, gzip;q=0.8', True),

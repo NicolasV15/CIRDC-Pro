@@ -5,15 +5,19 @@ project=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 role=${1:-}
 case "$role" in
   ''|-h|--help)
-    printf '%s\n' 'Usage: sh tools/node ROLE [CIRDC arguments...]' \
-      'ROLE is configured by the ignored .cirdc/node-ROLE path pointer.'
+    printf '%s\n' 'Usage: sh tools/node ROLE [Siftra arguments...]' \
+      'ROLE is configured by the ignored .siftra/node-ROLE (or legacy .cirdc/node-ROLE) path pointer.'
     exit 0 ;;
   *[!a-zA-Z0-9_-]*)
     printf '%s\n' 'Invalid node role.' >&2
     exit 2 ;;
 esac
 shift
-pointer="$project/.cirdc/node-$role"
+pointer="$project/.siftra/node-$role"
+if [ ! -f "$pointer" ] && [ -f "$project/.cirdc/node-$role" ]; then
+  printf '%s\n' "Warning: .cirdc/node-$role is deprecated; migrate to .siftra/node-$role." >&2
+  pointer="$project/.cirdc/node-$role"
+fi
 if [ ! -f "$pointer" ]; then
   printf '%s\n' 'No local runtime for that role. Consult the private local-workspace context.' >&2
   exit 2

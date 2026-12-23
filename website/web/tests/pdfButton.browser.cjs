@@ -1,7 +1,7 @@
 /* Browser verification for PaperDetail PDF button priority, slow/failed status checks, and acquisition lifecycle. */
 const assert=require('node:assert/strict'),fs=require('node:fs/promises'),path=require('node:path');
 const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
-const root=path.resolve(__dirname,'../../src/cirdc/web/static'),origin='http://pdf-button.test';
+const root=path.resolve(__dirname,'../../src/siftra/web/static'),origin='http://pdf-button.test';
 const types={'.html':'text/html','.js':'text/javascript','.css':'text/css','.woff2':'font/woff2','.woff':'font/woff','.ttf':'font/ttf'};
 
 async function run(){
@@ -11,7 +11,7 @@ async function run(){
    // 1. Cached paper (10265269 shape): detail returns BOTH local-library PDF link and pdf-acquisition, while status endpoint is delayed 2.5s.
    {
     const context=await browser.newContext({viewport:{width,height:900}}),page=await context.newPage();
-    await context.addInitScript(()=>localStorage.setItem('cirdc.ui.language','zh'));
+    await context.addInitScript(()=>localStorage.setItem('siftra.ui.language','zh'));
     const posts=[],errors=[];let statusHits=0;
     page.on('pageerror',e=>errors.push(e.message));
     await context.route('**/*',async route=>{
@@ -49,7 +49,7 @@ async function run(){
    //    -> queued -> downloading -> retry_wait -> failed -> manual retry -> ready (auto-updates without refresh).
    {
     const context=await browser.newContext({viewport:{width,height:900}}),page=await context.newPage();
-    await context.addInitScript(()=>localStorage.setItem('cirdc.ui.language','zh'));
+    await context.addInitScript(()=>localStorage.setItem('siftra.ui.language','zh'));
     const posts=[],errors=[];
     let pdfMode='slow_fail';
     let releaseEnsure,releaseRetry;

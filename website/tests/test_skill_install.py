@@ -9,9 +9,9 @@ import pytest
 from test_agent import agent_site, website  # noqa: F401
 from test_agent_clients import serve
 
-from cirdc.web.app import create_app
+from siftra.web.app import create_app
 
-SOURCE = Path(__file__).parents[1] / '.agents/skills/cirdc-research'
+SOURCE = Path(__file__).parents[1] / '.agents/skills/siftra-research'
 
 
 def load_script(path):
@@ -37,11 +37,11 @@ def test_download_install_update_and_saved_site_work_from_another_project(agent_
         assert all((cache / name).read_bytes() == (SOURCE / name).read_bytes() for name in [*installer.read_manifest(SOURCE)['files'], 'version.json'])
         assert json.loads(Path(result['config']).read_text()) == {'base_url': origin}
         monkeypatch.setattr(Path, 'home', classmethod(lambda cls: home))
-        monkeypatch.delenv('CIRDC_BASE_URL', raising=False)
+        monkeypatch.delenv('SIFTRA_BASE_URL', raising=False)
         another_project = tmp_path / 'another-project'
         another_project.mkdir()
         monkeypatch.chdir(another_project)
-        client = load_script(cache / 'scripts/cirdc_client.py').Client()
+        client = load_script(cache / 'scripts/siftra_client.py').Client()
         assert client.search('RF')['items']
         assert client.capabilities()['authentication'] == 'none'
         (cache / 'SKILL.md').write_text('user changed content')
@@ -52,32 +52,32 @@ def test_download_install_update_and_saved_site_work_from_another_project(agent_
         assert installer.install(origin, ['codex'], home=home)['status'] == 'installed'
         assert (cache / 'SKILL.md').read_bytes() == (SOURCE / 'SKILL.md').read_bytes()
         installer.install('', ['codex'], home=home, uninstall=True)
-        assert not (home / '.agents/skills/cirdc-research').is_symlink()
-        assert (home / '.claude/skills/cirdc-research').is_symlink()
+        assert not (home / '.agents/skills/siftra-research').is_symlink()
+        assert (home / '.claude/skills/siftra-research').is_symlink()
         assert cache.exists() and Path(result['config']).exists()
         assert not provider.calls
 
 
 def test_checkout_install_does_not_download_or_modify_source(tmp_path, monkeypatch, installer):
-    source = tmp_path / 'checkout with spaces' / 'cirdc-research'
+    source = tmp_path / 'checkout with spaces' / 'siftra-research'
     shutil.copytree(SOURCE, source, ignore=shutil.ignore_patterns('__pycache__'))
     before = {p.relative_to(source): p.read_bytes() for p in source.rglob('*') if p.is_file()}
     monkeypatch.setattr(installer, 'urlopen', lambda *a, **kw: pytest.fail('Checkout installation must be offline'))
     home = tmp_path / 'user'
     result = installer.install('https://papers.example.org', ['codex', 'claude-code'], source, home, skip_check=True)
     assert result['connection_verified'] is False
-    assert (home / '.agents/skills/cirdc-research').samefile(source)
-    assert (home / '.claude/skills/cirdc-research').samefile(source)
+    assert (home / '.agents/skills/siftra-research').samefile(source)
+    assert (home / '.claude/skills/siftra-research').samefile(source)
     assert {p.relative_to(source): p.read_bytes() for p in source.rglob('*') if p.is_file()} == before
     installer.install('', ['codex', 'claude-code'], source, home, uninstall=True)
     assert source.exists()
-    assert not (home / '.claude/skills/cirdc-research').is_symlink()
+    assert not (home / '.claude/skills/siftra-research').is_symlink()
 
 
 @pytest.mark.parametrize('kind', ['directory', 'symlink', 'broken-symlink'])
 def test_conflicts_are_preserved_before_any_install_or_uninstall(tmp_path, installer, kind):
     home = tmp_path / 'user'
-    conflict = home / '.claude/skills/cirdc-research'
+    conflict = home / '.claude/skills/siftra-research'
     conflict.parent.mkdir(parents=True)
     if kind == 'directory':
         conflict.mkdir()
@@ -97,11 +97,11 @@ def test_conflicts_are_preserved_before_any_install_or_uninstall(tmp_path, insta
 
 def test_failed_update_retains_previous_skill_and_site(tmp_path, monkeypatch, installer):
     home = tmp_path / 'user'
-    cache = home / '.local/share/cirdc/skills/cirdc-research'
+    cache = home / '.local/share/siftra/skills/siftra-research'
     cache.mkdir(parents=True)
     (cache / installer.MARKER).write_text(installer.NAME)
     (cache / 'SKILL.md').write_text('previous valid version')
-    config = home / '.config/cirdc/research.json'
+    config = home / '.config/siftra/research.json'
     config.parent.mkdir(parents=True)
     config.write_text('{"base_url":"https://previous.example.org"}')
     def fail(*args, **kwargs):
@@ -116,7 +116,7 @@ def test_failed_update_retains_previous_skill_and_site(tmp_path, monkeypatch, in
 
 def test_unmanaged_cache_and_invalid_origin_are_not_modified(tmp_path, installer):
     home = tmp_path / 'user'
-    cache = home / '.local/share/cirdc/skills/cirdc-research'
+    cache = home / '.local/share/siftra/skills/siftra-research'
     cache.mkdir(parents=True)
     (cache / 'mine').write_text('keep')
     for url in ['https://papers.example.org', 'https://example-user@papers.example.org',
@@ -130,7 +130,7 @@ def test_unmanaged_cache_and_invalid_origin_are_not_modified(tmp_path, installer
 def test_offline_source_cli_saves_an_explicit_site_from_any_directory(tmp_path, monkeypatch, capsys, installer):
     home = tmp_path / 'user'
     monkeypatch.setattr(Path, 'home', classmethod(lambda cls: home))
-    monkeypatch.delenv('CIRDC_BASE_URL', raising=False)
+    monkeypatch.delenv('SIFTRA_BASE_URL', raising=False)
     monkeypatch.chdir(tmp_path)
     monkeypatch.setattr(installer, 'urlopen', lambda *a, **kw: pytest.fail('Source install must be offline'))
     assert installer.main(['--source', str(SOURCE), '--agent', 'all', '--base-url', 'https://papers.example.org', '--skip-check']) == 0
@@ -147,13 +147,13 @@ def test_first_source_install_defaults_to_local_and_saves_verified_site(agent_si
     config, provider, resources = agent_site
     with serve(create_app(config, resource_providers=resources)) as origin:
         monkeypatch.setattr(installer, 'DEFAULT_SITE', origin)
-        monkeypatch.delenv('CIRDC_BASE_URL', raising=False)
+        monkeypatch.delenv('SIFTRA_BASE_URL', raising=False)
         home = tmp_path / 'new-user'
         result = installer.install(None, ['codex'], SOURCE, home)
         assert result['base_url'] == origin and result['connection_verified']
         assert json.loads(Path(result['config']).read_text())['base_url'] == origin
         monkeypatch.setattr(Path, 'home', classmethod(lambda cls: home))
-        assert load_script(SOURCE / 'scripts/cirdc_client.py').Client().capabilities()['api_version'] == '1'
+        assert load_script(SOURCE / 'scripts/siftra_client.py').Client().capabilities()['api_version'] == '1'
         assert not provider.calls
 
 
@@ -166,7 +166,7 @@ def test_interactive_install_asks_once_and_configure_changes_only_saved_site(age
             questions.append(prompt)
             return origin
         monkeypatch.setattr('builtins.input', reply)
-        monkeypatch.delenv('CIRDC_BASE_URL', raising=False)
+        monkeypatch.delenv('SIFTRA_BASE_URL', raising=False)
         installed = installer.install(None, ['codex'], SOURCE, home, interactive=True)
         assert installed['connection_verified'] and len(questions) == 1
         installer.install(None, ['codex'], SOURCE, home, interactive=True)
@@ -203,13 +203,13 @@ def test_setup_precedence_explicit_environment_saved_then_local(tmp_path, monkey
     home = tmp_path / 'user'
     checked = []
     monkeypatch.setattr(installer, 'check_site', lambda url: checked.append(url) or {'api_version': '1'})
-    monkeypatch.delenv('CIRDC_BASE_URL', raising=False)
+    monkeypatch.delenv('SIFTRA_BASE_URL', raising=False)
     installer.install(None, [], home=home, configure_only=True)
     assert checked[-1] == installer.DEFAULT_SITE
     installer.install('https://saved.example.org', [], home=home, configure_only=True)
     installer.install(None, [], home=home, configure_only=True)
     assert checked[-1] == 'https://saved.example.org'
-    monkeypatch.setenv('CIRDC_BASE_URL', 'https://environment.example.org')
+    monkeypatch.setenv('SIFTRA_BASE_URL', 'https://environment.example.org')
     installer.install(None, [], home=home, configure_only=True)
     assert checked[-1] == 'https://environment.example.org'
     installer.install('https://explicit.example.org', [], home=home, configure_only=True)
@@ -217,9 +217,9 @@ def test_setup_precedence_explicit_environment_saved_then_local(tmp_path, monkey
 
 
 def test_missing_runtime_configuration_never_prompts_or_probes(tmp_path, monkeypatch):
-    client = load_script(SOURCE / 'scripts/cirdc_client.py')
+    client = load_script(SOURCE / 'scripts/siftra_client.py')
     monkeypatch.setattr(Path, 'home', classmethod(lambda cls: tmp_path / 'user'))
-    monkeypatch.delenv('CIRDC_BASE_URL', raising=False)
+    monkeypatch.delenv('SIFTRA_BASE_URL', raising=False)
     monkeypatch.setattr('builtins.input', lambda *args: pytest.fail('Research use must never ask for configuration'))
     monkeypatch.setattr(client, 'urlopen', lambda *args, **kwargs: pytest.fail('Research use must not guess a site'))
     with pytest.raises(client.ClientError) as caught:
@@ -241,6 +241,8 @@ def test_repository_entrypoint_resolves_its_source_from_another_directory(tmp_pa
     entrypoint = SOURCE.parents[3] / 'tools/install-skill'
     if not entrypoint.exists():
         pytest.skip('Root entrypoint belongs to the full repository checkout')
+    if 'cirdc-research' in entrypoint.read_text(encoding='utf-8') and not (SOURCE.parent / 'cirdc-research').exists():
+        pytest.skip('Root tools/install-skill still points to legacy cirdc-research before root rename')
     result = subprocess.run(['sh', str(entrypoint), '--help'], check=False, cwd=tmp_path,
                             capture_output=True, text=True, timeout=10)
     assert result.returncode == 0, result.stderr

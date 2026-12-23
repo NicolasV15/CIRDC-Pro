@@ -7,8 +7,8 @@ from contextlib import closing, contextmanager
 import pytest
 from starlette.testclient import TestClient
 
-from cirdc.config import Config
-from cirdc.web import app, arxiv
+from siftra.config import Config
+from siftra.web import app, arxiv
 
 SCHEMA = """CREATE TABLE paper_cross_links(
     source_kind TEXT NOT NULL, source_id TEXT NOT NULL,
@@ -63,9 +63,9 @@ def fixture_catalog(monkeypatch):
 
 @pytest.fixture
 def site(tmp_path, monkeypatch, fixture_catalog):
-    for variable in ("CIRDC_CROSS_LINKS_DB", "CIRDC_CNKI_READER_CONFIG", "CIRDC_WEB_VISITS_FILE"):
+    for variable in ("SIFTRA_CROSS_LINKS_DB", "SIFTRA_CNKI_READER_CONFIG", "SIFTRA_WEB_VISITS_FILE"):
         monkeypatch.delenv(variable, raising=False)
-    monkeypatch.setenv("CIRDC_WEB_STATE", str(tmp_path / "site"))
+    monkeypatch.setenv("SIFTRA_WEB_STATE", str(tmp_path / "site"))
     return Config(tmp_path, tmp_path / "runtime", {})
 
 
@@ -78,16 +78,16 @@ def client(site):
 @pytest.fixture
 def db_path(tmp_path, monkeypatch):
     path = tmp_path / "fixture?links.sqlite"
-    monkeypatch.setenv("CIRDC_CROSS_LINKS_DB", str(path))
+    monkeypatch.setenv("SIFTRA_CROSS_LINKS_DB", str(path))
     return path
 
 
 @pytest.mark.parametrize("configuration", [None, "", "   ", "missing", "missing_table", "wal_missing_table"])
 def test_optional_database_is_silent_and_does_not_create_files(client, db_path, monkeypatch, configuration):
     if configuration is None:
-        monkeypatch.delenv("CIRDC_CROSS_LINKS_DB")
+        monkeypatch.delenv("SIFTRA_CROSS_LINKS_DB")
     elif configuration in ("", "   "):
-        monkeypatch.setenv("CIRDC_CROSS_LINKS_DB", configuration)
+        monkeypatch.setenv("SIFTRA_CROSS_LINKS_DB", configuration)
     elif configuration.endswith("missing_table"):
         with closing(sqlite3.connect(db_path)) as db:
             if configuration.startswith("wal"):
@@ -193,7 +193,7 @@ def test_invalid_and_missing_sources_and_read_only_route(client):
 
 def test_requests_do_not_write_reader_visit_telemetry(site, tmp_path, monkeypatch):
     visits = tmp_path / "visitors.sqlite"
-    monkeypatch.setenv("CIRDC_WEB_VISITS_FILE", str(visits))
+    monkeypatch.setenv("SIFTRA_WEB_VISITS_FILE", str(visits))
     with TestClient(app.create_app(site, reader_auth="public"), client=("192.0.2.10", 1234)) as client:
         before = visits.read_bytes()
         assert client.get(IEEE).status_code == 200

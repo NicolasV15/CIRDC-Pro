@@ -3,9 +3,9 @@ requires = ["hatchling>=1.26"]
 build-backend = "hatchling.build"
 
 [project]
-name = "cirdc-pro"
+name = "siftra"
 version = "0.6.6"
-description = "Resumable IEEE publication and article metadata maintenance"
+description = "Multi-source scholarly literature metadata maintenance and indexing"
 requires-python = ">=3.10"
 license = {file = "LICENSE"}
 dependencies = ["requests>=2.33,<3", "lxml>=6.1,<7", "PyMySQL>=1.1.1,<2", "mcp>=1.30,<2"]
@@ -14,13 +14,14 @@ dependencies = ["requests>=2.33,<3", "lxml>=6.1,<7", "PyMySQL>=1.1.1,<2", "mcp>=
 dev = ["pytest>=8,<10", "build>=1.2", "ruff>=0.11"]
 
 [project.scripts]
-cirdc = "cirdc.cli:main"
+siftra = "siftra.cli:main"
+cirdc = "siftra.cli:main"
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/cirdc"]
+packages = ["src/siftra"]
 
 [tool.hatch.build.targets.sdist]
-include = ["src/cirdc", "pyproject.toml", "README*.md", "LICENSE", "AGENTS.md", "CLAUDE.md", ".agents", ".claude", ".codex", ".mcp.json", "config.example.json", "config.ssh.example.json", "tools", "database", "docs", "script", "requirements.txt", "tests"]
+include = ["src/siftra", "pyproject.toml", "README*.md", "LICENSE", "AGENTS.md", "CLAUDE.md", ".agents", ".claude", ".codex", ".mcp.json", "config.example.json", "config.ssh.example.json", "tools", "database", "docs", "script", "requirements.txt", "tests"]
 exclude = ["/website"]
 
 [tool.pytest.ini_options]

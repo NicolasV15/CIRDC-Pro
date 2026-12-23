@@ -4,8 +4,8 @@ from types import SimpleNamespace
 
 import pytest
 
-from cirdc.config import Config
-from cirdc.ssh import SSH, configure_target
+from siftra.config import Config
+from siftra.ssh import SSH, configure_target
 
 
 def test_target_import_keeps_credentials_private_and_never_overwrites(tmp_path, monkeypatch):
@@ -20,15 +20,15 @@ def test_target_import_keeps_credentials_private_and_never_overwrites(tmp_path, 
             return {'compatible': True, 'identity': {'instance_id': 'test-instance'}}
         def close(self):
             pass
-    monkeypatch.setattr('cirdc.store.Store', CheckedStore)
+    monkeypatch.setattr('siftra.store.Store', CheckedStore)
     target = tmp_path / 'private/target.json'
-    response = configure_target('fixture-server', '~/.config/cirdc/config.json', target)
+    response = configure_target('fixture-server', '~/.config/siftra/config.json', target)
     assert target.stat().st_mode & 0o777 == 0o600
     assert json.loads(target.read_text())['mysql']['password'] == 'fixture-private-value'
     assert 'fixture-private-value' not in json.dumps(response)
     assert response['target']['workers'] == 4
     with pytest.raises(ValueError, match='already exists'):
-        configure_target('fixture-server', '~/.config/cirdc/config.json', target)
+        configure_target('fixture-server', '~/.config/siftra/config.json', target)
     assert json.loads(target.read_text())['mysql']['password'] == 'fixture-private-value'
 
 
@@ -38,7 +38,7 @@ def test_tunnel_binds_only_loopback_and_fails_if_forwarding_cannot_start(tmp_pat
     def run(command, **kwargs):
         commands.append(command)
         return SimpleNamespace(returncode=1 if 'check' in command else 0)
-    monkeypatch.setattr('cirdc.ssh.subprocess.run', run)
+    monkeypatch.setattr('siftra.ssh.subprocess.run', run)
     SSH('fixture-server', {'local_port': 33307, 'remote_port': 3306}).ensure()
     command = commands[-1]
     assert '127.0.0.1:33307:127.0.0.1:3306' in command
@@ -66,7 +66,7 @@ def test_remote_config_separates_server_paths_from_local_runtime(tmp_path):
 
 def test_native_windows_transport_avoids_unix_control_sockets(tmp_path, monkeypatch):
     monkeypatch.setattr(Path, 'home', lambda: tmp_path)
-    monkeypatch.setattr('cirdc.ssh.WINDOWS', True)
+    monkeypatch.setattr('siftra.ssh.WINDOWS', True)
     channel = SSH('fixture-server')
     assert '-S' not in channel.options
     channel.ensure()  # Direct remote commands need no persistent Unix master.
@@ -96,6 +96,6 @@ def test_target_import_preserves_gateway_port_and_legacy_lock_root(tmp_path, mon
             return {'compatible': True, 'identity': {'instance_id': 'fixture-id'}}
         def close(self):
             pass
-    monkeypatch.setattr('cirdc.store.Store', Checked)
-    result = configure_target('fixture-gateway', '~/.config/cirdc/config.json', tmp_path / 'private/profile.json')
+    monkeypatch.setattr('siftra.store.Store', Checked)
+    result = configure_target('fixture-gateway', '~/.config/siftra/config.json', tmp_path / 'private/profile.json')
     assert result['status'] == 'configured'

@@ -1,10 +1,10 @@
-# CIRDC-Pro agent contract
+# Siftra agent contract
 
 ## Unified development repository
 
-- This repository owns both metadata backend and website development. The maintained
-  metadata backend stays in `src/cirdc/`; the website frontend is in `website/web/`
-  and its API is in `website/src/cirdc/web/`. All source uses this root Git repository.
+- This repository (formerly CIRDC-Pro) owns both metadata backend and website development. The maintained
+  metadata backend stays in `src/siftra/`; the website frontend is in `website/web/`
+  and its API is in `website/src/siftra/web/`. All source uses this root Git repository.
 - Read `website/AGENTS.md` for website changes. Its Python package retains the
   website's compatibility dependencies; keep its development environment separate
   from the root maintenance package. Do not install both packages into one environment.
@@ -21,11 +21,11 @@
   when the task requires this computer's network route. SSH storage does not move
   HTTP to the server. Never change VPN/proxy routing as a side effect of setup.
 - Read docs/LOCAL_REMOTE_WORKFLOW.md for the development/runtime boundary. If
-  .cirdc/local-workspace exists, it contains only the path to private machine
+  .siftra/local-workspace (or legacy .cirdc/local-workspace) exists, it contains only the path to private machine
   context; consult that context for node roles, runtime locators and active jobs.
 - Preserve a live worker's executable, environment, profile, task identity and
   checkpoints. Development and package preparation use separate environments.
-  A .cirdc-runtime-protected marker prevents setup from reinstalling a runtime.
+  A .siftra-runtime-protected (or legacy .cirdc-runtime-protected) marker prevents setup from reinstalling a runtime.
 - Use sh tools/node ROLE for a configured fixed local runtime. The role points
   to a private launcher outside Git; it does not choose or alter a network route.
   This checkout exposes long-lived maintenance only. Existing historical
@@ -39,7 +39,7 @@
 For consumers installing the research Skill from this source checkout, run
 `sh tools/install-skill --agent codex`, `--agent claude-code`, or `--agent all`.
 This uses Python's standard library and links the canonical
-`website/.agents/skills/cirdc-research/` directory into the selected user's native
+`website/.agents/skills/siftra-research/` directory into the selected user's native
 Skill directory. No backend environment or database is required. Complete site
 selection during installation: reuse explicit/environment/saved configuration,
 otherwise prompt in a terminal with the local reader default. Verify and save the
@@ -51,14 +51,14 @@ self-contained Skill directory to the host computer and install from that copy;
 a remote user's home directory does not configure the local AI application.
 See README.md / README_CN.md for source installation and update commands.
 
-Set up and maintain IEEE metadata using `sh tools/cirdc` or project stdio MCP.
-Use the `cirdc-maintenance` Skill at `.agents/skills/cirdc-maintenance/SKILL.md`.
+Set up and maintain IEEE metadata using `sh tools/siftra` or project stdio MCP.
+Use the `siftra-maintenance` Skill at `.agents/skills/siftra-maintenance/SKILL.md`.
 Claude Code imports this file and delegates to the same Skill. Start missing environments
 with `sh tools/setup.sh`; instructions are in README.md and README_CN.md.
 
 - Keep all deployment addresses, accounts, passwords, identities, and paths in
-  private profiles outside Git. Select with `--config`, `CIRDC_CONFIG`, or the
-  ignored `.cirdc/active-target` pointer. Never hardcode a user's target in code,
+  private profiles outside Git. Select with `--config`, `SIFTRA_CONFIG` (legacy `CIRDC_CONFIG` fallback supported for one release), or the
+  ignored `.siftra/active-target` pointer (preserving legacy `.cirdc/` runtime protection). Never hardcode a user's target in code,
   configuration examples, agent instructions, tests, or MCP configuration.
 - Before source access or writes, inspect `db-check` and `doctor`. Valid tables,
   columns/defaults/indexes, InnoDB/utf8mb4, migrations, application identity, and

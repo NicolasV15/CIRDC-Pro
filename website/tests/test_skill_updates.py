@@ -20,8 +20,8 @@ def release(tmp_path, monkeypatch):
     manifest = module.read_manifest(SOURCE)
     requests = []
     home = tmp_path / 'home'
-    monkeypatch.setenv('CIRDC_SKILL_UPDATE_CHECK', '0')
-    monkeypatch.delenv('CIRDC_BASE_URL', raising=False)
+    monkeypatch.setenv('SIFTRA_SKILL_UPDATE_CHECK', '0')
+    monkeypatch.delenv('SIFTRA_BASE_URL', raising=False)
     def fetch(origin, name, **kwargs):
         requests.append((name, kwargs))
         return json.dumps(manifest).encode() if name == 'version.json' else (SOURCE / name).read_bytes()
@@ -47,7 +47,7 @@ def test_version_comparison_cache_and_once_per_release(release, monkeypatch, cap
     manifest['version'] = latest
     clock = [100000.0]
     monkeypatch.setattr(m.time, 'time', lambda: clock[0])
-    monkeypatch.setenv('CIRDC_SKILL_UPDATE_CHECK', '1')
+    monkeypatch.setenv('SIFTRA_SKILL_UPDATE_CHECK', '1')
     for _ in range(4):
         m.update_check('https://papers.example.org', target, home)
     output = capsys.readouterr()
@@ -74,7 +74,7 @@ def test_failures_are_quiet_and_cached(release, monkeypatch, capsys, failure):
         calls.append(kw)
         raise failure
     monkeypatch.setattr(m, 'fetch', fail)
-    monkeypatch.setenv('CIRDC_SKILL_UPDATE_CHECK', '1')
+    monkeypatch.setenv('SIFTRA_SKILL_UPDATE_CHECK', '1')
     m.update_check('https://papers.example.org', target, home)
     m.update_check('https://papers.example.org', target, home)
     assert len(calls) == 1
@@ -87,29 +87,29 @@ def test_opt_out_performs_no_network(release, monkeypatch, mode):
     target = Path(install(release)['source'])
     requests.clear()
     if mode == 'configuration':
-        monkeypatch.setenv('CIRDC_SKILL_UPDATE_CHECK', '1')
-        m.write_config(home / '.config/cirdc/research.json', {'base_url': 'https://papers.example.org', 'check_updates': False})
+        monkeypatch.setenv('SIFTRA_SKILL_UPDATE_CHECK', '1')
+        m.write_config(home / '.config/siftra/research.json', {'base_url': 'https://papers.example.org', 'check_updates': False})
     m.update_check('https://papers.example.org', target, home)
     assert requests == []
 
 
 def test_install_records_version_and_preserves_preferences_and_extra_files(release):
     m, _, _, home = release
-    config = home / '.config/cirdc/research.json'
+    config = home / '.config/siftra/research.json'
     m.write_config(config, {'base_url': 'https://papers.example.org', 'my_setting': [1, 2], 'check_updates': False})
     target = Path(install(release)['source'])
     (target / 'my-notes.txt').write_text('keep me')
     assert install(release)['version'] == CURRENT_VERSION
     assert (target / 'my-notes.txt').read_text() == 'keep me'
     assert json.loads(config.read_text())['my_setting'] == [1, 2]
-    saved = json.loads((home / '.config/cirdc/skill-installations.json').read_text())[str(target)]
+    saved = json.loads((home / '.config/siftra/skill-installations.json').read_text())[str(target)]
     assert saved['version'] == CURRENT_VERSION and saved['mode'] == 'download'
     assert saved['files']['agents/openai.yaml'] == m.checksum((target / 'agents/openai.yaml').read_bytes())
 
 
 def test_known_unversioned_install_migrates_but_unknown_copy_is_preserved(release):
     m, manifest, _, home = release
-    target = home / '.local/share/cirdc/skills/cirdc-research'
+    target = home / '.local/share/siftra/skills/siftra-research'
     target.mkdir(parents=True)
     (target / m.MARKER).write_text(m.NAME + '\n')
     (target / 'SKILL.md').write_text('known legacy release')
@@ -168,7 +168,7 @@ def test_activation_failure_rolls_back_files_config_and_links(release, monkeypat
     if failure == 'rename':
         rename = Path.rename
         def fail(path, dest):
-            if path.name == 'cirdc-research' and '.cirdc-download-' in str(path):
+            if path.name == 'siftra-research' and '.siftra-download-' in str(path):
                 raise OSError('activation fixture failure')
             return rename(path, dest)
         monkeypatch.setattr(Path, 'rename', fail)
@@ -189,8 +189,8 @@ def test_activation_failure_rolls_back_files_config_and_links(release, monkeypat
     with pytest.raises(OSError):
         m.install('https://different.example.org', ['codex', 'claude-code'], home=home)
     assert contents(home) == before
-    assert (home / '.agents/skills/cirdc-research').samefile(target)
-    assert not (home / '.claude/skills/cirdc-research').is_symlink()
+    assert (home / '.agents/skills/siftra-research').samefile(target)
+    assert not (home / '.claude/skills/siftra-research').is_symlink()
 
 
 def test_source_link_update_notice_never_modifies_checkout(release, monkeypatch, capsys, tmp_path):
@@ -200,14 +200,14 @@ def test_source_link_update_notice_never_modifies_checkout(release, monkeypatch,
     before = contents(source)
     m.install('https://papers.example.org', ['codex'], source=source, home=home, skip_check=True)
     manifest['version'] = '2.0.0'
-    monkeypatch.setenv('CIRDC_SKILL_UPDATE_CHECK', '1')
+    monkeypatch.setenv('SIFTRA_SKILL_UPDATE_CHECK', '1')
     requests.clear()
     m.update_check('https://papers.example.org', source, home)
     message = capsys.readouterr().err
     assert 'source owner' in message and 'source' in message
     assert 'Never run git pull/reset automatically' in message
     assert requests[0][0] == 'version.json' and contents(source) == before
-    assert (home / '.agents/skills/cirdc-research').samefile(source)
+    assert (home / '.agents/skills/siftra-research').samefile(source)
 
 
 def test_helper_stdout_json_and_old_service_compatibility(tmp_path):
@@ -227,9 +227,9 @@ def test_helper_stdout_json_and_old_service_compatibility(tmp_path):
     app = Starlette(routes=[Route(m.PREFIX + 'version.json', version),
         Route('/api/agent/v1/capabilities', lambda request: JSONResponse({'api_version': '1', 'scope': 'indexed_papers_only'}))])
     import os
-    env = {**os.environ, 'HOME': str(home), 'CIRDC_SKILL_UPDATE_CHECK': '1'}
+    env = {**os.environ, 'HOME': str(home), 'SIFTRA_SKILL_UPDATE_CHECK': '1'}
     def call(origin):
-        return subprocess.run([__import__('sys').executable, str(SOURCE / 'scripts/cirdc_client.py'), '--base-url', origin, 'capabilities'],
+        return subprocess.run([__import__('sys').executable, str(SOURCE / 'scripts/siftra_client.py'), '--base-url', origin, 'capabilities'],
             env=env, capture_output=True, text=True, timeout=8)
     with serve(app) as origin:
         result = call(origin)
@@ -280,12 +280,12 @@ def test_startup_checks_never_install_and_leave_business_submission_unchanged(tm
     home.mkdir()
     before = contents(SOURCE)
     with serve(app) as origin:
-        env = {**os.environ, 'HOME': str(home), 'CIRDC_SKILL_UPDATE_CHECK': '1'}
-        result = subprocess.run([sys.executable, str(SOURCE / 'scripts/cirdc_client.py'), '--base-url', origin,
+        env = {**os.environ, 'HOME': str(home), 'SIFTRA_SKILL_UPDATE_CHECK': '1'}
+        result = subprocess.run([sys.executable, str(SOURCE / 'scripts/siftra_client.py'), '--base-url', origin,
             'ensure', '123', '--wait-seconds', '0'], env=env, capture_output=True, text=True, timeout=8)
         assert result.returncode == 0, result.stderr
         assert json.loads(result.stdout)['request_id'] == 'f' * 32
-        event = json.loads(result.stderr.removeprefix('CIRDC_SKILL_UPDATE '))
+        event = json.loads(result.stderr.removeprefix('SIFTRA_SKILL_UPDATE '))
         assert event['current'] == CURRENT_VERSION and event['latest'] == NEXT_VERSION
         assert event['notes']['zh'] and event['requires_confirmation'] is True and event['question'] == '是否更新？'
         assert calls == [('GET', 'version.json'), ('POST', '/api/agent/v1/papers/123/ensure')]
@@ -298,7 +298,7 @@ def test_snooze_skip_and_disable_use_cache_and_preserve_settings(release, monkey
     manifest['version'] = NEXT_VERSION
     clock = [100000.0]
     monkeypatch.setattr(m.time, 'time', lambda: clock[0])
-    monkeypatch.setenv('CIRDC_SKILL_UPDATE_CHECK', '1')
+    monkeypatch.setenv('SIFTRA_SKILL_UPDATE_CHECK', '1')
     first = m.update_check('https://papers.example.org', target, home)
     assert first['status'] == 'available'
     capsys.readouterr()
@@ -319,7 +319,7 @@ def test_snooze_skip_and_disable_use_cache_and_preserve_settings(release, monkey
     clock[0] += 86401
     assert m.update_check('https://papers.example.org', target, home)['status'] == 'available'
     assert '2.0.0' in capsys.readouterr().err
-    config = home / '.config/cirdc/research.json'
+    config = home / '.config/siftra/research.json'
     m.write_config(config, {**m.read_config(config), 'my_setting': [1, 2]})
     assert m.skill_updates('https://papers.example.org', target, home, action='disable') == {'status': 'disabled'}
     count = len(requests)
@@ -338,7 +338,7 @@ def test_download_uses_bound_site_and_approved_version(release, monkeypatch, cap
         assert origin == 'https://papers.example.org'
         return original(origin, *args, **kwargs)
     monkeypatch.setattr(m, 'fetch', fetch)
-    monkeypatch.setenv('CIRDC_SKILL_UPDATE_CHECK', '1')
+    monkeypatch.setenv('SIFTRA_SKILL_UPDATE_CHECK', '1')
     event = m.update_check('https://business-override.example.org', target, home)
     assert event['installer_args'][-2:] == ['--expected-version', NEXT_VERSION]
     assert '--agent' in event['installer_args'] and 'codex' in event['installer_args']
@@ -359,7 +359,7 @@ def test_incompatible_release_is_reported_without_downloading(release, monkeypat
     manifest['version'] = '2.0.0'
     manifest['compatibility']['api_major'] = 2
     requests.clear()
-    monkeypatch.setenv('CIRDC_SKILL_UPDATE_CHECK', '1')
+    monkeypatch.setenv('SIFTRA_SKILL_UPDATE_CHECK', '1')
     result = m.skill_updates('https://papers.example.org', target, home)
     assert result['status'] == 'incompatible' and result['compatible'] is False
     assert [name for name, _ in requests] == ['version.json']
@@ -371,20 +371,20 @@ def test_incompatible_release_is_reported_without_downloading(release, monkeypat
 def test_cli_preferences_do_not_poll_or_block_for_input(release, monkeypatch, capsys):
     m, manifest, _, home = release
     target = Path(install(release)['source'])
-    client = load_script(target / 'scripts/cirdc_client.py')
+    client = load_script(target / 'scripts/siftra_client.py')
     monkeypatch.setattr(Path, 'home', classmethod(lambda cls: home))
     monkeypatch.setattr('builtins.input', lambda *a: pytest.fail('Update commands must never wait for input'))
     assert client.main(['updates', 'disable']) == 0
     output = capsys.readouterr()
     assert json.loads(output.out) == {'status': 'disabled'} and not output.err
-    assert json.loads((home / '.config/cirdc/research.json').read_text())['check_updates'] is False
+    assert json.loads((home / '.config/siftra/research.json').read_text())['check_updates'] is False
 
 
 def test_concurrent_checks_share_lock_without_blocking(release, monkeypatch):
     m, manifest, requests, home = release
     target = Path(install(release)['source'])
     manifest['version'] = NEXT_VERSION
-    monkeypatch.setenv('CIRDC_SKILL_UPDATE_CHECK', '1')
+    monkeypatch.setenv('SIFTRA_SKILL_UPDATE_CHECK', '1')
     original = m.fetch
     nested = []
     def fetch(*a, **kw):
@@ -412,14 +412,14 @@ def test_real_slow_version_endpoint_times_out_without_blocking_business(tmp_path
     def business(request):
         calls.append('capabilities')
         return JSONResponse({'api_version': '1'})
-    app = Starlette(routes=[Route('/api/agent/v1/skills/cirdc-research/version.json', slow),
+    app = Starlette(routes=[Route('/api/agent/v1/skills/siftra-research/version.json', slow),
         Route('/api/agent/v1/capabilities', business)])
     home = tmp_path / 'home'
     home.mkdir()
     with serve(app) as origin:
         start = time.monotonic()
-        result = subprocess.run([sys.executable, str(SOURCE / 'scripts/cirdc_client.py'), '--base-url', origin, 'capabilities'],
-            env={**os.environ, 'HOME': str(home), 'CIRDC_SKILL_UPDATE_CHECK': '1'}, capture_output=True, text=True, timeout=6)
+        result = subprocess.run([sys.executable, str(SOURCE / 'scripts/siftra_client.py'), '--base-url', origin, 'capabilities'],
+            env={**os.environ, 'HOME': str(home), 'SIFTRA_SKILL_UPDATE_CHECK': '1'}, capture_output=True, text=True, timeout=6)
         assert result.returncode == 0 and json.loads(result.stdout)['api_version'] == '1' and not result.stderr
         assert time.monotonic() - start < 3.5
         assert calls == ['version', 'capabilities']

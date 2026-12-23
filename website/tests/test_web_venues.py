@@ -5,17 +5,17 @@ from contextlib import closing
 import pytest
 pytest.importorskip('argon2', reason='Install the web extra to run browser-interface tests')
 from starlette.testclient import TestClient
-from cirdc.config import Config
-from cirdc.web.app import create_app
-from cirdc.web.index import initialize, put_rows, search, save_meta
-from cirdc.web.settings import connect
-from cirdc.web.venues import attach_series, parse_venue_any
+from siftra.config import Config
+from siftra.web.app import create_app
+from siftra.web.index import initialize, put_rows, search, save_meta
+from siftra.web.settings import connect
+from siftra.web.venues import attach_series, parse_venue_any
 from test_web import signin
 
 
 @pytest.fixture
 def publications(tmp_path, monkeypatch):
-    monkeypatch.setenv('CIRDC_WEB_STATE', str(tmp_path / 'web'))
+    monkeypatch.setenv('SIFTRA_WEB_STATE', str(tmp_path / 'web'))
     values = [('101','4',1966,'Journals'),('102','81',1999,'Journals'),
               ('103','8919',2025,'Journals'),('104','600',2020,'Conferences'),
               ('105','601',2026,'Conferences'),('106','43',2025,'Journals')]
@@ -78,7 +78,7 @@ def test_series_attachment_uses_read_only_connection_and_preserves_database(publ
 
 
 def test_all_paper_endpoints_return_series_and_exact_lookup_respects_scope(publications,monkeypatch):
-    import cirdc.web.app as module
+    import siftra.web.app as module
     root,rows=publications
     class Canonical:
         def __init__(self,config):pass

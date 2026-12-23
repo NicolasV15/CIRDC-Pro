@@ -6,7 +6,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from cirdc.web import agent_runtime as runtime
+from siftra.web import agent_runtime as runtime
 
 
 def test_queue_wait_consumes_execution_budget():

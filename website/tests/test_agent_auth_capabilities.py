@@ -11,11 +11,11 @@ from starlette.responses import JSONResponse
 from starlette.routing import Route
 from starlette.testclient import TestClient
 
-from cirdc.web import app as web_app, arxiv, cnki
-from cirdc.web.agent import PREFIX
-from cirdc.web.agent_mcp import ResearchMCP
-from cirdc.web.app import create_app
-from cirdc.web.resources import ResourceProviders
+from siftra.web import app as web_app, arxiv, cnki
+from siftra.web.agent import PREFIX
+from siftra.web.agent_mcp import ResearchMCP
+from siftra.web.app import create_app
+from siftra.web.resources import ResourceProviders
 from test_agent import FakeProvider, agent_site  # noqa: F401
 from test_agent_clients import serve
 from test_cnki_acquisition import TOKEN, coordinator  # noqa: F401
@@ -151,16 +151,16 @@ def _make_resources(providers):
 
 
 def _configure_env(monkeypatch, *, arxiv_cat=None, cnki_cat=None):
-    for key in ('CIRDC_ARXIV_READER_CONFIG', 'CIRDC_CNKI_READER_CONFIG',
-                'CIRDC_CNKI_ADMIN_CONFIG', 'CIRDC_CNKI_COORDINATOR_URL', 'CIRDC_CNKI_INTERNAL_TOKEN'):
+    for key in ('SIFTRA_ARXIV_READER_CONFIG', 'SIFTRA_CNKI_READER_CONFIG',
+                'SIFTRA_CNKI_ADMIN_CONFIG', 'SIFTRA_CNKI_COORDINATOR_URL', 'SIFTRA_CNKI_INTERNAL_TOKEN'):
         monkeypatch.delenv(key, raising=False)
     if arxiv_cat is not None:
-        monkeypatch.setenv('CIRDC_ARXIV_READER_CONFIG', 'fixture-arxiv')
+        monkeypatch.setenv('SIFTRA_ARXIV_READER_CONFIG', 'fixture-arxiv')
         monkeypatch.setattr(arxiv, 'configured_catalog', lambda: arxiv_cat)
     else:
         monkeypatch.setattr(arxiv, 'configured_catalog', lambda: None)
     if cnki_cat is not None:
-        monkeypatch.setenv('CIRDC_CNKI_READER_CONFIG', 'fixture-cnki')
+        monkeypatch.setenv('SIFTRA_CNKI_READER_CONFIG', 'fixture-cnki')
         monkeypatch.setattr(cnki, 'Catalog', lambda _: cnki_cat)
 
 

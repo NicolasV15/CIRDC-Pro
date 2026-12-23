@@ -53,7 +53,7 @@ exit budget and existing network bindings.
 
 ## Maintenance commands
 
-Use `cirdc --config PROFILE patent-citations init` once after verifying the target
+Use `siftra --config PROFILE patent-citations init` once after verifying the target
 with `db-check` and `doctor`. `enqueue NUMBER [NUMBER ...]` accepts at most 20
 explicit existing paper IDs. `read NUMBER --limit 50 --version VERSION` is
 read-only. `status`, `publish`, and an explicit `enqueue --retry` reuse the

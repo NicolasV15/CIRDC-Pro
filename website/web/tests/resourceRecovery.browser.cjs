@@ -1,7 +1,7 @@
 /* Recovery compatibility against the built reader. All requests use fixtures. */
 const assert=require('node:assert/strict'),fs=require('node:fs/promises'),path=require('node:path');
 const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
-const root=path.resolve(__dirname,'../../src/cirdc/web/static'),origin=process.env.CIRDC_RECOVERY_LIVE_ORIGIN||'http://recovery.test';
+const root=path.resolve(__dirname,'../../src/siftra/web/static'),origin=(process.env.SIFTRA_RECOVERY_LIVE_ORIGIN||process.env.CIRDC_RECOVERY_LIVE_ORIGIN)||'http://recovery.test';
 const message='等待自动重试';
 const translated='Waiting for automatic retry';
 const types={'.html':'text/html','.js':'text/javascript','.css':'text/css','.woff2':'font/woff2','.woff':'font/woff','.ttf':'font/ttf'};
@@ -9,15 +9,15 @@ async function main(){
  const browser=await chromium.launch({headless:true,...(process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE?{executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE}:{})}),reports=[];
  try{for(const width of [1440,390,320])for(const lang of ['zh','en']){
   const context=await browser.newContext({viewport:{width,height:950}}),page=await context.newPage();
-  await context.addInitScript(lang=>localStorage.setItem('cirdc.ui.language',lang),lang);
+  await context.addInitScript(lang=>localStorage.setItem('siftra.ui.language',lang),lang);
   const posts=[],unexpected=[],errors=[],reads={body:0,pdf:0};let phase='download';
   page.on('pageerror',error=>errors.push(error.message));
   await context.route('**/*',async route=>{
    const request=route.request(),url=new URL(request.url()),p=url.pathname;
    if(request.method()!=='GET'){posts.push(p);return route.abort();}
    if(url.origin!==origin){unexpected.push(request.url());return route.abort();}
-   if(p==='/papers/100')return process.env.CIRDC_RECOVERY_LIVE_ORIGIN?route.continue():route.fulfill({contentType:'text/html',body:await fs.readFile(root+'/index.html')});
-   if(p.startsWith('/assets/'))return process.env.CIRDC_RECOVERY_LIVE_ORIGIN?route.continue():route.fulfill({contentType:types[path.extname(p)]||'application/octet-stream',body:await fs.readFile(root+p)});
+   if(p==='/papers/100')return (process.env.SIFTRA_RECOVERY_LIVE_ORIGIN||process.env.CIRDC_RECOVERY_LIVE_ORIGIN)?route.continue():route.fulfill({contentType:'text/html',body:await fs.readFile(root+'/index.html')});
+   if(p.startsWith('/assets/'))return (process.env.SIFTRA_RECOVERY_LIVE_ORIGIN||process.env.CIRDC_RECOVERY_LIVE_ORIGIN)?route.continue():route.fulfill({contentType:types[path.extname(p)]||'application/octet-stream',body:await fs.readFile(root+p)});
    if(p==='/api/auth/session')return route.fulfill({json:{interface:'reader',authentication_required:false,user:null,csrf:''}});
    if(p==='/api/overview')return route.fulfill({json:{index:{phase:'ready',overview:{papers:1}}}});
    if(p==='/api/papers/100')return route.fulfill({json:{paper:{number:'100',record:{articleTitle:'Recovery fixture',authors:[],abstract:'Cached abstract.',keywords:{}},resources:[{kind:'document',href:'/api/content/100/body'},{kind:'pdf-acquisition',href:'/api/content/100/pdf'}]}}});
@@ -65,7 +65,7 @@ async function main(){
   reports.push({width,lang,downloadLabel:true,conversionLabel:true,pdfReadableDuringConversion:true,waitingPolled:true,exhaustionStopped:true,partialReadable:true,readyPdfReadable:true,posts:0});
   await context.close();
  }}finally{await browser.close();}
- if(process.env.CIRDC_BROWSER_OUTPUT){await fs.mkdir(process.env.CIRDC_BROWSER_OUTPUT,{recursive:true});await fs.writeFile(path.join(process.env.CIRDC_BROWSER_OUTPUT,'recovery-result.json'),JSON.stringify(reports,null,2)+'\n');}
+ if((process.env.SIFTRA_BROWSER_OUTPUT||process.env.CIRDC_BROWSER_OUTPUT)){await fs.mkdir((process.env.SIFTRA_BROWSER_OUTPUT||process.env.CIRDC_BROWSER_OUTPUT),{recursive:true});await fs.writeFile(path.join((process.env.SIFTRA_BROWSER_OUTPUT||process.env.CIRDC_BROWSER_OUTPUT),'recovery-result.json'),JSON.stringify(reports,null,2)+'\n');}
  console.log(JSON.stringify(reports));
 }
 main().catch(error=>{console.error(error);process.exitCode=1;});

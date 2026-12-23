@@ -1,11 +1,10 @@
 import json
 from datetime import datetime,timedelta
 import pytest
-from cirdc import citations,references
-from cirdc.citation_source import fetch_citations
+from siftra import citations,references
+from siftra.citation_source import fetch_citations, normalize_citation
 from test_reference_storage import reference_store as reference_store
 from test_engine import setup as setup
-from test_citation_source import Source,summary
 
 
 @pytest.fixture
@@ -26,7 +25,28 @@ def enqueue(ctx,retry=False):
 
 
 def result(ctx,ieee=2,other=1):
-    data=fetch_citations(Source([summary(ieee,other)]),'123');data['number']=ctx['numbers'][0]
+    items = []
+    for idx in range(1, ieee + 1):
+        item, _ = normalize_citation({'order': str(idx), 'id': f'i{idx}', 'title': f'IEEE {idx}', 'displayText': f'IEEE {idx}'}, 'ieee', idx)
+        items.append(item)
+    for idx in range(1, other + 1):
+        item, _ = normalize_citation({'order': str(idx), 'id': f'n{idx}', 'title': f'Other {idx}', 'displayText': f'Other {idx}'}, 'nonIeee', idx)
+        items.append(item)
+    total = ieee + other
+    payload = {
+        'number': ctx['numbers'][0], 'version': f'{ieee:016x}{other:016x}',
+        'state': 'complete' if total else 'no_data',
+        'items': items, 'counts': {'ieee': ieee, 'nonIeee': other, 'total': total},
+        'group_states': {'ieee': 'complete' if ieee else 'no_data', 'nonIeee': 'complete' if other else 'no_data'},
+        'fetched_at': '2026-11-01T00:00:00+00:00', 'error': None,
+        'source_presence': 'present' if total else 'absent',
+        'empty_reason': None if total else 'zero_count', 'evidence': {},
+    }
+    class FakeProvider:
+        def fetch_citations(self, number, page_size=100):
+            return dict(payload)
+    data = fetch_citations(FakeProvider(), '123')
+    data['number'] = ctx['numbers'][0]
     return data
 
 
@@ -60,7 +80,16 @@ def test_failed_refresh_preserves_snapshot_and_cools_down(citation_store):
 def test_empty_one_group_and_unknown_other_are_reported_independently(citation_store):
     ctx=citation_store;s=ctx['store'];n=ctx['numbers'][0]
     _,task=enqueue(ctx)
-    data=fetch_citations(Source([{'ieeeCitationCount':'0','paperCitations':{'ieee':[]}}]),'123');data['number']=n
+    class PartialProvider:
+        def fetch_citations(self, number, page_size=100):
+            return {
+                'number': n, 'version': '2' * 32, 'state': 'unavailable', 'items': [],
+                'counts': {'ieee': 0, 'nonIeee': None, 'total': None},
+                'group_states': {'ieee': 'no_data', 'nonIeee': 'unavailable'},
+                'fetched_at': '2026-11-01T00:00:00+00:00', 'error': None,
+                'source_presence': 'unknown', 'empty_reason': None, 'evidence': {},
+            }
+    data=fetch_citations(PartialProvider(),'123');data['number']=n
     citations.apply_result(s,task,{'records':data})
     page=citations.read(s,n)
     assert page['counts']=={'ieee':0,'nonIeee':None,'total':None}

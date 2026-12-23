@@ -21,4 +21,4 @@
 | `tasks` | 待办／运行／完成／失败任务队列与重试记录 |
 | `exports` | 共享暂存区与原子 JSON 发布确认记录 |
 
-所有字段定义、主／唯一键、默认值与队列索引均定义于 [schema.sql](schema.sql)，并由校验器对照 [src/cirdc/schema_contract.json](../src/cirdc/schema_contract.json) 严格核验。[schema.sql](schema.sql) 须与 `src/cirdc/schema_ddl.py` 保持一致；仓库不包含任何数据转储文件。
+所有字段定义、主／唯一键、默认值与队列索引均定义于 [schema.sql](schema.sql)，并由校验器对照 [src/siftra/schema_contract.json](../src/siftra/schema_contract.json) 严格核验。[schema.sql](schema.sql) 须与 `src/siftra/schema_ddl.py` 保持一致；仓库不包含任何数据转储文件。

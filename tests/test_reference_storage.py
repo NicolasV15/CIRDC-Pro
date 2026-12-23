@@ -3,16 +3,15 @@ from contextlib import ExitStack
 
 import pytest
 
-from cirdc import references
-from cirdc.reference_source import fetch_references
-from cirdc.engine import require_maintenance_scope
+from siftra import references
+from siftra.reference_source import fetch_references, normalize_reference
+from siftra.engine import require_maintenance_scope
 from test_engine import setup as setup
-from test_reference_source import Source, page, row
 
 
 @pytest.fixture
 def reference_store(setup, monkeypatch):
-    from cirdc import citations
+    from siftra import citations
     monkeypatch.setattr(citations, 'available', lambda store: False)
     store = setup['store']
     for name, (_, definition) in references.TABLES.items():
@@ -33,7 +32,20 @@ def make_task(ctx, retry=False):
 
 
 def result_for(ctx):
-    result = fetch_references(Source([page([row(1)])], 1), '123')
+    item, raw = normalize_reference(
+        {'order': '1', 'id': 'r1', 'title': 'Referenced Paper 1', 'text': 'Referenced Paper 1, 2025',
+         'links': {'documentLink': '/document/10001/'}},
+        1,
+    )
+    class FakeProvider:
+        def fetch_references(self, number, page_size=300):
+            return {
+                'number': number, 'version': '1' * 32, 'state': 'complete',
+                'items': [item], 'raw': [raw], 'expected_total': 1,
+                'fetched_at': '2026-11-01T00:00:00+00:00', 'error': None,
+                'source_presence': 'present', 'empty_reason': None, 'evidence': {'section_flag': True},
+            }
+    result = fetch_references(FakeProvider(), '123')
     result['number'] = ctx['numbers'][0]
     return result
 

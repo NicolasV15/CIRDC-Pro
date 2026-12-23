@@ -2,17 +2,17 @@ from contextlib import closing
 import pytest
 pytest.importorskip('argon2', reason='Install the web extra to run browser-interface tests')
 from starlette.testclient import TestClient
-from cirdc.config import Config
-from cirdc.web.auth import Accounts
-from cirdc.web.app import create_app
-from cirdc.web.index import initialize, put_rows, save_meta, search, consume
-from cirdc.web.settings import connect
+from siftra.config import Config
+from siftra.web.auth import Accounts
+from siftra.web.app import create_app
+from siftra.web.index import initialize, put_rows, save_meta, search, consume
+from siftra.web.settings import connect
 from test_engine import setup  # noqa: F401 - register the existing integration fixture
 
 
 @pytest.fixture
 def website(tmp_path, monkeypatch):
-    monkeypatch.setenv('CIRDC_WEB_STATE', str(tmp_path / 'web'))
+    monkeypatch.setenv('SIFTRA_WEB_STATE', str(tmp_path / 'web'))
     with closing(connect('search.sqlite')) as db:
         initialize(db)
         rows = []
@@ -140,19 +140,19 @@ def test_bootstrap_never_resets_existing_account_password(website):
 
 
 def test_disk_full_keeps_index_and_checkpoint(website,monkeypatch):
-    import cirdc.web.index as module
-    import cirdc.store
-    import cirdc.web.capture
+    import siftra.web.index as module
+    import siftra.store
+    import siftra.web.capture
     from types import SimpleNamespace
     class Source:
         def __init__(self,config): self.db=SimpleNamespace(commit=lambda:None,rollback=lambda:None)
         def migrate(self): pass
         def execute(self,*args): return []
         def close(self): pass
-    monkeypatch.setattr(cirdc.store,'Store',Source)
+    monkeypatch.setattr(siftra.store,'Store',Source)
     monkeypatch.setattr(module,'refresh_overview',lambda *args:None)
-    monkeypatch.setattr(cirdc.web.capture,'require_ready',lambda *args:None)
-    monkeypatch.setattr(cirdc.web.capture,'seed_missed',lambda *args:None)
+    monkeypatch.setattr(siftra.web.capture,'require_ready',lambda *args:None)
+    monkeypatch.setattr(siftra.web.capture,'seed_missed',lambda *args:None)
     monkeypatch.setattr(module.shutil,'disk_usage',lambda *args:SimpleNamespace(free=0))
     with pytest.raises(OSError,match='20 GiB'):
         module.run_index(website,max_rows=1)
@@ -192,7 +192,7 @@ def test_year_browsing_and_field_filters_have_stable_pages(website):
 def test_shared_query_cache_invalidates_on_committed_changes(website,monkeypatch):
     import concurrent.futures
     import time
-    import cirdc.web.index as module
+    import siftra.web.index as module
     original=module._search_uncached
     calls=[]
     def counted(params):
@@ -241,7 +241,7 @@ def test_journal_filter_keeps_early_access_records(website):
 
 
 def test_index_ack_failure_and_newer_event_are_recoverable(website,monkeypatch):
-    import cirdc.web.index as index
+    import siftra.web.index as index
     class Source:
         class DB:
             def rollback(self): pass

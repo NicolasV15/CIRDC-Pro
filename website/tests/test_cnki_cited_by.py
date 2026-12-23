@@ -9,7 +9,7 @@ from starlette.testclient import TestClient
 from test_cnki_reader import _MySQLConnection
 from test_cnki_reader import cnki_catalog as cnki_catalog  # noqa: PLC0414 - pytest fixture re-export
 
-from cirdc.web import cnki
+from siftra.web import cnki
 
 
 @pytest.fixture

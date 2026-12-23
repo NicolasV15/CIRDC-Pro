@@ -1,8 +1,8 @@
 from datetime import datetime,timezone
 from types import SimpleNamespace
 import pytest
-import cirdc.author_jobs as jobs
-import cirdc.author_profiles as profiles
+import siftra.author_jobs as jobs
+import siftra.author_profiles as profiles
 
 
 def test_validated_job_uses_internal_write_once(tmp_path,monkeypatch):
@@ -88,7 +88,7 @@ def test_candidate_preserves_original_outcomes_for_canonical_and_transformed_inp
     from pathlib import Path
     if not __import__('os').environ.get('CIRDC_AUTHOR_BASELINE_SOURCE'):pytest.skip('Set audit baseline for original/candidate parity comparison')
     original_path=Path(__import__('os').environ['CIRDC_AUTHOR_BASELINE_SOURCE'])
-    spec=importlib.util.spec_from_file_location('cirdc._original_author_jobs',original_path)
+    spec=importlib.util.spec_from_file_location('siftra._original_author_jobs',original_path)
     old=importlib.util.module_from_spec(spec);spec.loader.exec_module(old)
     good=profiles.envelope([{'idStr':'123','preferredName':'Test'}],'123')
     transformed=copy.deepcopy(good);transformed['profile']['preferred_name']='<b>Test</b>'

@@ -1,8 +1,8 @@
 """Tests for local patent citation normalization and provider delegation."""
 import pytest
 
-from cirdc.patent_citation_source import fetch_patent_citations, normalize_patent, publication_number
-from cirdc.provider import UpstreamError
+from siftra.patent_citation_source import fetch_patent_citations, normalize_patent, publication_number
+from siftra.provider import UpstreamError
 
 
 def test_publication_number_normalization():

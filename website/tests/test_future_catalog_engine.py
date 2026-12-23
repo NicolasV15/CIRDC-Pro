@@ -1,7 +1,7 @@
 import json
 from datetime import datetime
 from test_engine import setup, run_id
-from cirdc.provider import UpstreamError
+from siftra.provider import UpstreamError
 
 
 def freeze(monkeypatch, year):
@@ -9,7 +9,7 @@ def freeze(monkeypatch, year):
         @classmethod
         def now(cls, tz=None):
             return cls(year, 10, 28, tzinfo=tz)
-    monkeypatch.setattr('cirdc.engine.datetime', Clock)
+    monkeypatch.setattr('siftra.engine.datetime', Clock)
 
 
 def seed_year(ctx, year):

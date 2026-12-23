@@ -1,4 +1,4 @@
-/** Reader-side passage identity. Mirrors cirdc/web/fulltext.py so an indexed ordinal
+/** Reader-side passage identity. Mirrors siftra/web/fulltext.py so an indexed ordinal
  * and its fingerprint can be checked against the document that is actually displayed. */
 const TOKEN=/[\p{L}\p{N}]+/gu;
 const CONTAINERS=new Set(['P','LI','BLOCKQUOTE','FIGCAPTION','CAPTION','DT','DD','PRE','TR','H1','H2','H3','H4','H5','H6','DIV','SECTION','ARTICLE','FIGURE']);

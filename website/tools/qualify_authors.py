@@ -4,8 +4,8 @@ import json
 import subprocess
 import time
 from pathlib import Path
-from cirdc.author_jobs import Bridge
-from cirdc.author_profiles import atomic_write
+from siftra.author_jobs import Bridge
+from siftra.author_profiles import atomic_write
 
 
 def counts(rows):
@@ -19,7 +19,7 @@ def main():
     parser.add_argument('--manifest',required=True)
     parser.add_argument('--evidence',required=True)
     parser.add_argument('--enable-background',action='store_true')
-    parser.add_argument('--service',default='cirdc-multinode.service')
+    parser.add_argument('--service',default='siftra-multinode.service')
     args=parser.parse_args()
     cfg=json.loads(Path(args.config).read_text())
     identities=json.loads(Path(args.manifest).read_text())

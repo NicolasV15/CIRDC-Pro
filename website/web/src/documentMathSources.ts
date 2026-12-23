@@ -25,7 +25,7 @@ export function restoreDocumentMathSources(root:HTMLElement,label:string){
   if(!clean||!raw.trim()||unwrap(raw)!==unwrap(tex))continue;
   const button=doc.createElement('button'),code=doc.createElement('code');
   let id=source.id;
-  if(!id){do{id='cirdc-math-source-'+(++serial);}while(doc.getElementById(id)||root.querySelector('#'+id));}
+  if(!id){do{id='siftra-math-source-'+(++serial);}while(doc.getElementById(id)||root.querySelector('#'+id));}
   button.type='button';button.className='reference-toggle document-math-source-toggle';button.textContent=label;
   if(original.id)button.id=original.id;
   button.setAttribute('aria-expanded','false');button.setAttribute('aria-controls',id);

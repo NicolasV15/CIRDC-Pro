@@ -7,8 +7,8 @@ from pathlib import Path
 
 import pytest
 
-from cirdc.cnki import index, model, pipeline, quality, schema, shards
-from cirdc.cnki.store import LocalStore
+from siftra.cnki import index, model, pipeline, quality, schema, shards
+from siftra.cnki.store import LocalStore
 
 SHARD = 'CDFD/CLC/TN4/2026'
 DOI = '10.27154/d.cnki.ghnsu.2026.000131'
@@ -49,7 +49,7 @@ def test_abstract_states_and_refworks_issue(tmp_path):
     assert quality.classify_abstract_state('完整短摘要' * 90 + '。') == 'complete'
     path = tmp_path / 'refworks.txt'
     path.write_text(f'RT Dissertation/Thesis\nA1戴锋\nT1 标题\nPB 示例大学\nCL 博士\nYR 2026\nIS 09\nDO {DOI}\nAB ' + '字' * 1000 + '...\n')
-    from cirdc.cnki.importers import iter_records
+    from siftra.cnki.importers import iter_records
     raw, ref, digest, fmt = next(iter_records(path))
     item = model.normalize(raw, source=fmt, raw_ref=ref, raw_hash=digest)
     assert item['document']['issue_code'] == '09'
@@ -255,7 +255,7 @@ def test_route_export_drop_in_formats(config, tmp_path, name, contents, shard_id
 
 
 def test_cli_seed_shards_and_ingest_export(config, tmp_path, monkeypatch, capsys):
-    from cirdc.cnki import __main__ as cli
+    from siftra.cnki import __main__ as cli
 
     def load_local(path, *, database=False):
         assert not database
@@ -429,7 +429,7 @@ def test_redirected_fallback_replays_in_canonical_shard(config, tmp_path):
 
 def test_rebuild_lock_covers_dirty_job_and_build(config, monkeypatch):
     from unittest.mock import MagicMock, call
-    from cirdc.cnki import __main__ as cli
+    from siftra.cnki import __main__ as cli
 
     steps = MagicMock(**{'job.return_value': 7, 'build.return_value': {'status': 'complete'}})
     store = MagicMock(config=config, query=steps.query, create_job=steps.job)
@@ -462,7 +462,7 @@ def test_enrich_identity_rejects_unclaimed_replacement(config, tmp_path, fields)
 
 
 def test_enrich_exposes_doi_alias_conflict_before_writing(config, tmp_path, monkeypatch, capsys):
-    from cirdc.cnki import __main__ as cli
+    from siftra.cnki import __main__ as cli
 
     # Seed an already persisted pair with distinct strong identities. Today the first still omits its DOI.
     source = export_file(tmp_path, [
@@ -625,7 +625,7 @@ def test_enrich_batch_validation_no_partial_acceptance(config, tmp_path):
 
 
 def test_cli_commands_use_declared_local_config(config, tmp_path, monkeypatch, capsys):
-    from cirdc.cnki import __main__ as cli
+    from siftra.cnki import __main__ as cli
     monkeypatch.setattr(cli, 'load', lambda *args, **kwargs: config)
     assert cli.main(['--config', 'private.json', 'shard-plan', '--db-code', 'CDFD', '--scope-type', 'CLC',
                      '--scope-key', 'TN4', '--year', '2026', '--expected-total', '1']) == 0
@@ -649,7 +649,7 @@ def mysql_options(tmp_path_factory):
     import tempfile
     import time
 
-    from cirdc.cnki.schema import connection
+    from siftra.cnki.schema import connection
     server = shutil.which('mariadbd') or shutil.which('mysqld')
     installer = shutil.which('mariadb-install-db')
     if not server or not installer:
@@ -691,9 +691,9 @@ def mysql_options(tmp_path_factory):
 
 
 def test_mysql_schema_sync_enrich_and_mirror(config, tmp_path, mysql_options, monkeypatch, capsys):
-    from cirdc.cnki import __main__ as cli
-    from cirdc.cnki.schema import connection, initialize, inspect
-    from cirdc.cnki.store import Store
+    from siftra.cnki import __main__ as cli
+    from siftra.cnki.schema import connection, initialize, inspect
+    from siftra.cnki.store import Store
     options = {**mysql_options, 'database': 'cnki_wo1_test'}
     db = connection(mysql_options, database=False)
     with db.cursor() as cur:

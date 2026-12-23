@@ -27,7 +27,7 @@ test('the nudge waits for the third action, then "later" hides it and starts the
  await act(async()=>{recordPositiveAction('read:/a');recordPositiveAction('favorite:ieee:1');});
  expect(host.querySelector('.github-nudge')).toBeNull();
  await act(async()=>{recordPositiveAction('cite:ieee:1');});
- expect(host.querySelector('aside.github-nudge')?.textContent).toContain('CIRDC Pro 对你有帮助吗？');
+ expect(host.querySelector('aside.github-nudge')?.textContent).toContain('Siftra 对你有帮助吗？');
  await act(async()=>button('以后再说').click());
  expect(host.querySelector('.github-nudge')).toBeNull();
  expect(readNudge().snoozeUntil).toBeGreaterThan(Date.now());
@@ -39,7 +39,7 @@ test('the nudge never opens while the support dialog is open and starring from i
  await act(async()=>root.render(<GithubStarNudge dialogOpen={false}/>));
  await act(async()=>{recordPositiveAction('d');});
  const star=button('去点 Star') as HTMLAnchorElement;
- expect(star.href).toBe('https://github.com/NicolasV15/CIRDC-Pro');expect(star.rel).toBe('noopener noreferrer');expect(star.target).toBe('_blank');
+ expect(star.href).toBe('https://github.com/NicolasV15/Siftra');expect(star.rel).toBe('noopener noreferrer');expect(star.target).toBe('_blank');
  await act(async()=>star.click());
  expect(isSupported()).toBe(true);
  expect(host.textContent).toContain('感谢支持！');
@@ -63,13 +63,13 @@ test('the support dialog shows the star count, safe links, copyable bilingual te
  expect(dialog.hasAttribute('open')).toBe(true);
  expect(dialog.textContent).toContain('1,234 个 Star');
  const links=[...dialog.querySelectorAll<HTMLAnchorElement>('a')];
- expect(links.map(link=>link.href)).toEqual(['https://github.com/NicolasV15/CIRDC-Pro','https://github.com/NicolasV15/CIRDC-Pro/issues','https://github.com/NicolasV15','https://github.com/NicolasV15/CIRDC-Pro/blob/main/LICENSE']);
+ expect(links.map(link=>link.href)).toEqual(['https://github.com/NicolasV15/Siftra','https://github.com/NicolasV15/Siftra/issues','https://github.com/NicolasV15','https://github.com/NicolasV15/Siftra/blob/main/LICENSE']);
  expect(links.every(link=>link.target==='_blank'&&link.rel==='noopener noreferrer')).toBe(true);
  await act(async()=>button('复制推荐文案').click());
  expect(writeText).toHaveBeenCalledWith(expect.stringContaining('开源科研文献检索与阅读平台'));
  expect(dialog.textContent).toContain('已复制');
  await act(async()=>setLanguage('en',false));
- expect(dialog.querySelector('textarea')!.value).toMatch(/^CIRDC Pro is an open-source platform.*https:\/\/github\.com\/NicolasV15\/CIRDC-Pro$/);
+ expect(dialog.querySelector('textarea')!.value).toMatch(/^Siftra is an open-source platform.*https:\/\/github\.com\/NicolasV15\/Siftra$/);
  await act(async()=>(button('Star on GitHub') as HTMLElement).click());
  expect(isSupported()).toBe(true);
  expect(dialog.textContent).toContain('Thank you! Your Star keeps this project maintained.');

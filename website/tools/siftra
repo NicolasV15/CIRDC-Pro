@@ -1,0 +1,7 @@
+#!/bin/sh
+set -eu
+project=$(CDPATH= cd -P -- "$(dirname -- "$0")" && cd .. && pwd -P)
+if [ -f "$project/../tools/siftra" ]; then
+    exec sh "$project/../tools/siftra" "$@"
+fi
+exec sh "$project/../tools/cirdc" "$@"

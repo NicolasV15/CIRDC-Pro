@@ -1,11 +1,11 @@
-"""Unit tests for the independent cirdc.cnki metadata package."""
+"""Unit tests for the independent siftra.cnki metadata package."""
 import json
 import sqlite3
 from pathlib import Path
 
 import pytest
 
-from cirdc.cnki import cjk, importers, index, model, pipeline, probe, provision
+from siftra.cnki import cjk, importers, index, model, pipeline, probe, provision
 
 SAMPLE_REFWORKS = """RT Dissertation/Thesis
 SR 1
@@ -162,18 +162,19 @@ def test_probe_classification_and_no_bypass():
 
 
 def test_provision_refuses_ieee_database_name(tmp_path, monkeypatch):
-    import cirdc.profiles as profiles
+    import siftra.profiles as profiles
     monkeypatch.setattr(profiles, 'private_path', lambda p: Path(p).expanduser().resolve())
     cfg = tmp_path / 'cnki.json'
     cfg.write_text(json.dumps({'raw_root': str(tmp_path / 'r'), 'state_dir': str(tmp_path / 's'),
                                'index_path': str(tmp_path / 's' / 'i.sqlite')}))
-    with pytest.raises(ValueError):
-        provision.prepare(cfg, 'cirdc', '127.0.0.1', 3306, tmp_path / 'out.sql')
-    out = provision.prepare(cfg, 'cirdc_cnki_test', '127.0.0.1', 3306, tmp_path / 'out.sql')
+    for reserved in ('cirdc', 'cirdc_arxiv', 'siftra', 'siftra_arxiv'):
+        with pytest.raises(ValueError):
+            provision.prepare(cfg, reserved, '127.0.0.1', 3306, tmp_path / 'out.sql')
+    out = provision.prepare(cfg, 'siftra_cnki_test', '127.0.0.1', 3306, tmp_path / 'out.sql')
     assert out['status'] == 'prepared_not_executed'
     sql = Path(out['sql']).read_text(encoding='utf-8')
-    assert 'CREATE DATABASE `cirdc_cnki_test`' in sql
-    assert 'GRANT SELECT ON `cirdc_cnki_test`.*' in sql
+    assert 'CREATE DATABASE `siftra_cnki_test`' in sql
+    assert 'GRANT SELECT ON `siftra_cnki_test`.*' in sql
 
 
 def test_notefirst_rejects_xxe_entities(tmp_path):
@@ -221,7 +222,7 @@ AB 三维集成电路垂直堆叠热管理研究。
 
 
 def test_institution_taxonomy_canonical_keys_and_overlapping_tiers():
-    from cirdc.cnki.ic_taxonomy import INSTITUTION_TIERS, classify_institution, normalize_institution_key
+    from siftra.cnki.ic_taxonomy import INSTITUTION_TIERS, classify_institution, normalize_institution_key
 
     assert {key: len(set(names)) for key, names in INSTITUTION_TIERS.items()} == {
         'me_9': 9, 'me_28': 28, 'cas_ic': 25, 'ic_phd': 51, 'proj_985': 39, 'proj_211': 112,
@@ -256,7 +257,7 @@ def test_institution_taxonomy_canonical_keys_and_overlapping_tiers():
 
 
 def test_ic_taxonomy_tracks_weights_boundaries_and_exclusions():
-    from cirdc.cnki.ic_taxonomy import classify_ic_tracks
+    from siftra.cnki.ic_taxonomy import classify_ic_tracks
 
     assert classify_ic_tracks({'title': '三维集成电路热硅通孔的分布研究及热优化管理'})[0]['key'] == 'packaging_mems'
     assert {r['key'] for r in classify_ic_tracks({'title': '碳纳米管基毫米波器件的单片集成电路研究'})} == {
@@ -390,7 +391,7 @@ def test_cnki_index_build_batches_index_dirty_clear(tmp_path):
 
 def test_cnki_export_local_streams_to_temp_file_and_matches_manifest(tmp_path):
     import hashlib
-    from cirdc.cnki.store import LocalStore
+    from siftra.cnki.store import LocalStore
 
     config = {
         'raw_root': str(tmp_path / 'data'),

@@ -1,4 +1,4 @@
-from cirdc.author_jobs import Queue
+from siftra.author_jobs import Queue
 
 
 def test_foreground_reuses_and_promotes_background(tmp_path):
@@ -22,8 +22,8 @@ def test_pause_and_resume_leave_pending_work(tmp_path):
 
 def test_bridge_rejects_stale_attempt_and_mismatched_identity(tmp_path):
     import pytest
-    from cirdc.author_jobs import Bridge
-    from cirdc.author_profiles import envelope,AuthorError
+    from siftra.author_jobs import Bridge
+    from siftra.author_profiles import envelope,AuthorError
     class Repo:
         def _save_validated(self,value):self.saved=value;return {"status":"saved"}
         def failed(self,*args):self.failure=args
@@ -41,21 +41,21 @@ def test_bridge_rejects_stale_attempt_and_mismatched_identity(tmp_path):
 
 def test_public_button_requires_origin_and_get_never_ensures(tmp_path,monkeypatch):
     from starlette.testclient import TestClient
-    from cirdc.web.app import create_app
-    from cirdc.config import Config
-    from cirdc.author_profiles import AuthorRepository
-    monkeypatch.setenv('CIRDC_WEB_STATE',str(tmp_path/'web'))
-    monkeypatch.setenv('CIRDC_WEB_READER_AUTH','public')
+    from siftra.web.app import create_app
+    from siftra.config import Config
+    from siftra.author_profiles import AuthorRepository
+    monkeypatch.setenv('SIFTRA_WEB_STATE',str(tmp_path/'web'))
+    monkeypatch.setenv('SIFTRA_WEB_READER_AUTH','public')
     class Store:
         def __init__(self,*args):pass
         def close(self):pass
         def execute(self,*args):return []
-    monkeypatch.setattr('cirdc.web.app.Store',Store)
+    monkeypatch.setattr('siftra.web.app.Store',Store)
     monkeypatch.setattr(AuthorRepository,'show',lambda *args,**kwargs:None)
     operations=[]
     def call(config,operation,aid,refresh=False):
         operations.append(operation);return {'state':'queued','id':'job-1','author_id':aid}
-    monkeypatch.setattr('cirdc.web.author_acquisition.call',call)
+    monkeypatch.setattr('siftra.web.author_acquisition.call',call)
     app=create_app(Config(tmp_path,tmp_path,{}))
     path='/api/author-profiles/ieee/123'
     with TestClient(app) as client:
@@ -68,7 +68,7 @@ def test_public_button_requires_origin_and_get_never_ensures(tmp_path,monkeypatc
 
 
 def test_restart_recovers_only_unretained_work(tmp_path):
-    from cirdc.author_jobs import Bridge
+    from siftra.author_jobs import Bridge
     b=Bridge.__new__(Bridge);b.settings={'coordinator_state':str(tmp_path)};b.queue=Queue(tmp_path/'authors.sqlite')
     b.inspect=lambda:{'compatible':True}
     b.queue.enqueue('123');b.claim();b.acquire()
@@ -76,7 +76,7 @@ def test_restart_recovers_only_unretained_work(tmp_path):
 
 
 def test_background_never_retries_previous_attempt(tmp_path):
-    from cirdc.author_jobs import Bridge
+    from siftra.author_jobs import Bridge
     b=Bridge.__new__(Bridge);b.queue=Queue(tmp_path/'authors.sqlite');b.eligible=lambda aid:True
     class Repo:
         def show(self,aid):return None
@@ -88,7 +88,7 @@ def test_background_never_retries_previous_attempt(tmp_path):
 
 def test_curated_discovery_uses_current_index_not_frozen_repair_list(tmp_path):
     import json,sqlite3
-    from cirdc.author_jobs import Bridge
+    from siftra.author_jobs import Bridge
     scope=tmp_path/'scope.json';scope.write_text(json.dumps({'families':[{'kind':'Journals','seriesIds':['12']},{'kind':'Conferences','seriesIds':['34']}]}))
     index=tmp_path/'index.sqlite'
     with sqlite3.connect(index) as db:

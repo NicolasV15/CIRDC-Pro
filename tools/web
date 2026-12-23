@@ -13,17 +13,17 @@ case "$action" in
       'test: run frontend and website API tests (remaining arguments go to pytest)' \
       'build: build frontend assets, wheel and source distribution' \
       'demo: serve the offline real-data arXiv subset (no production configuration)' \
-      'serve: run the development server (arguments follow cirdc web serve)' \
-      'deploy: publish to the existing target selected by CIRDC_WEB_ROOT'
+      'serve: run the development server (arguments follow siftra web serve)' \
+      'deploy: publish to the existing target selected by SIFTRA_WEB_ROOT (or legacy CIRDC_WEB_ROOT)'
     exit 0 ;;
 esac
 test -f "$site/pyproject.toml" || { printf '%s\n' 'Website source is missing; use the unified source checkout.' >&2; exit 2; }
 cd "$site"
 case "$action" in
   setup)
-    test ! -f "$environment/.cirdc-runtime-protected" || { printf '%s\n' 'Protected runtime; choose a development environment.' >&2; exit 2; }
+    test ! -f "$environment/.siftra-runtime-protected" && test ! -f "$environment/.cirdc-runtime-protected" || { printf '%s\n' 'Protected runtime; choose a development environment.' >&2; exit 2; }
     if [ ! -x "$environment/bin/python" ]; then uv venv --python 3.12 "$environment"; fi
-    uv pip install --python "$environment/bin/python" --reinstall-package cirdc-pro '.[dev,web]'
+    uv pip install --python "$environment/bin/python" --reinstall-package siftra '.[dev,web]'
     npm --prefix web ci --no-audit --no-fund ;;
   test)
     test -x "$environment/bin/python" || { printf '%s\n' 'Run sh tools/web setup first.' >&2; exit 2; }
@@ -37,7 +37,7 @@ case "$action" in
     exec "$environment/bin/python" "$site/tools/arxiv_demo.py" "$@" ;;
   serve)
     test -x "$environment/bin/python" || { printf '%s\n' 'Run sh tools/web setup first.' >&2; exit 2; }
-    exec "$environment/bin/python" -m cirdc.cli web serve "$@" ;;
+    exec "$environment/bin/python" -m siftra.cli web serve "$@" ;;
   deploy)
     exec bash "$site/tools/deploy_web.sh" "$@" ;;
   *) printf '%s\n' "Unknown website action: $action" >&2; exit 2 ;;

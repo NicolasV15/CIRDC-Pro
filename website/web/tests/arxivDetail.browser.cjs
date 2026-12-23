@@ -2,7 +2,7 @@
  * category browsing. Set PLAYWRIGHT_MODULE and optionally PLAYWRIGHT_CHROMIUM_EXECUTABLE. All requests are fixtures. */
 const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 const fs=require('node:fs/promises'),path=require('node:path'),assert=require('node:assert/strict');
-const root=path.resolve(__dirname,'../../src/cirdc/web/static'),origin='http://arxiv-detail.test';
+const root=path.resolve(__dirname,'../../src/siftra/web/static'),origin='http://arxiv-detail.test';
 const types={'.js':'text/javascript','.css':'text/css','.woff2':'font/woff2','.woff':'font/woff','.ttf':'font/ttf'};
 const authors=Array.from({length:12},(_,i)=>['Author'+(i+1),'Given','']);
 const papers={
@@ -21,7 +21,7 @@ async function main(){
  const browser=await chromium.launch({headless:true,...(process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE?{executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE}:{})}),reports=[];
  try{for(const [language,width] of [['zh',1440],['en',390],['zh',320]]){
   const context=await browser.newContext({viewport:{width,height:900}});
-  await context.addInitScript(lang=>localStorage.setItem('cirdc.ui.language',lang),language);
+  await context.addInitScript(lang=>localStorage.setItem('siftra.ui.language',lang),language);
   const states=initialStates(),posts=[],errors=[],polls={};let delayV2=false;
   await context.route('**/*',async route=>{
    const req=route.request(),u=new URL(req.url()),p=u.pathname;

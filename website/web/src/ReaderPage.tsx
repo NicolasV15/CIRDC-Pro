@@ -42,7 +42,7 @@ const CnkiPage=React.lazy(()=>import('./CnkiPage'));
 const PaperDetail=React.lazy(()=>import('./PaperDetail'));
 const BatchDownloadDialog=React.lazy(()=>import('./BatchDownloadDialog'));
 const CitationDialog=React.lazy(()=>import('./CitationDialog'));
-const sidebarQuery='(min-width:1024px)',restoreKey='cirdc.search.restore.v1';
+const sidebarQuery='(min-width:1024px)',restoreKey='siftra.search.restore.v1';
 type ArxivRow={paper_id:string;arxiv_id:string;title:string;authors_raw:string;abstract:string;categories:string[];year:number;submitted_at?:string|null;position?:number;requested_version?:number};
 type CnkiRow=CnkiThesis&{title_en?:string;abstract?:string;clc_codes?:string[];pdf_stage?:string;resources?:{reading_ready?:boolean;resources?:{pdf?:{state?:string}}};passages?:Passage[];passage_total?:number;match_count?:number};
 // IEEE's passage component owns IEEE URLs. CNKI links must also work when opened in a new tab.
@@ -109,7 +109,7 @@ function UnifiedSearchPage(){
  const [results,dispatchResults]=React.useReducer(resultSelection<Row>,{rows:[],selected:[]});
  const {rows}=results,selectedKeys=new Set(results.selected);
  useFavoriteStates(rows.map(favoriteTarget),!!useAccount().user);
- useEffect(()=>{try{sessionStorage.removeItem('cirdc.selected-papers.v1');sessionStorage.removeItem('cirdc.arxiv.search.v3');}catch{/* Legacy baskets are never restored. */}},[]);
+ useEffect(()=>{try{sessionStorage.removeItem('siftra.selected-papers.v1');sessionStorage.removeItem('cirdc.selected-papers.v1');sessionStorage.removeItem('cirdc.arxiv.search.v3');}catch{/* Legacy baskets are never restored. */}},[]);
  // The sidebar is always shown on wide screens; narrower screens fold it into a disclosure.
  const [filtersOpen,setFiltersOpen]=useState(()=>window.matchMedia(sidebarQuery).matches);
  useEffect(()=>{const media=window.matchMedia(sidebarQuery),change=()=>{if(media.matches)setFiltersOpen(true);};media.addEventListener('change',change);return()=>media.removeEventListener('change',change);},[]);

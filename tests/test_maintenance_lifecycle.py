@@ -3,16 +3,16 @@ import importlib.util
 
 import pytest
 
-from cirdc.api import invoke
-from cirdc.cli import parser
-from cirdc.engine import Service, require_maintenance_scope
-from cirdc.mcp_server import server
+from siftra.api import invoke
+from siftra.cli import parser
+from siftra.engine import Service, require_maintenance_scope
+from siftra.mcp_server import server
 from test_engine import setup as setup, run_id
 
 
 @pytest.mark.parametrize('module', ['collector', 'cooperation', 'selection', 'monitor'])
 def test_historical_modules_are_not_installed(module):
-    assert importlib.util.find_spec('cirdc.' + module) is None
+    assert importlib.util.find_spec('siftra.' + module) is None
 
 
 @pytest.mark.parametrize('command', ['distribute', 'collect', 'apply-collected',
@@ -22,7 +22,7 @@ def test_historical_commands_are_rejected_by_cli_and_api(command, monkeypatch):
         parser().parse_args([command])
     def unexpected_store(*args, **kwargs):
         raise AssertionError('An unsupported operation must not open the database')
-    monkeypatch.setattr('cirdc.api.Store', unexpected_store)
+    monkeypatch.setattr('siftra.api.Store', unexpected_store)
     result = invoke(command)
     assert result['status'] == 'error' and result['error_type'] == 'ValueError'
 
@@ -81,10 +81,10 @@ def test_deferred_catalog_work_does_not_become_completed(setup):
 
 def test_runtime_imports_do_not_depend_on_retired_modules():
     import ast
-    import cirdc
+    import siftra
     from pathlib import Path
     phase = {'collector', 'cooperation', 'selection', 'monitor'}
-    for path in Path(cirdc.__file__).parent.glob('*.py'):
+    for path in Path(siftra.__file__).parent.glob('*.py'):
         for node in ast.walk(ast.parse(path.read_text())):
             if isinstance(node, ast.ImportFrom) and node.level and node.module:
                 assert node.module.split('.')[0] not in phase, str(path)
@@ -94,7 +94,7 @@ def test_windows_forwarding_keeps_its_private_marker_without_repair_dependency(t
     import json
     from pathlib import Path
     from types import SimpleNamespace
-    from cirdc.ssh import SSH
+    from siftra.ssh import SSH
     monkeypatch.setattr(Path, 'home', lambda: tmp_path)
     replies = iter([False, True])
     class Connection:
@@ -103,8 +103,8 @@ def test_windows_forwarding_keeps_its_private_marker_without_repair_dependency(t
     def connect(*args, **kwargs):
         if not next(replies): raise OSError('not listening yet')
         return Connection()
-    monkeypatch.setattr('cirdc.ssh.socket.create_connection', connect)
-    monkeypatch.setattr('cirdc.ssh.subprocess.Popen', lambda *a, **k:
+    monkeypatch.setattr('siftra.ssh.socket.create_connection', connect)
+    monkeypatch.setattr('siftra.ssh.subprocess.Popen', lambda *a, **k:
                         SimpleNamespace(pid=12345, poll=lambda: None))
     channel = SSH('fixture-server', {'local_port': 43307})
     channel._windows_forward()
@@ -121,7 +121,7 @@ def test_windows_forwarding_keeps_its_private_marker_without_repair_dependency(t
 ])
 def test_root_engine_work_and_parallel_work_never_mark_unfinished_job_completed(tmp_path, workers, remaining):
     from contextlib import contextmanager
-    from cirdc.config import Config
+    from siftra.config import Config
 
     class StubStore:
         def __init__(self):

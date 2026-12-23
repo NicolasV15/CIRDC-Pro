@@ -6,8 +6,8 @@ from pathlib import Path
 
 import pytest
 
-from cirdc.cli import parser as build_cli_parser
-from cirdc.web import agent_guidance, agent_schema
+from siftra.cli import parser as build_cli_parser
+from siftra.web import agent_guidance, agent_schema
 
 WEBSITE_ROOT = Path(__file__).resolve().parents[1]
 REPO_ROOT = WEBSITE_ROOT.parent
@@ -35,7 +35,7 @@ def _load_release_check():
     script = REPO_ROOT / "tools" / "check_release.py"
     if not script.is_file():
         pytest.skip("Parent repository tools/check_release.py is not present in standalone sdist")
-    spec = importlib.util.spec_from_file_location("cirdc_check_release", script)
+    spec = importlib.util.spec_from_file_location("siftra_check_release", script)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
@@ -50,7 +50,7 @@ def test_website_cli_adds_no_new_maintenance_entrypoints():
 def test_research_skill_references_only_known_agent_v1_paths():
     spec = agent_schema.specification({"sources": {"cnki": {"enabled": True, "ensure": True}}})
     known_paths = set(spec["paths"])
-    known_skill_paths = {f"/skills/cirdc-research/{name}" for name in agent_guidance.FILES}
+    known_skill_paths = {f"/skills/siftra-research/{name}" for name in agent_guidance.FILES}
     api_doc = agent_guidance.read_guidance("references/api.md")
     mentioned = set(re.findall(r"/api/agent/v1(/[a-zA-Z0-9_{}./-]+)", api_doc))
 
@@ -98,7 +98,7 @@ def test_website_code_and_config_have_no_redaction_violations():
     failures = []
     for rel in sorted(p for p in listed if p):
         path = REPO_ROOT / rel
-        if not path.is_file() or rel.startswith("website/src/cirdc/web/static/"):
+        if not path.is_file() or rel.startswith("website/src/siftra/web/static/"):
             continue
         reasons = release_check.content_failures(path.read_bytes(), set(), maintenance=False)
         if reasons:

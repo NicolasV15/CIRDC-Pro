@@ -2,7 +2,7 @@
 
 [English](arxiv-reading.md) | [简体中文](arxiv-reading_CN.md) | [网站指南](../README_CN.md)
 
-CIRDC-Pro 支持将 arXiv 预印本纳入统一多源检索与阅读体验，涵盖学科分类导览、版本切换、**IEEE ↔ arXiv 跨源版本互链**，以及针对不同原文来源自适应优化的正文排版。完整技术规范见 [arxiv-reading.md](arxiv-reading.md)。
+Siftra（原名 CIRDC-Pro）支持将 arXiv 预印本纳入统一多源检索与阅读体验，涵盖学科分类导览、版本切换、**IEEE ↔ arXiv 跨源版本互链**，以及针对不同原文来源自适应优化的正文排版。完整技术规范见 [arxiv-reading.md](arxiv-reading.md)。
 
 ---
 

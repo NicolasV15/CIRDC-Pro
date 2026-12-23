@@ -3,9 +3,9 @@ from types import SimpleNamespace
 
 import pytest
 
-from cirdc.config import Config
-from cirdc.web import capture, index
-from cirdc.web.settings import connect
+from siftra.config import Config
+from siftra.web import capture, index
+from siftra.web.settings import connect
 
 
 READ_TRANSACTION = ('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ',
@@ -47,10 +47,10 @@ class RestrictedStore:
 
 @pytest.fixture
 def restricted_index(tmp_path, monkeypatch):
-    monkeypatch.setenv('CIRDC_WEB_STATE', str(tmp_path / 'web'))
-    monkeypatch.setattr('cirdc.store.Store', RestrictedStore)
+    monkeypatch.setenv('SIFTRA_WEB_STATE', str(tmp_path / 'web'))
+    monkeypatch.setattr('siftra.store.Store', RestrictedStore)
     monkeypatch.setattr(index, 'refresh_overview', lambda *args: None)
-    monkeypatch.setattr('cirdc.web.authors.backfill_step', lambda *args: False)
+    monkeypatch.setattr('siftra.web.authors.backfill_step', lambda *args: False)
     monkeypatch.setattr(RestrictedStore, 'instances', [])
     monkeypatch.setattr(RestrictedStore, 'installed', True)
     monkeypatch.setattr(RestrictedStore, 'allow_setup', False)
@@ -91,7 +91,7 @@ def test_explicit_index_initialization_uses_setup_credentials(restricted_index, 
 
 
 def test_update_does_not_attempt_automatic_schema_changes(tmp_path, monkeypatch):
-    from cirdc import api
+    from siftra import api
     monkeypatch.setattr(api, 'Store', RestrictedStore)
     monkeypatch.setattr(RestrictedStore, 'allow_setup', False)
     monkeypatch.setattr(api, 'Service', lambda config, store: SimpleNamespace(

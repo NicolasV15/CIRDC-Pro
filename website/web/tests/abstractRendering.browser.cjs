@@ -1,17 +1,17 @@
 /* Fixture-only acceptance. Set PLAYWRIGHT_MODULE, optionally
- * PLAYWRIGHT_CHROMIUM_EXECUTABLE, CIRDC_ABSTRACT_FIXTURE and CIRDC_BROWSER_OUTPUT.
+ * PLAYWRIGHT_CHROMIUM_EXECUTABLE, SIFTRA_ABSTRACT_FIXTURE and SIFTRA_BROWSER_OUTPUT.
  * A supplied local paper fixture is read without contacting its source. */
 const {serveUnifiedFromLegacy}=require('./unifiedFixture.cjs');
 const fs=require('node:fs/promises'),path=require('node:path'),assert=require('node:assert/strict');
 const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 /** Phones keep the language switch in the header menu. */
 async function chooseLanguage(page,name){const menu=page.locator('.header-more-trigger');if(await menu.isVisible())await menu.click();await page.locator('.app-header .language-switch').getByRole('button',{name,exact:true}).click();}
-const root=path.resolve(__dirname,'../../src/cirdc/web/static'),origin='http://abstract-rendering.test',aid='83000802';
+const root=path.resolve(__dirname,'../../src/siftra/web/static'),origin='http://abstract-rendering.test',aid='83000802';
 const xml=tex=>'<inline-formula xmlns:mml="http://www.w3.org/1998/Math/MathML"><tex-math>$'+tex+'$</tex-math></inline-formula>';
 const synthetic={articleTitle:'Cached abstract fixture',abstract:'A '+xml('\\text {DR}_{\\text {speech}}')+' example occupies 0.43mm<sup>2</sup> and 2.28 mm<sup>2</sup>. '+xml('x_1')+' and '+xml('y^2')+' use '+xml('14.4~\\mu ')+'W. Results '+xml('a<b>c')+' and '+xml('\\mu ')+' remain source expressions. 中文 &amp; text.'};
 const types={'.html':'text/html','.js':'text/javascript','.css':'text/css','.woff2':'font/woff2','.woff':'font/woff','.ttf':'font/ttf'};
 async function main(){
- const record=process.env.CIRDC_ABSTRACT_FIXTURE?JSON.parse(await fs.readFile(process.env.CIRDC_ABSTRACT_FIXTURE,'utf8')).paper.record:synthetic;
+ const record=(process.env.SIFTRA_ABSTRACT_FIXTURE||process.env.CIRDC_ABSTRACT_FIXTURE)?JSON.parse(await fs.readFile((process.env.SIFTRA_ABSTRACT_FIXTURE||process.env.CIRDC_ABSTRACT_FIXTURE),'utf8')).paper.record:synthetic;
  const formulas=[...record.abstract.matchAll(/<tex-math\b[^>]*>\s*(?:<!\[CDATA\[)?\$([\s\S]*?)\$(?:\]\]>)?\s*<\/tex-math>/gi)].map(match=>match[1].trim());assert.equal(formulas.length,6);
  const browser=await chromium.launch({headless:true,...(process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE?{executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE}:{})}),reports=[];
  try{for(const profile of [{name:'desktop',width:1440,height:1000},{name:'mobile',width:390,height:844,touch:true},{name:'narrow-dark',width:320,height:760,touch:true,dark:true}]){
@@ -37,7 +37,7 @@ await serveUnifiedFromLegacy(context);  const page=await context.newPage();page.
   await page.locator('.paper-title').click();const abstract=page.locator('.abstract-panel .abstract');await abstract.locator('.katex').first().waitFor();assert.equal(await abstract.locator('.katex').count(),6);assert.equal(await abstract.locator('.scientific-title-fallback').count(),0);
   assert.deepEqual(await abstract.locator('annotation[encoding="application/x-tex"]').allTextContents().then(values=>values.map(v=>v.trim())),formulas);assert.deepEqual(await abstract.locator('sup').allTextContents(),['2','2']);
   assert(!await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth));
-  if(process.env.CIRDC_BROWSER_OUTPUT)await page.locator('.abstract-panel').screenshot({path:path.join(process.env.CIRDC_BROWSER_OUTPUT,'abstract-'+profile.name+'.png')});
+  if((process.env.SIFTRA_BROWSER_OUTPUT||process.env.CIRDC_BROWSER_OUTPUT))await page.locator('.abstract-panel').screenshot({path:path.join((process.env.SIFTRA_BROWSER_OUTPUT||process.env.CIRDC_BROWSER_OUTPUT),'abstract-'+profile.name+'.png')});
   await page.getByRole('button',{name:'收起摘要',exact:true}).click();assert(!await abstract.isVisible());await page.getByRole('button',{name:'展开摘要',exact:true}).click();assert.equal(await abstract.locator('.katex').count(),6);
   await abstract.evaluate(el=>{const r=document.createRange();r.selectNodeContents(el);const s=getSelection();s.removeAllRanges();s.addRange(r);document.dispatchEvent(new Event('selectionchange'));});
   await page.getByRole('toolbar',{name:'选区复制',exact:true}).getByRole('button',{name:'复制 Markdown',exact:true}).click();const dialog=page.getByRole('dialog');await dialog.waitFor();const output=page.getByRole('textbox',{name:'格式源码',exact:true});
@@ -48,6 +48,6 @@ await serveUnifiedFromLegacy(context);  const page=await context.newPage();page.
   assert.deepEqual(blocked,[]);assert.deepEqual(posts,[]);assert.deepEqual(errors,[]);
   reports.push({profile:profile.name,formulas:6,superscripts:2,listExpanded:true,detail:true,copyAllFormats:true,sourceTeXUnchanged:true,disclosurePreserved:true,bilingual:true,sourceRequests:0,pdfConversions:0});console.log(JSON.stringify(reports.at(-1)));await context.close();
  }}finally{await browser.close();}
- if(process.env.CIRDC_BROWSER_OUTPUT)await fs.writeFile(path.join(process.env.CIRDC_BROWSER_OUTPUT,'abstract-result.json'),JSON.stringify({reports,fixture:process.env.CIRDC_ABSTRACT_FIXTURE?'supplied-local-paper':'synthetic'},null,2)+'\n');
+ if((process.env.SIFTRA_BROWSER_OUTPUT||process.env.CIRDC_BROWSER_OUTPUT))await fs.writeFile(path.join((process.env.SIFTRA_BROWSER_OUTPUT||process.env.CIRDC_BROWSER_OUTPUT),'abstract-result.json'),JSON.stringify({reports,fixture:(process.env.SIFTRA_ABSTRACT_FIXTURE||process.env.CIRDC_ABSTRACT_FIXTURE)?'supplied-local-paper':'synthetic'},null,2)+'\n');
 }
 main().catch(error=>{console.error(error);process.exitCode=1;});

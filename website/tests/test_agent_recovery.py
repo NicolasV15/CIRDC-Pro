@@ -1,4 +1,4 @@
-from cirdc.web.agent import public_resource, result_status
+from siftra.web.agent import public_resource, result_status
 
 
 def test_recovery_keeps_public_feedback_without_internal_error_details():

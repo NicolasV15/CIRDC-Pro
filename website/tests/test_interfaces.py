@@ -1,7 +1,7 @@
 import asyncio
 import json
-from cirdc.cli import main
-from cirdc.mcp_server import server
+from siftra.cli import main
+from siftra.mcp_server import server
 
 
 def test_mcp_exposes_the_metadata_contract():

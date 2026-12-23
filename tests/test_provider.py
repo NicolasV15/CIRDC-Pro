@@ -1,8 +1,8 @@
 """Tests for the public metadata provider contract, rate limiter, and plugin loader."""
 import pytest
 
-from cirdc.config import Config
-from cirdc.provider import IEEE, MetadataProvider, RequestLimiter, UpstreamError, load_metadata_provider
+from siftra.config import Config
+from siftra.provider import IEEE, MetadataProvider, RequestLimiter, UpstreamError, load_metadata_provider
 
 
 class FakeEntryPoint:
@@ -15,7 +15,7 @@ class FakeEntryPoint:
 
 
 def test_missing_provider_plugin_raises_clear_error(tmp_path, monkeypatch):
-    monkeypatch.setattr('cirdc.provider.entry_points', lambda group=None: [])
+    monkeypatch.setattr('siftra.provider.entry_points', lambda group=None: [])
     config = Config(tmp_path, tmp_path / 'state')
     with pytest.raises(UpstreamError) as err:
         IEEE(config)
@@ -24,7 +24,7 @@ def test_missing_provider_plugin_raises_clear_error(tmp_path, monkeypatch):
 
 def test_ambiguous_provider_plugin_raises_error(tmp_path, monkeypatch):
     eps = [FakeEntryPoint('ieee', lambda *a, **kw: None), FakeEntryPoint('ieee', lambda *a, **kw: None)]
-    monkeypatch.setattr('cirdc.provider.entry_points', lambda group=None: eps)
+    monkeypatch.setattr('siftra.provider.entry_points', lambda group=None: eps)
     config = Config(tmp_path, tmp_path / 'state')
     with pytest.raises(UpstreamError) as err:
         load_metadata_provider(config, name='ieee')
@@ -38,7 +38,7 @@ def test_entry_point_provider_is_loaded_with_arguments(tmp_path, monkeypatch):
         captured.update(config=config, session=session, limiter=limiter)
         return 'plugin-instance'
 
-    monkeypatch.setattr('cirdc.provider.entry_points', lambda group=None: [FakeEntryPoint('ieee', factory)])
+    monkeypatch.setattr('siftra.provider.entry_points', lambda group=None: [FakeEntryPoint('ieee', factory)])
     config = Config(tmp_path, tmp_path / 'state')
     limiter = RequestLimiter(1.0)
     assert IEEE(config, session='s', limiter=limiter) == 'plugin-instance'

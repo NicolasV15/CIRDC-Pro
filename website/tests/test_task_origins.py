@@ -9,9 +9,9 @@ from starlette.responses import JSONResponse
 from starlette.routing import Route
 from starlette.testclient import TestClient
 
-from cirdc.web import task_origins as origins
-from cirdc.web.http_cache import PublicTextCompression
-from cirdc.web.visits import VisitStore
+from siftra.web import task_origins as origins
+from siftra.web.http_cache import PublicTextCompression
+from siftra.web.visits import VisitStore
 
 
 def records(path):

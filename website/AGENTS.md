@@ -1,17 +1,17 @@
-# CIRDC website contract
+# Siftra website contract
 
 ## Source and development
 
-This is the website package in the parent CIRDC-Pro repository. Frontend source
-is in `web/`; website APIs are in `src/cirdc/web/`. Git operations belong to the
+This is the website package in the parent Siftra (formerly CIRDC-Pro) repository. Frontend source
+is in `web/`; website APIs are in `src/siftra/web/`. Git operations belong to the
 parent repository. Read `../docs/LOCAL_REMOTE_WORKFLOW.md` for shared development
 commands and the ignored `.workspace/README.md`, when present, for this machine's
 deployment boundary.
 
 - Keep the website's Python environment separate from the parent maintenance
-  engine: both packages use the `cirdc` namespace. Use `.venv-dev` for development;
+  engine: both packages use the `siftra` namespace. Use `.venv-dev` for development;
   do not install into an existing service environment or follow its `.venv` link.
-- The other modules in `src/cirdc/` support the website's existing compatibility
+- The other modules in `src/siftra/` support the website's existing compatibility
   engine. Long-lived metadata maintenance is developed and invoked from the parent
   repository. Do not create a second maintenance entrypoint in this package.
 - Run the website `pytest` suite in this directory. For frontend changes and source
@@ -27,7 +27,7 @@ deployment boundary.
 
 After website frontend/API changes pass website `pytest` and `web/` `npm test && npm run build`, deploy directly using the existing release flow in `.workspace/README.md` and verify the live site, unless the user explicitly asks for preview-only. Public GitHub `git push` still requires explicit user request and the redaction gate.
 
-The browser uses `cirdc web`; see `docs/web.md`. Reader and administrator listeners
+The browser uses `siftra web`; see `docs/web.md`. Reader and administrator listeners
 have separate routes and sessions. Use existing queue hooks for metadata writes
 and preserve event versions when acknowledging index updates. Report search
 backfill and synchronization separately from maintenance progress.

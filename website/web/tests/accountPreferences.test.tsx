@@ -33,7 +33,7 @@ vm.runInNewContext(runtimeSrc,{window,document,localStorage:storageMock,Set});
 
 const {setAccount,chooseFont,chooseTheme,chooseThemePair,chooseImageBackdrop,accountState}=await import('../src/account');
 const {getImageBackdrop}=await import('../src/imageBackdrop');
-const backdropKey='cirdc.image-viewer.backdrop';
+const backdropKey='siftra.image-viewer.backdrop';
 
 function jsonResponse(body:unknown,status=200){
  return {ok:status>=200&&status<300,status,headers:{get:()=>null},json:async()=>body} as any;
@@ -45,11 +45,11 @@ describe('account preference synchronization ordering',()=>{
  beforeEach(()=>{
   setAccount(null,true,true);
   memory.clear();
-  window.CIRDCTheme!.restore();
-  window.CIRDCTheme!.restoreFont();
-  window.CIRDCTheme!.setPreference('system');
-  window.CIRDCTheme!.setPair!('plain-white:graphite');
-  window.CIRDCTheme!.setFontPreference('serif');
+  window.SiftraTheme!.restore();
+  window.SiftraTheme!.restoreFont();
+  window.SiftraTheme!.setPreference('system');
+  window.SiftraTheme!.setPair!('plain-white:graphite');
+  window.SiftraTheme!.setFontPreference('serif');
  });
 
  test('clicks during initial GET neither pollute anonymous storage nor get overwritten by stale GET response',async()=>{
@@ -64,8 +64,8 @@ describe('account preference synchronization ordering',()=>{
   setAccount(alice,true,true);
   chooseFont('sans');
   chooseThemePair('paper','forest');
-  expect(memory.get('cirdc.ui.font.v1')).toBe('serif');
-  expect(memory.get('cirdc.ui.theme-pair.v1')).toBe('plain-white:graphite');
+  expect(memory.get('siftra.ui.font.v1')).toBe('serif');
+  expect(memory.get('siftra.ui.theme-pair.v1')).toBe('plain-white:graphite');
   expect(document.documentElement.dataset.font).toBe('sans');
   expect(document.documentElement.dataset.themePair).toBe('paper:forest');
 
@@ -96,7 +96,7 @@ describe('account preference synchronization ordering',()=>{
   chooseFont('sans');
   await new Promise(r=>setTimeout(r,10));
   expect(puts.length).toBe(0);
-  expect(memory.get('cirdc.ui.font.v1')).toBe('sans');
+  expect(memory.get('siftra.ui.font.v1')).toBe('sans');
  });
 
  test('concurrent clicks during in-flight initial PUT are serialized and merged without out-of-order overwrite',async()=>{
@@ -138,13 +138,13 @@ describe('account preference synchronization ordering',()=>{
 
   serverSettings={theme:'midnight',theme_pair:'slate:espresso',language:'zh',font:'system'};
   for(const fn of windowListeners.get('storage')||[]){
-   fn({key:'cirdc.ui.account-sync.v1',newValue:JSON.stringify({user:'bob',tabId:'other',ts:Date.now()})});
+   fn({key:'siftra.ui.account-sync.v1',newValue:JSON.stringify({user:'bob',tabId:'other',ts:Date.now()})});
   }
   await new Promise(r=>setTimeout(r,20));
   expect(document.documentElement.dataset.font).toBe('serif');
 
   for(const fn of windowListeners.get('storage')||[]){
-   fn({key:'cirdc.ui.account-sync.v1',newValue:JSON.stringify({user:'alice',tabId:'peer-tab',ts:Date.now()})});
+   fn({key:'siftra.ui.account-sync.v1',newValue:JSON.stringify({user:'alice',tabId:'peer-tab',ts:Date.now()})});
   }
   await new Promise(r=>setTimeout(r,20));
   expect(document.documentElement.dataset.theme).toBe('midnight');

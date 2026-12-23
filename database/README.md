@@ -21,4 +21,4 @@
 | `tasks` | Pending/running/done/failed task queue and attempt history |
 | `exports` | Shared staging and atomic JSON publication acknowledgements |
 
-All column definitions, primary/unique keys, defaults, and queue indexes are defined in [schema.sql](schema.sql) and validated against [src/cirdc/schema_contract.json](../src/cirdc/schema_contract.json). Keep [schema.sql](schema.sql) synchronized with `src/cirdc/schema_ddl.py`. No data dump is included in the repository.
+All column definitions, primary/unique keys, defaults, and queue indexes are defined in [schema.sql](schema.sql) and validated against [src/siftra/schema_contract.json](../src/siftra/schema_contract.json). Keep [schema.sql](schema.sql) synchronized with `src/siftra/schema_ddl.py`. No data dump is included in the repository.

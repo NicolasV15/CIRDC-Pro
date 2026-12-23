@@ -9,14 +9,14 @@ import pytest
 from mcp import ClientSession
 from mcp.client.streamable_http import streamable_http_client
 
-from cirdc.web.app import create_app
-from cirdc.web.agent import PREFIX
+from siftra.web.app import create_app
+from siftra.web.agent import PREFIX
 from test_agent import agent_site, client_for, ensure, website
 from test_agent_clients import serve, client_script
 
 
 def test_api_checks_signature_once_for_each_output_and_preserves_ready_receipt(agent_site,monkeypatch):
-    import cirdc.web.agent as module
+    import siftra.web.agent as module
     original=module.pdf_file_stat;checks=[]
     def checked(path,**kwargs):
         checks.append(kwargs['signature']);return original(path,**kwargs)

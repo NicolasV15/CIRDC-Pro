@@ -11,7 +11,7 @@ WO-4 owns the read-only resource routes. Ordinary reading never starts conversio
 ## Stage 2B integration (WO-7)
 
 The production-baseline integration preserves website version `0.3.2.post3` and
-its steady-state indexer fixes. Configuring `CIRDC_CNKI_READER_CONFIG` adds CNKI
+its steady-state indexer fixes. Configuring `SIFTRA_CNKI_READER_CONFIG` adds CNKI
 to the existing unified homepage; without it, IEEE/arXiv defaults remain intact.
 Both `sources=cnki` and the legacy `source=cnki` select thesis filters and the
 university/advisor disclosure. Thesis details preserve the opening unified query
@@ -39,7 +39,7 @@ Debian-family systems these are supplied by `fonts-noto-cjk` and
 `fonts-dejavu-core`. Do not vendor tools, fonts or actual theses into Git.
 
 The profile is selected by `--config "$BUNDLE_PROFILE"` or the environment
-variable `CIRDC_CNKI_BUNDLE_CONFIG`. Example keys, with placeholder values:
+variable `SIFTRA_CNKI_BUNDLE_CONFIG`. Example keys, with placeholder values:
 
 ```json
 {
@@ -64,11 +64,11 @@ ingestion. Checksum validation is optional; when configured it is mandatory on
 every tool invocation. Keep actual paths, endpoints and credentials private.
 
 ```sh
-python -m cirdc.web.cnki_bundle --config "$BUNDLE_PROFILE" doctor
-python -m cirdc.web.cnki_bundle --config "$BUNDLE_PROFILE" ingest-file "$SOURCE_FILE"
-python -m cirdc.web.cnki_bundle ingest-file "$SOURCE_FILE" \
+python -m siftra.web.cnki_bundle --config "$BUNDLE_PROFILE" doctor
+python -m siftra.web.cnki_bundle --config "$BUNDLE_PROFILE" ingest-file "$SOURCE_FILE"
+python -m siftra.web.cnki_bundle ingest-file "$SOURCE_FILE" \
   --raw-root "$RAW_ROOT" --cnki-id 'CDFD:synthetic-example.nh' --no-mineru
-python -m cirdc.web.cnki_bundle --config "$BUNDLE_PROFILE" ingest-file "$SOURCE_FILE" \
+python -m siftra.web.cnki_bundle --config "$BUNDLE_PROFILE" ingest-file "$SOURCE_FILE" \
   --mineru-output "$MINERU_OUTPUT"
 ```
 
@@ -242,7 +242,7 @@ WO-6 work.
 
 The integrated WO-2/WO-3 baseline is `452bd8ff` (integration previously
 `823b22d6`). The website now consumes their published catalog/index and bundle
-formats. Set `CIRDC_CNKI_READER_CONFIG` to a private reader JSON profile; without
+formats. Set `SIFTRA_CNKI_READER_CONFIG` to a private reader JSON profile; without
 it no CNKI routes are mounted. Add `raw_root` to that profile to enable local
 reading bundles. This is the same raw root used by the explicit ingestion CLI,
 not a directory created or repaired by the website.
@@ -315,13 +315,13 @@ unavailable data/configuration 503, without private paths or traces.
 
 ## Provider extension and WO-4 handoff
 
-The built-in implementation is `cirdc.web.cnki_resources.LocalBundleProvider`.
+The built-in implementation is `siftra.web.cnki_resources.LocalBundleProvider`.
 Its read-only interface is `summary`, `ready_ids`, `document`, `body`, `asset`
 and `pdf`; `Catalog(..., resources=provider)` and
 `cnki.routes(..., resource_provider=provider)` permit explicit startup injection.
 `resource_routes(catalog, provider)` binds the HTTP contract. A separate package
 may implement this contract and register its existing `routes()` factory through
-`cirdc.web_resources`. Set `resource_backend: "external"` in the reader profile
+`siftra.web_resources`. Set `resource_backend: "external"` in the reader profile
 to leave those resource routes to the explicitly enabled plugin, avoiding duplicate
 route ownership. Coordinate injection for metadata availability queries as well.
 GETs do not discover, install, select or configure plugins. This work order

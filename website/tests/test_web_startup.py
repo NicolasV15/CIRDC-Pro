@@ -3,9 +3,9 @@ import json
 
 import pytest
 from starlette.testclient import TestClient
-from cirdc.web import index
-from cirdc.web.app import create_app
-from cirdc.web.settings import connect
+from siftra.web import index
+from siftra.web.app import create_app
+from siftra.web.settings import connect
 from test_web import website
 
 
@@ -76,7 +76,7 @@ def test_count_only_skips_reading_resources_and_rejects_invalid_queries(website)
 
 
 def test_catalog_cache_compression_revalidation_and_auth_boundary(website, monkeypatch):
-    from cirdc.web import app as module
+    from siftra.web import app as module
     calls = []
     class Venues:
         def __init__(self, config): pass

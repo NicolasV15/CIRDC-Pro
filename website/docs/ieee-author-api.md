@@ -39,4 +39,4 @@ IEEE 提供需要申请和审核 key 的官方 Metadata Search API。它可以�
 
 ## 架构解耦说明
 
-公开仓库不内置任何针对第三方网站内部接口的作者抓取代码。本地作者仓储（`AuthorRepository`）负责规范化、校验与 MySQL 读写；如需按需拉取单作者资料，可通过外部 Python 插件注册 `cirdc.author_providers` entry point 对接已授权数据源或官方 API。
+公开仓库不内置任何针对第三方网站内部接口的作者抓取代码。本地作者仓储（`AuthorRepository`）负责规范化、校验与 MySQL 读写；如需按需拉取单作者资料，可通过外部 Python 插件注册 `siftra.author_providers` entry point 对接已授权数据源或官方 API（旧 `cirdc.author_providers` 入口组保留 1 个版本静默兼容）。

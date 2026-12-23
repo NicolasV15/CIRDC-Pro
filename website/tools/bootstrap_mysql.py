@@ -19,7 +19,7 @@ def main():
     if os.geteuid() != 0:
         parser.error('Run with sudo so local database administration can use the socket account.')
     account = pwd.getpwnam(args.user)
-    config_dir = Path(account.pw_dir) / '.config/cirdc'
+    config_dir = Path(account.pw_dir) / '.config/siftra'
     config_file = config_dir / 'config.json'
     if config_file.exists():
         print('Configuration already exists; it was not replaced: ' + str(config_file))
@@ -45,7 +45,7 @@ def main():
         "GRANT ALL PRIVILEGES ON cirdc.* TO 'cirdc_agent'@'localhost';\n")
     config = {
         'data_root': str(Path(args.data_root).expanduser().resolve()),
-        'state_dir': str(Path(account.pw_dir) / '.local/state/cirdc'),
+        'state_dir': str(Path(account.pw_dir) / '.local/state/siftra'),
         'mysql': {'host': '127.0.0.1', 'port': 3306, 'database': 'cirdc',
                   'user': 'cirdc_agent', 'password': password},
         'interval': 1.0, 'connect_timeout': 5, 'read_timeout': 30, 'retries': 3,
@@ -63,7 +63,7 @@ def main():
     finally:
         if os.path.exists(temp):
             os.unlink(temp)
-    print('CIRDC_DATABASE_READY: ' + str(config_file))
+    print('SIFTRA_DATABASE_READY: ' + str(config_file))
 
 
 if __name__ == '__main__':

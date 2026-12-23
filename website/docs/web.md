@@ -11,15 +11,15 @@ package with its `web` extra. Built assets are included in the wheel. Node.js is
 only needed for the build.
 
 ```
-cirdc web init-users --username admin
-cirdc web index
-cirdc web serve --interface reader --host 0.0.0.0 --port 18088
-cirdc web serve --interface admin --host 127.0.0.1 --port 18089
+siftra web init-users --username admin
+siftra web index
+siftra web serve --interface reader --host 0.0.0.0 --port 18088
+siftra web serve --interface admin --host 127.0.0.1 --port 18089
 ```
 
 Account initialization prompts for the initial password. It never changes an
 existing account, Linux password, or database administrator password. Use
-`cirdc web passwd --username <name>` locally to reset a website password. The
+`siftra web passwd --username <name>` locally to reset a website password. The
 new password must be changed at the next login. Initial accounts come from private `web.bootstrap_users` configuration, or
 `init-users --username NAME` creates an explicitly named administrator.
 Account initialization is independent of operating-system authentication. Passwords, session tokens, and database credentials must not enter
@@ -37,8 +37,8 @@ different hostnames or IP addresses require separate sign-ins.
 
 For a versioned deployment, run `sh tools/web deploy <release-id>`
 from the unified repository root (or `bash tools/deploy_web.sh <release-id>`
-from this website directory). Set `CIRDC_WEB_ROOT` explicitly to the existing deployment;
-`CIRDC_WEB_STATE` defaults to its `.runtime/state`. The script requires existing
+from this website directory). Set `SIFTRA_WEB_ROOT` explicitly to the existing deployment;
+`SIFTRA_WEB_STATE` defaults to its `.runtime/state`. The script requires existing
 accounts and index state, and never initializes accounts or migrates the database.
 It takes a deployment lock, builds a candidate source snapshot and assets before
 stopping services, then installs only the built wheel offline into the existing
@@ -55,7 +55,7 @@ firewall rule for TCP 18088 is managed separately from application releases.
 Public documentation uses configurable roots, loopback examples and SSH placeholders.
 Keep actual listener addresses, SSH aliases, dataset mounts, account lists and service
 environment in private profiles and runtime records outside Git. An ignored
-`.cirdc/local-workspace` pointer and the website's ignored `.workspace/` records
+`.siftra/local-workspace` (or legacy `.cirdc/local-workspace`) pointer and the website's ignored `.workspace/` records
 can locate those details on an installed server.
 
 For remote administration, use your configured SSH host:
@@ -65,7 +65,7 @@ selected by the deployment. Use an appropriate protected transport for authentic
 
 Releases live under `<web-root>/releases`; `current` selects the active release.
 Keep the environment, accounts, local SQLite index and logs in their configured
-private locations. `CIRDC_WEB_STATE` selects website state; directories use mode
+private locations. `SIFTRA_WEB_STATE` selects website state; directories use mode
 0700 and database files use 0600. Service templates are provided in `deploy/`;
 render placeholders privately and retain the installed environment during releases.
 
@@ -83,7 +83,7 @@ BBPLL / bang-bang PLL, TI ADC / time-interleaved ADC, SerDes, PLL, VCO); related
 such as BBPD for BBPLL are shown as suggestions and never matched. `terms=exact` disables
 equivalents. DOI input accepts `doi:`, `DOI `, doi.org and dx.doi.org links and
 percent-encoding, then performs an exact lookup; IEEE Xplore document links resolve to
-the article number. The equivalence table lives in `src/cirdc/web/query.py`. Filter
+the article number. The equivalence table lives in `src/siftra/web/query.py`. Filter
 parameters and DOI lookups are bound SQL values. Conference-series filters
 include individual editions from publication history.
 
@@ -140,7 +140,7 @@ MySQL queue version; newer concurrent versions survive. Recovery may replay an
 event and is idempotent. Queue creation alone does not enable indexing.
 
 Initial backfill scans the primary key in batches with transactional checkpoints,
-then drains changes accumulated during backfill. `cirdc web index --max-rows
+then drains changes accumulated during backfill. `siftra web index --max-rows
 100000` builds a bounded sample and exits; a normal invocation continues from its
 checkpoint. Only after all rows and pending events have been processed does the
 index become ready. A process lock prevents duplicate indexers. SQLite uses
@@ -174,7 +174,7 @@ cataloged bodies and pending work; the interface shows this scope with every
 full-text result and never implies that all papers have searchable bodies.
 
 The paragraph index is `fulltext.sqlite` in the website state directory. Run
-`cirdc web fulltext-index [--max-rows N] [--once] [--retry-failed]` with the reader's resource
+`siftra web fulltext-index [--max-rows N] [--once] [--retry-failed]` with the reader's resource
 providers enabled; it requires one provider implementing `agent_document_catalog`
 (see [Agent access](agent-api.md)). The indexer reads cached documents through
 `agent_document`, stores passages with their version, ordinal and nearest heading,
@@ -224,7 +224,7 @@ failed or restricted jobs, index state, collection service and accounts. Startin
 resuming or retrying jobs, disabling an account and resetting a password ask for
 confirmation in place; the signed-in administrator cannot disable their own account.
 
-Run `CIRDC_INTEGRATION=1 pytest` with a verified isolated test profile for unit and MySQL integration tests.
+Run `SIFTRA_INTEGRATION=1 pytest` with a verified isolated test profile for unit and MySQL integration tests.
 The integration fixture uses connection-local temporary tables to isolate the
 existing corpus and jobs. Build and inspect both wheel and source distribution.
 Verify login boundaries, first-use password changes, index crash recovery,
@@ -245,8 +245,8 @@ The administrator's existing resource diagnostics show pending papers. Operators
 control later retrieval, and successful publication restores the normal PDF reader
 link. This behavior does not start full-library work.
 
-`CIRDC_WEB_RESOURCE_PROVIDERS` is an explicit comma-separated allowlist of local
-entry-point names from `cirdc.web_resources`. No provider is loaded by default,
+`SIFTRA_WEB_RESOURCE_PROVIDERS` is an explicit comma-separated allowlist of local
+entry-point names from `siftra.web_resources` (legacy `cirdc.*` plugin groups remain silently supported for one release). No provider is loaded by default,
 even if additional packages are installed. Providers add related-resource links
 and authenticated reader routes under `/api/resources/`; first-use password
 changes and normal session checks apply to these routes too. Storage failures
@@ -337,7 +337,7 @@ in addition to the frontend build and browser checks.
 
 Reader and administrator pages provide Chinese and English UI text through the
 header language buttons. The browser remembers the preference for the current
-origin in `localStorage["cirdc.ui.language"]`; other open tabs update too.
+origin in `localStorage["siftra.ui.language"]`; other open tabs update too.
 Without a saved preference, the first supported Chinese or English browser
 language selects the UI; Chinese remains the fallback when neither is supported.
 Detected defaults are not stored. Manual choices take precedence across reloads
@@ -378,7 +378,7 @@ downloading or processing command is added to the public engine.
 
 Configured resource providers may optionally implement `describe_settings()`
 and `configure(values)`. Administrator settings are explicitly enabled through
-`CIRDC_WEB_ADMIN_RESOURCE_PROVIDERS`, independently of reader providers.
+`SIFTRA_WEB_ADMIN_RESOURCE_PROVIDERS`, independently of reader providers.
 `GET /api/admin/resources` and authenticated, CSRF-protected
 `POST /api/admin/resources/{identifier}` are administrator-only; the latter is
 audited. Default public installations expose no configured storage forms.
@@ -395,7 +395,7 @@ The source links do not select another identity or expand author candidates.
 
 ## Opening the reader without account sign-in
 
-`CIRDC_WEB_READER_AUTH=public` lets anonymous readers search, read and download
+`SIFTRA_WEB_READER_AUTH=public` lets anonymous readers search, read and download
 without an account. The default is `required`. Administrator authentication is always
 required, even if the environment variable is public. Keep the administrator listener on
 loopback and use its existing SSH tunnel.
@@ -415,18 +415,18 @@ account management remain intact. The flag does not alter paper or author data,
 start collection, rebuild indexes, or run database migrations.
 
 Deployment switch (reader service only):
-`~/.config/systemd/user/cirdc-web.service.d/40-reader-access.conf`
+`~/.config/systemd/user/siftra-web.service.d/40-reader-access.conf`
 
 ```ini
 [Service]
-Environment=CIRDC_WEB_READER_AUTH=public
+Environment=SIFTRA_WEB_READER_AUTH=public
 ```
 
 To restore sign-in, change that value to `required`, then run:
 
 ```sh
 systemctl --user daemon-reload
-systemctl --user restart cirdc-web.service
+systemctl --user restart siftra-web.service
 ```
 
 The same installed frontend restores its existing login and password-change
@@ -439,7 +439,7 @@ characters of lowercase letters, digits, `_` or `-`) and a password of 8–1024
 characters. Registration creates an ordinary reader who keeps that password, signs them
 in, and is limited to five registrations per client address and hour. It is open by
 default on public readers and closed where readers must already have an account;
-`CIRDC_WEB_REGISTRATION=open|closed` overrides that. Administrator-created accounts and
+`SIFTRA_WEB_REGISTRATION=open|closed` overrides that. Administrator-created accounts and
 password resets still require a password change at first sign-in. Forgotten passwords are
 reset by an administrator. The account list marks each account as self-registered or
 created by an administrator.
@@ -491,7 +491,7 @@ on wide screens. The contents, body and publication sidebar share a centered
 reading area with balanced outer spacing. Reading layout controls adjust the
 maximum page width (1280–2200 px), contents width (180–280 px) and publication
 sidebar width (180–280 px), with a font-size slider (80%–150%) that scales article text, abstracts and formulas. Its default 100% preserves the existing sizes on desktop and mobile. The publication sidebar defaults to 220 px and can
-collapse to a narrow right-side tab. Preferences use `cirdc.reader.layout.v1`
+collapse to a narrow right-side tab. Preferences use `siftra.reader.layout.v1`
 for the current browser origin and can be reset to defaults. Narrower screens use a collapsible sticky
 contents bar that closes after a chapter is selected. No chapter is highlighted before its heading is reached. The current chapter
 is highlighted as the page scrolls, and scrolling back above the first heading
@@ -640,7 +640,7 @@ The selection bar is one row until a paper is selected; Cite and Download then a
 
 The Appearance control offers six presets and a system option. System is the default,
 using Plain white for light mode and Graphite for dark mode. The preference is stored
-locally as `cirdc.ui.theme.v1`; tabs on the same origin synchronize without reloading.
+locally as `siftra.ui.theme.v1`; tabs on the same origin synchronize without reloading.
 Reader and admin origins remember their preferences separately. The palette catalog
 builds `/assets/themes.css` and the blocking, independent `/assets/theme-init.js`.
 Related reading pages may load these same resources without loading the React app;
@@ -703,9 +703,9 @@ with the current search filters. Reading these statistics never ensures content.
 
 ## Optional anonymous visit-source records
 
-A reader deployment can set `CIRDC_WEB_VISITS_FILE` to an absolute private SQLite filename. Without that setting the feature is disabled; administrators are never tracked by this reader-only middleware. Successful reader-page and selected metadata API GET requests record the actual peer IP, first/last observed request times and a request count. Accepted single-article task requests additionally retain a server-generated request ID, article number, request type, time, HTTP outcome and verified queue identities. These are website request records, not account login sessions or a count of people. Cookies, accounts, user agents, query strings, credentials and passive reading-page history are not stored. Directory probes, health, assets and machine-worker requests are excluded.
+A reader deployment can set `SIFTRA_WEB_VISITS_FILE` to an absolute private SQLite filename. Without that setting the feature is disabled; administrators are never tracked by this reader-only middleware. Successful reader-page and selected metadata API GET requests record the actual peer IP, first/last observed request times and a request count. Accepted single-article task requests additionally retain a server-generated request ID, article number, request type, time, HTTP outcome and verified queue identities. These are website request records, not account login sessions or a count of people. Cookies, accounts, user agents, query strings, credentials and passive reading-page history are not stored. Directory probes, health, assets and machine-worker requests are excluded.
 
-`CIRDC_WEB_TASK_RESOLVER` may hold a JSON command-argument list for a privately configured read-only queue-identity resolver. It accepts a JSON object with `kind` and `paper`, and returns `available` plus `tasks` containing `id`, `run_id`, `kind`, `paper` and `state`. Resolver failure leaves the request recorded without inventing a queue identity. Canonical pointer attestations are appropriate only when the resolver verifies the exact queue pointer used by a state-only API. Reading and enqueue bridges preserve their existing permissions and behavior; the resolver must never queue work. Explicit resource-job references in accepted adapter responses can be associated without a resolver. Request bodies, response payloads and resolver output are not persisted.
+`SIFTRA_WEB_TASK_RESOLVER` may hold a JSON command-argument list for a privately configured read-only queue-identity resolver. It accepts a JSON object with `kind` and `paper`, and returns `available` plus `tasks` containing `id`, `run_id`, `kind`, `paper` and `state`. Resolver failure leaves the request recorded without inventing a queue identity. Canonical pointer attestations are appropriate only when the resolver verifies the exact queue pointer used by a state-only API. Reading and enqueue bridges preserve their existing permissions and behavior; the resolver must never queue work. Explicit resource-job references in accepted adapter responses can be associated without a resolver. Request bodies, response payloads and resolver output are not persisted.
 
 Each merged task may retain requests from multiple peers; association does not claim that every requester created the task. Only explicit durable task identities may carry associations into follow-up or retry views; matching by article or nearby time is insufficient. Historical and automatic work without a recorded reader request must remain unattributed. Browsers do not reveal the client computer's real hostname through ordinary HTTP. Operators may associate peer addresses with registered names or forward-confirmed reverse DNS; unknown names remain unknown, and NAT/proxy addresses are not authenticated individuals. Storage/configuration failures leave task behavior unchanged. This state stays outside source control and corpus databases.
 

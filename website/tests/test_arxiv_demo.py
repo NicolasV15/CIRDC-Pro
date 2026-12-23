@@ -19,12 +19,12 @@ def demo(tmp_path, monkeypatch):
     monkeypatch.setattr('pymysql.connect', unexpected_network)
     monkeypatch.setattr('requests.sessions.Session.request', unexpected_network)
     monkeypatch.setattr('urllib.request.urlopen', unexpected_network)
-    from cirdc.web import index as production_index
+    from siftra.web import index as production_index
     original = production_index.connect
     module = runpy.run_path(str(TOOLS / 'arxiv_demo.py'))
     database = module['prepare'](tmp_path / 'demo.sqlite')
     # Demo accounts live only in the demo's own state folder.
-    monkeypatch.setenv('CIRDC_WEB_STATE', str(tmp_path / 'state'))
+    monkeypatch.setenv('SIFTRA_WEB_STATE', str(tmp_path / 'state'))
     app = module['create_demo'](database, state=tmp_path / 'state')
     assert production_index.connect is original
     with TestClient(app) as client:
@@ -129,8 +129,8 @@ def test_demo_accounts_favorites_and_archives_use_the_real_implementation(demo, 
 
 def test_admin_adapter_uses_isolated_fixtures_and_real_account_management(tmp_path, monkeypatch):
     module = runpy.run_path(str(TOOLS / 'demo_personal.py'))
-    monkeypatch.setenv('CIRDC_WEB_STATE', str(tmp_path / 'state'))
-    static = TOOLS.parent / 'src/cirdc/web/static'
+    monkeypatch.setenv('SIFTRA_WEB_STATE', str(tmp_path / 'state'))
+    static = TOOLS.parent / 'src/siftra/web/static'
     if not (static / 'index.html').exists():
         pytest.skip('Build the frontend first')
     for scenario, runs in (('mixed', 3), ('empty', 0)):

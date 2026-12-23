@@ -1,6 +1,6 @@
--- CIRDC-Pro empty schema, version 4. Select your database before importing.
+-- Siftra empty schema, version 4. Select your database before importing.
 -- DDL only: no addresses, accounts, credentials, or business records.
--- Run cirdc db-init after import to initialize application identity metadata.
+-- Run siftra db-init after import to initialize application identity metadata.
 
 CREATE TABLE IF NOT EXISTS schema_migrations (
         version INT PRIMARY KEY, applied_at TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

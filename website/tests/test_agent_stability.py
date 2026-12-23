@@ -9,10 +9,10 @@ import pytest
 from test_agent import agent_site, client_for, ensure, website  # noqa: F401
 from test_agent_clients import serve
 
-from cirdc.web.agent import PREFIX, AgentError
-from cirdc.web.agent_requests import RequestStore
-from cirdc.web.agent_runtime import DEADLINE, BoundedExecutor, BusyError
-from cirdc.web.app import create_app
+from siftra.web.agent import PREFIX, AgentError
+from siftra.web.agent_requests import RequestStore
+from siftra.web.agent_runtime import DEADLINE, BoundedExecutor, BusyError
+from siftra.web.app import create_app
 
 
 @pytest.mark.parametrize('wait', [0, 5])
@@ -29,7 +29,7 @@ def test_real_http_timeout_late_commit_and_read_isolation(agent_site, wait, monk
         return original(number, kind, peer, retry=retry)
     provider.agent_ensure = blocked
     origin_db = tmp_path / 'origins.sqlite'
-    monkeypatch.setenv('CIRDC_WEB_VISITS_FILE', str(origin_db))
+    monkeypatch.setenv('SIFTRA_WEB_VISITS_FILE', str(origin_db))
     with serve(create_app(config, resource_providers=resources)) as origin, httpx.Client(base_url=origin, timeout=25, trust_env=False) as client:
         try:
             start = time.monotonic()
@@ -122,7 +122,7 @@ def test_http_helper_preserves_backoff_and_transport_semantics(agent_site, monke
     import importlib.util
     from pathlib import Path
     config, provider, resources = agent_site
-    script = Path(__file__).parents[1]/'.agents/skills/cirdc-research/scripts/cirdc_client.py'
+    script = Path(__file__).parents[1]/'.agents/skills/siftra-research/scripts/siftra_client.py'
     spec = importlib.util.spec_from_file_location('stability_client', script)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
@@ -161,7 +161,7 @@ def test_retry_timeout_does_not_return_old_receipt_as_completed(agent_site, monk
             assert release.wait(3)
             return original(number, kind, peer, retry=retry)
         provider.agent_ensure = blocked
-        monkeypatch.setattr('cirdc.web.agent.OVERHEAD', 0.05)
+        monkeypatch.setattr('siftra.web.agent.OVERHEAD', 0.05)
         try:
             response = ensure(client, retry=True)
             assert response.status_code == 503
@@ -180,8 +180,8 @@ def test_retry_timeout_does_not_return_old_receipt_as_completed(agent_site, monk
 
 
 def test_busy_labels_require_capacity_evidence_and_diagnostics_keep_real_ids(agent_site):
-    from cirdc.web.agent import error_value
-    from cirdc.web.resource_errors import diagnostics, redacted_exception
+    from siftra.web.agent import error_value
+    from siftra.web.resource_errors import diagnostics, redacted_exception
     assert 'cause is not confirmed' in error_value('resource_service_unavailable',503)['message']
     assert 'capacity' in error_value('resource_service_unavailable',503,reason='capacity_limited')['message']
     assert 'timed out' in error_value('resource_service_unavailable',503,reason='hook_timeout')['message']

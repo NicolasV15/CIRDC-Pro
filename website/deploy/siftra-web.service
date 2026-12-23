@@ -1,0 +1,17 @@
+[Unit]
+Description=Siftra reader service
+After=network-online.target
+[Service]
+Type=simple
+WorkingDirectory=@SIFTRA_WEB_ROOT@/current
+Environment=SIFTRA_WEB_STATE=@SIFTRA_WEB_STATE@
+Environment=SIFTRA_CONFIG=@SIFTRA_READER_CONFIG@
+ExecStart=@SIFTRA_WEB_ROOT@/.venv/bin/siftra web serve --interface reader --host 0.0.0.0 --port 18088
+Restart=on-failure
+RestartSec=5
+StandardOutput=append:@SIFTRA_WEB_STATE@/siftra-web.log
+StandardError=append:@SIFTRA_WEB_STATE@/siftra-web.log
+UMask=0077
+NoNewPrivileges=true
+[Install]
+WantedBy=default.target

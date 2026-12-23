@@ -63,8 +63,8 @@ function App(){
    setUser(null);
    void session().finally(()=>{expiryScheduled=false;});
   };
-  window.addEventListener('cirdc-auth-expired',expired);
-  return()=>window.removeEventListener('cirdc-auth-expired',expired);
+  window.addEventListener('siftra-auth-expired',expired);
+  return()=>window.removeEventListener('siftra-auth-expired',expired);
  },[]);
  async function logout(){try{
   sessionSeq.current++;
@@ -99,7 +99,7 @@ function App(){
    :path==='/login'&&!user?<Login mode={mode} publicReader registration={registration} next={next} onLogin={signedIn}/>:path==='/register'&&registration&&!user?<Register onLogin={signedIn} next={next}/>
    :path==='/account'&&user?<Suspense fallback={null}><AccountPage onPassword={()=>setChange(true)} onLogout={()=>void logout()}/></Suspense>:path==='/favorites'&&user?<Suspense fallback={null}><FavoritesPage/></Suspense>
    :profileRoute?<Suspense fallback={null}><AuthorProfile source={profileRoute[1]} authorId={profileRoute[2]} fetcher={api}/></Suspense>:<Reader/>}
-  <footer className="app-footer"><span>{t('CIRDC Pro ')}</span><span aria-hidden="true">·</span><span>{t(configuredSources().includes('cnki')?'IEEE、arXiv 与知网硕博论文元数据与阅读资源':'IEEE 与 arXiv 论文元数据与阅读资源')}</span>{mode==='reader'&&<><span aria-hidden="true">·</span><button type="button" aria-haspopup="dialog" aria-controls="agent-access-dialog" aria-expanded={agentOpen} onClick={event=>openAgentAccess(event.currentTarget)}>{t('AI 接入')}</button><span aria-hidden="true">·</span><button type="button" className="footer-github-trigger" aria-haspopup="dialog" aria-controls="github-support-dialog" aria-expanded={supportOpen} onClick={event=>openSupport(event.currentTarget)}>{t('在 GitHub 支持本项目')}</button></>}</footer>
+  <footer className="app-footer"><span>{t('Siftra')}</span><span aria-hidden="true">·</span><span>{t(configuredSources().includes('cnki')?'IEEE、arXiv 与知网硕博论文元数据与阅读资源':'IEEE 与 arXiv 论文元数据与阅读资源')}</span>{mode==='reader'&&<><span aria-hidden="true">·</span><button type="button" aria-haspopup="dialog" aria-controls="agent-access-dialog" aria-expanded={agentOpen} onClick={event=>openAgentAccess(event.currentTarget)}>{t('AI 接入')}</button><span aria-hidden="true">·</span><button type="button" className="footer-github-trigger" aria-haspopup="dialog" aria-controls="github-support-dialog" aria-expanded={supportOpen} onClick={event=>openSupport(event.currentTarget)}>{t('在 GitHub 支持本项目')}</button></>}</footer>
   {agentOpen&&<Suspense fallback={null}><AgentAccess onClose={closeAgentAccess} returnFocus={agentOpener.current}/></Suspense>}
   {mode==='reader'&&supportOpen&&<Suspense fallback={null}><GithubSupport onClose={()=>setSupportOpen(false)} returnFocus={supportOpener.current}/></Suspense>}
   {mode==='reader'&&<GithubStarNudge dialogOpen={supportOpen}/>}

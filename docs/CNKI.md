@@ -2,7 +2,7 @@
 
 [English](CNKI.md) | [简体中文](CNKI_CN.md) | [Project Overview](../README.md)
 
-The independent `cirdc.cnki` package manages doctoral (`CDFD`), master's
+The independent `siftra.cnki` package manages doctoral (`CDFD`), master's
 (`CMFD`) and unspecified (`CDMD`) metadata. `CJFD` and `CPFD` database codes
 are reserved and accepted without assuming a thesis degree. MySQL and local
 SQLite FTS5 use the same normalization, alias and abstract quality engine.
@@ -32,7 +32,7 @@ CNKI databases; an incompatible existing database is rejected, never adopted
 or migrated silently. Development environments stay separate from live workers.
 
 ```sh
-python -m cirdc.cnki.provision --config private/cnki-owner.json \
+python -m siftra.cnki.provision --config private/cnki-owner.json \
   --database dedicated_cnki --output private/cnki-provision.sql
 sh tools/cnki --config private/cnki.json initialize
 sh tools/cnki --config private/cnki.json db-check

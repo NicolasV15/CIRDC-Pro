@@ -14,7 +14,7 @@ from test_skill_install import SOURCE, load_script
 
 @pytest.fixture
 def helper():
-    module = load_script(SOURCE / "scripts/cirdc_client.py")
+    module = load_script(SOURCE / "scripts/siftra_client.py")
     client = module.Client.__new__(module.Client)
     client.base_url = "https://papers.example.org"
     client.client_id = "fixture"
@@ -75,9 +75,9 @@ def test_stdlib_cli_reads_only_and_posts_with_origin(tmp_path, monkeypatch):
 
         def cli(*args):
             env = __import__("os").environ.copy()
-            env.update(HOME=str(tmp_path), CIRDC_SKILL_UPDATE_CHECK="0")
+            env.update(HOME=str(tmp_path), SIFTRA_SKILL_UPDATE_CHECK="0")
             result = subprocess.run(
-                [sys.executable, "-I", str(SOURCE / "scripts/cirdc_client.py"), "--base-url", origin, *args],
+                [sys.executable, "-I", str(SOURCE / "scripts/siftra_client.py"), "--base-url", origin, *args],
                 capture_output=True,
                 text=True,
                 env=env,
@@ -98,7 +98,7 @@ def test_stdlib_cli_reads_only_and_posts_with_origin(tmp_path, monkeypatch):
 
 
 def test_mathml_without_tex_is_preserved_in_markdown():
-    from cirdc.web.agent_documents import page_document
+    from siftra.web.agent_documents import page_document
 
     raw = "<p>Original formula: <math><mfrac><mi>x</mi><mi>y</mi></mfrac></math></p>"
     document = {"version": "fixture", "html": raw}

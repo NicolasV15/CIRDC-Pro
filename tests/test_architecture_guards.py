@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from cirdc.schema_ddl import SCHEMA
+from siftra.schema_ddl import SCHEMA
 
 try:
     import tomllib
@@ -24,7 +24,7 @@ def _load_release_check():
     script = ROOT / "tools" / "check_release.py"
     if not script.is_file():
         pytest.skip("Repository tools/check_release.py is not present outside a git checkout")
-    spec = importlib.util.spec_from_file_location("cirdc_check_release", script)
+    spec = importlib.util.spec_from_file_location("siftra_check_release", script)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
@@ -48,11 +48,11 @@ def test_schema_sql_matches_schema_ddl():
     raw = (ROOT / "database" / "schema.sql").read_text(encoding="utf-8")
     file_stmts = [_normalize_sql(s) for s in raw.split(";") if _normalize_sql(s)]
     code_stmts = [_normalize_sql(s) for s in SCHEMA]
-    assert file_stmts == code_stmts, "database/schema.sql drifted from src/cirdc/schema_ddl.py"
+    assert file_stmts == code_stmts, "database/schema.sql drifted from src/siftra/schema_ddl.py"
 
 
 def test_root_package_stays_isolated_from_website_dependencies():
-    assert not (ROOT / "src" / "cirdc" / "web").exists()
+    assert not (ROOT / "src" / "siftra" / "web").exists()
     deps = " ".join(_project_dependencies((ROOT / "pyproject.toml").read_text(encoding="utf-8"))).lower()
     for forbidden in ("starlette", "uvicorn", "argon2"):
         assert forbidden not in deps

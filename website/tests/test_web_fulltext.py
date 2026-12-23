@@ -4,13 +4,13 @@ from unittest.mock import Mock
 import pytest
 from starlette.testclient import TestClient
 
-from cirdc.config import Config
-from cirdc.web.app import create_app
-from cirdc.web.fulltext import paper_passages, passages, run_fulltext_index, search_body, status
-from cirdc.web.index import initialize, put_rows, save_meta
-from cirdc.web.resources import ResourceProviders
-from cirdc.web.settings import connect
-from cirdc.web.unified_search import unified_search
+from siftra.config import Config
+from siftra.web.app import create_app
+from siftra.web.fulltext import paper_passages, passages, run_fulltext_index, search_body, status
+from siftra.web.index import initialize, put_rows, save_meta
+from siftra.web.resources import ResourceProviders
+from siftra.web.settings import connect
+from siftra.web.unified_search import unified_search
 
 BODY = ('<section id="sec1"><p>SECTION I.</p><h2 id="sec1-h">Introduction</h2>'
         '<p>The proposed converter partitions the conversion into a coarse SAR stage and a fine stage.</p>'
@@ -59,7 +59,7 @@ def providers(provider):
 
 @pytest.fixture
 def body_site(tmp_path, monkeypatch):
-    monkeypatch.setenv('CIRDC_WEB_STATE', str(tmp_path / 'web'))
+    monkeypatch.setenv('SIFTRA_WEB_STATE', str(tmp_path / 'web'))
     with closing(connect('search.sqlite')) as db:
         initialize(db)
         put_rows(db, [{'number': n, 'data': {'articleTitle': 'Fixture paper ' + n, 'authors': [{'preferredName': 'Lin Zhang'}],
@@ -201,7 +201,7 @@ def test_reader_parity_fixture_matches_server_extraction():
     """The browser regression locates these ordinals in the rendered reader; keep both sides aligned."""
     import json
     from pathlib import Path
-    from cirdc.web.fulltext import fingerprint
+    from siftra.web.fulltext import fingerprint
     fixture = json.loads((Path(__file__).parents[1] / 'web/tests/fixtures/fulltextPassages.json').read_text())
     assert [(row['ordinal'], fingerprint(row['text'])) for row in passages(fixture['html'])] == \
         [(row['ordinal'], row['fingerprint']) for row in fixture['passages']]
@@ -230,7 +230,7 @@ class IncrementalCatalog(CatalogProvider):
 def retry_clock(monkeypatch):
     import time
     from types import SimpleNamespace
-    from cirdc.web import fulltext
+    from siftra.web import fulltext
     clock = [1000.0]
     monkeypatch.setattr(fulltext, 'time', SimpleNamespace(time=lambda: clock[0], monotonic=time.monotonic,
                                                        sleep=lambda seconds: clock.__setitem__(0, clock[0] + seconds)))
@@ -260,7 +260,7 @@ def test_failed_body_retries_after_restart_without_new_catalog_events(body_site,
 
 
 def test_resident_indexer_retries_without_reopening_catalog(body_site, retry_clock, monkeypatch):
-    from cirdc.web import fulltext
+    from siftra.web import fulltext
     config, _ = body_site
     provider = IncrementalCatalog()
     def sleep(seconds):
@@ -277,7 +277,7 @@ def test_resident_indexer_retries_without_reopening_catalog(body_site, retry_clo
 
 def test_retry_budget_persists_and_explicit_retry_keeps_history(body_site, retry_clock):
     import json
-    from cirdc.web import fulltext
+    from siftra.web import fulltext
     config, _ = body_site
     provider = IncrementalCatalog()
     for attempt in range(fulltext.MAX_ATTEMPTS):
@@ -299,7 +299,7 @@ def test_retry_budget_persists_and_explicit_retry_keeps_history(body_site, retry
 
 
 def test_new_version_gets_its_own_retry_budget(body_site, retry_clock):
-    from cirdc.web import fulltext
+    from siftra.web import fulltext
     config, _ = body_site
     provider = IncrementalCatalog()
     for _ in range(fulltext.MAX_ATTEMPTS):
@@ -314,7 +314,7 @@ def test_new_version_gets_its_own_retry_budget(body_site, retry_clock):
 
 
 def test_failed_replacement_preserves_previous_passages_and_fts(body_site, retry_clock, monkeypatch):
-    from cirdc.web import fulltext
+    from siftra.web import fulltext
     config, _ = body_site
     provider = IncrementalCatalog(); provider.fail = False
     run_fulltext_index(config, once=True, providers=providers(provider))
@@ -339,7 +339,7 @@ def test_failed_replacement_preserves_previous_passages_and_fts(body_site, retry
 
 def test_legacy_pending_failures_migrate_without_resetting_catalog_cursor(body_site):
     import json
-    from cirdc.web import fulltext
+    from siftra.web import fulltext
     config, _ = body_site
     provider = IncrementalCatalog(); provider.fail = False
     with closing(connect('fulltext.sqlite')) as db:
@@ -358,9 +358,9 @@ def test_legacy_pending_failures_migrate_without_resetting_catalog_cursor(body_s
 
 
 def test_cli_passes_explicit_retry_only_to_fulltext_index(body_site, monkeypatch, capsys):
-    from cirdc.cli import parser
-    from cirdc.web.cli import run
-    from cirdc.web import fulltext
+    from siftra.cli import parser
+    from siftra.web.cli import run
+    from siftra.web import fulltext
     args = vars(parser().parse_args(['web', 'fulltext-index', '--once', '--retry-failed']))
     calls = []
     monkeypatch.setattr(fulltext, 'run_fulltext_index', lambda config, **kwargs: calls.append(kwargs) or {})
@@ -393,7 +393,7 @@ def test_missing_html_does_not_replace_a_readable_version(body_site, retry_clock
 
 
 def test_catalog_crash_after_cursor_commit_leaves_recoverable_work(body_site, monkeypatch):
-    from cirdc.web import fulltext
+    from siftra.web import fulltext
     config, _ = body_site
     provider = IncrementalCatalog(); provider.fail = False
     original = fulltext.index_pending
@@ -410,7 +410,7 @@ def test_catalog_crash_after_cursor_commit_leaves_recoverable_work(body_site, mo
 
 def test_paper_hits_preserves_nfkc_ligature_matches():
     import sqlite3
-    from cirdc.web.fulltext import _batch_paper_hits, paper_hits, plan
+    from siftra.web.fulltext import _batch_paper_hits, paper_hits, plan
     db = sqlite3.connect(':memory:')
     db.row_factory = sqlite3.Row
     db.executescript('''

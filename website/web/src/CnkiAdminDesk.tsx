@@ -567,7 +567,7 @@ export default function CnkiAdminDesk() {
      csrf = await readCsrf();
      result = await postChunk(file, id, index, total, csrf);
     }
-    if (result.status === 401) window.dispatchEvent(new Event('cirdc-auth-expired'));
+    if (result.status === 401) window.dispatchEvent(new Event('siftra-auth-expired'));
     if (!result.ok) throw new Error(uploadErrors[result.value.error] || result.value.message || '投递失败，请重试。');
     if (result.status === 201 && index === total - 1 && typeof result.value.filename === 'string') {
      update(id, {state: 'queued', progress: 100, queuedName: result.value.filename, priorReceipts});

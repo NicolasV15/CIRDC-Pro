@@ -2,8 +2,8 @@ from datetime import datetime
 import json
 import pytest
 
-from cirdc.engine import Service
-from cirdc.store import Store, BusyError
+from siftra.engine import Service
+from siftra.store import Store, BusyError
 from test_engine import setup as setup, run_id
 
 

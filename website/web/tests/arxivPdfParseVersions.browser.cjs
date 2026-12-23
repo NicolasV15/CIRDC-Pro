@@ -1,14 +1,14 @@
 /* arXiv paper and PDF parse versions are fixtures; no production conversion is submitted. */
 const fs=require('node:fs/promises'),path=require('node:path'),assert=require('node:assert/strict');
 const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
-const root=process.env.CIRDC_STATIC_ROOT||path.resolve(__dirname,'../../src/cirdc/web/static');
-const origin=process.env.CIRDC_PDF_LIVE_ORIGIN||'http://pdf-versions.test',aid='83001301',base='/api/arxiv/papers/83001301/versions/1';
+const root=(process.env.SIFTRA_STATIC_ROOT||process.env.CIRDC_STATIC_ROOT)||path.resolve(__dirname,'../../src/siftra/web/static');
+const origin=(process.env.SIFTRA_PDF_LIVE_ORIGIN||process.env.CIRDC_PDF_LIVE_ORIGIN)||'http://pdf-versions.test',aid='83001301',base='/api/arxiv/papers/83001301/versions/1';
 const types={'.html':'text/html','.js':'text/javascript','.css':'text/css','.svg':'image/svg+xml','.json':'application/json','.woff2':'font/woff2','.woff':'font/woff'};
 async function main(){
  const browser=await chromium.launch({headless:true,...(process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE?{executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE}:{})});
  try{for(const width of [1440,390,320]){
   const context=await browser.newContext({viewport:{width,height:900}}),errors=[],posts=[];
-  await context.addInitScript(()=>localStorage.setItem('cirdc.ui.language','zh'));
+  await context.addInitScript(()=>localStorage.setItem('siftra.ui.language','zh'));
   let advanced=false,pending=false,failed=false,publisher=false,polls=0,reject=false,complete=false;
   await context.route('**/*',async route=>{
    const req=route.request(),u=new URL(req.url()),p=u.pathname;
@@ -19,7 +19,7 @@ async function main(){
     pending=true;polls=0;return route.fulfill({status:202,json:{state:'queued'}});
    }
    if(p==='/arxiv/papers/'+aid||p.startsWith('/assets/')){
-    if(process.env.CIRDC_PDF_LIVE_ORIGIN)return route.continue();
+    if((process.env.SIFTRA_PDF_LIVE_ORIGIN||process.env.CIRDC_PDF_LIVE_ORIGIN))return route.continue();
     return route.fulfill({contentType:p.startsWith('/arxiv/papers/')?'text/html':types[path.extname(p)]||'application/octet-stream',body:await fs.readFile(p.startsWith('/assets/')?root+p:root+'/index.html')});
    }
    if(p==='/api/auth/session')return route.fulfill({json:{interface:'reader',authentication_required:false,user:null,csrf:''}});

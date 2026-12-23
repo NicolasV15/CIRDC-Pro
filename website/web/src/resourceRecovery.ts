@@ -1,4 +1,8 @@
 // Recovery reads first. Ordinary ensure may acquire missing data or join active work.
+import {readMigratedSessionStorage,readMigratedStorage} from './storageMigration.ts';
+
+export const clientIdKey='siftra.client-id';
+const legacyClientIdKey='cirdc.client-id';
 export type Feedback={kind?:string;state?:string;phase?:string;next_action?:string;reason?:string;error?:string;message?:string;accepted?:boolean|null;retry_after_seconds?:number;next_retry_at?:number|null;retry_attempts?:number;max_retry_attempts?:number;request_id?:string;status_url?:string;job?:{kind?:string;state?:string;error?:string};pdf_acquisition?:{state?:string;job?:{kind?:string;state?:string;error?:string}};document?:unknown};
 export function terminal(value?:Feedback){return ['stop','contact_administrator'].includes(value?.next_action||'')||value?.state==='unavailable';}
 export function queryDelay(value?:Feedback){const seconds=value?.retry_after_seconds;return (typeof seconds==='number'&&Number.isFinite(seconds)&&seconds>0?seconds:2)*1000;}
@@ -45,12 +49,12 @@ export class ResourceFlow {
  href:string;kind:'content'|'pdf';api:API;
  constructor(href:string,kind:'content'|'pdf',api:API){
   this.href=href;this.kind=kind;this.api=api;
-  try{const saved=sessionStorage.getItem('cirdc.receipt:'+kind+':'+href);if(saved&&/^\/api\/agent\/v1\/requests\/[a-f0-9]{32}$/.test(saved))this.receipt=saved;}catch{/* Storage is optional. */}
+  try{const saved=readMigratedSessionStorage('siftra.receipt:'+kind+':'+href,'cirdc.receipt:'+kind+':'+href);if(saved&&/^\/api\/agent\/v1\/requests\/[a-f0-9]{32}$/.test(saved))this.receipt=saved;}catch{/* Storage is optional. */}
  }
  private remember(value:any){
   if(value.request_id&&/^[a-f0-9]{32}$/.test(value.request_id)){
    this.receipt='/api/agent/v1/requests/'+value.request_id;
-   try{sessionStorage.setItem('cirdc.receipt:'+this.kind+':'+this.href,this.receipt);}catch{/* Storage is optional. */}
+   try{sessionStorage.setItem('siftra.receipt:'+this.kind+':'+this.href,this.receipt);}catch{/* Storage is optional. */}
   }
  }
  private failed(error:any,submitting=false){
@@ -62,7 +66,11 @@ export class ResourceFlow {
  async submit(retry=false,automatic=false){
   const number=this.href.match(/\/content\/([0-9]+)/)?.[1];if(!number)throw Error('Invalid resource URL');
   let clientId='browser';
-  try{clientId=localStorage.getItem('cirdc.client-id')||crypto.randomUUID();localStorage.setItem('cirdc.client-id',clientId);}catch{/* Optional persistence. */}
+  try{
+   const existing=typeof localStorage==='undefined'?null:readMigratedStorage(localStorage,clientIdKey,legacyClientIdKey);
+   if(existing){clientId=existing;}
+   else{const fresh=crypto.randomUUID();localStorage.setItem(clientIdKey,fresh);clientId=fresh;}
+  }catch{/* Optional persistence. */}
   try{const response=await this.api('/api/agent/v1/papers/'+number+'/ensure','POST',{resources:[this.kind],wait_seconds:0,automatic,client_id:clientId,channel:'browser'});this.remember(response);this.failure=undefined;this.recover=false;return response;}
   catch(error){return this.failed(error,true);}
  }

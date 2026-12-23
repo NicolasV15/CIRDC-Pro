@@ -1,16 +1,16 @@
 /* Browser verification for homepage inline metadata and reading resource overview, zero/unavailable states, bilingual, and AdminPage isolation. */
 const assert=require('node:assert/strict'),fs=require('node:fs/promises'),path=require('node:path');
 const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
-const root=path.resolve(__dirname,'../../src/cirdc/web/static'),origin='http://home-overview.test';
+const root=path.resolve(__dirname,'../../src/siftra/web/static'),origin='http://home-overview.test';
 const types={'.html':'text/html','.js':'text/javascript','.css':'text/css','.woff2':'font/woff2','.woff':'font/woff','.ttf':'font/ttf'};
 
 async function run(){
  const browser=await chromium.launch({headless:true,...(process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE?{executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE}:{})});
  try{
-  const htmlWithCnki=(await fs.readFile(root+'/index.html','utf8')).replace('</head>','<meta name="cirdc-cnki" content="enabled"></head>');
+  const htmlWithCnki=(await fs.readFile(root+'/index.html','utf8')).replace('</head>','<meta name="siftra-cnki" content="enabled"></head>');
   for(const width of [1440,390,320]){
    const context=await browser.newContext({viewport:{width,height:900}}),page=await context.newPage();
-   await context.addInitScript(()=>localStorage.setItem('cirdc.ui.language','zh'));
+   await context.addInitScript(()=>localStorage.setItem('siftra.ui.language','zh'));
    let scenario='acceptance';
    const errors=[];page.on('pageerror',e=>errors.push(e.message));
    await context.route('**/*',async route=>{

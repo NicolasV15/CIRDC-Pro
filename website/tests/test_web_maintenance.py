@@ -1,7 +1,7 @@
 import pytest
 from starlette.testclient import TestClient
-from cirdc.web import maintenance
-from cirdc.web.app import create_app
+from siftra.web import maintenance
+from siftra.web.app import create_app
 from test_web import website
 
 def test_single_paper_get_is_read_only_and_post_requires_same_origin(website,monkeypatch):
@@ -35,7 +35,7 @@ def test_failed_coordinator_does_not_expose_private_diagnostics(website,monkeypa
 @pytest.mark.parametrize("stage",["references","citations","unknown"])
 def test_compatibility_engine_never_locks_spawns_or_mutates_relation_runs(stage):
     from types import SimpleNamespace
-    from cirdc.engine import Service
+    from siftra.engine import Service
     class NeverWrite:
         def run(self,number):return {"params":{"stage":stage}}
         def __getattr__(self,name):raise AssertionError("Unexpected write/lock: "+name)
@@ -45,7 +45,7 @@ def test_compatibility_engine_never_locks_spawns_or_mutates_relation_runs(stage)
         with pytest.raises(ValueError,match="coordinator"):operation()
 
 def test_managed_compatibility_api_rejects_bulk_before_opening_database(website,monkeypatch):
-    from cirdc import api
+    from siftra import api
     website.web["maintenance"]={"enabled":True}
     def forbidden(*a,**k):raise AssertionError("Database should not be opened")
     monkeypatch.setattr(api,"Store",forbidden)
@@ -74,7 +74,7 @@ def test_managed_compatibility_api_rejects_bulk_before_opening_database(website,
 ])
 def test_compatibility_engine_rejects_unsupported_params_without_extra_queries_or_writes(params,expected_code,expected_owner):
     from types import SimpleNamespace
-    from cirdc.engine import IncompatibleJobError, Service
+    from siftra.engine import IncompatibleJobError, Service
     class NeverWrite:
         def run(self,run_id):return {"id":run_id,"status":"paused","params":dict(params),"stats":{}}
         def __getattr__(self,name):raise AssertionError("Unexpected store call: "+name)
@@ -193,7 +193,7 @@ class _MemoryStore:
 
 def test_compatibility_engine_rejects_early_access_only_unrecognized_tasks_collecting_and_dirty_exports():
     from types import SimpleNamespace
-    from cirdc.engine import IncompatibleJobError, Service
+    from siftra.engine import IncompatibleJobError, Service
     ea_id="1"*32;unk_id="2"*32;col_id="3"*32;dirty_id="4"*32;ok_id="5"*32
     store=_MemoryStore(
         runs={
@@ -242,8 +242,8 @@ def test_compatibility_engine_rejects_early_access_only_unrecognized_tasks_colle
 
 
 def test_admin_runs_status_and_operations_enforce_ownership_and_return_409(website,monkeypatch):
-    from cirdc.web import app as web_app
-    from cirdc import api as cirdc_api
+    from siftra.web import app as web_app
+    from siftra import api as siftra_api
     from test_web import signin
     ea_id="a"*32;ok_id="b"*32
     mem=_MemoryStore(
@@ -257,7 +257,7 @@ def test_admin_runs_status_and_operations_enforce_ownership_and_return_409(websi
         ],
     )
     monkeypatch.setattr(web_app,"Store",lambda config:mem)
-    monkeypatch.setattr(cirdc_api,"Store",lambda config:mem)
+    monkeypatch.setattr(siftra_api,"Store",lambda config:mem)
     admin=create_app(website,"admin")
     admin.state.accounts.create("admin_owner","fixture-admin-password","admin")
     admin.state.accounts.reset("admin_owner","fixture-admin-password",must_change=False)
@@ -295,7 +295,7 @@ def test_admin_runs_status_and_operations_enforce_ownership_and_return_409(websi
         assert mem.tasks[0]["status"]=="pending"
         # Coordinator-managed mode rejects update/resume/retry with 409 without opening Store.
         website.web["maintenance"]={"enabled":True}
-        monkeypatch.setattr(cirdc_api,"Store",lambda *a,**k:(_ for _ in ()).throw(AssertionError("Store opened")))
+        monkeypatch.setattr(siftra_api,"Store",lambda *a,**k:(_ for _ in ()).throw(AssertionError("Store opened")))
         for action,payload in [
             ("update",{"stage":"all"}),
             ("resume",{"run_id":ok_id}),

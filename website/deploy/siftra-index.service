@@ -1,0 +1,18 @@
+[Unit]
+Description=Siftra index service
+After=network-online.target
+[Service]
+Type=simple
+WorkingDirectory=@SIFTRA_WEB_ROOT@/current
+Environment=SIFTRA_WEB_STATE=@SIFTRA_WEB_STATE@
+Environment=SIFTRA_CONFIG=@SIFTRA_INDEX_CONFIG@
+ExecStart=@SIFTRA_WEB_ROOT@/.venv/bin/siftra web index
+Restart=on-failure
+RestartSec=5
+StandardOutput=append:@SIFTRA_WEB_STATE@/index.log
+StandardError=append:@SIFTRA_WEB_STATE@/index.log
+Nice=5
+UMask=0077
+NoNewPrivileges=true
+[Install]
+WantedBy=default.target

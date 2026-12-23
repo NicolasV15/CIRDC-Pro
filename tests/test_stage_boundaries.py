@@ -1,9 +1,9 @@
 import json
 import pytest
 
-from cirdc.model import field_states, normalize
-from cirdc.config import Config
-from cirdc.engine import Service
+from siftra.model import field_states, normalize
+from siftra.config import Config
+from siftra.engine import Service
 from unittest.mock import Mock
 from test_engine import setup as setup, run_id
 

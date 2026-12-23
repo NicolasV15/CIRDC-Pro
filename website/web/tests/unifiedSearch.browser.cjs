@@ -1,11 +1,11 @@
 /* Unified IEEE + arXiv search on the home page, against the offline demo (`sh tools/web demo`, 3 IEEE + 43 arXiv papers).
  * Covers the default mixed list, source checks, linked filters and fields, single-source field notes, a source that
  * fails while the other answers, cursor pages without duplicates, mixed citations and downloads, and both detail pages,
- * at 1440/390/320 in Chinese and English. Set CIRDC_DEMO_ORIGIN and PLAYWRIGHT_MODULE, optionally
- * PLAYWRIGHT_CHROMIUM_EXECUTABLE and CIRDC_SCREENSHOTS (a directory for page screenshots). */
+ * at 1440/390/320 in Chinese and English. Set SIFTRA_DEMO_ORIGIN and PLAYWRIGHT_MODULE, optionally
+ * PLAYWRIGHT_CHROMIUM_EXECUTABLE and SIFTRA_SCREENSHOTS (a directory for page screenshots). */
 const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
-const origin=process.env.CIRDC_DEMO_ORIGIN,shots=process.env.CIRDC_SCREENSHOTS;
+const origin=(process.env.SIFTRA_DEMO_ORIGIN||process.env.CIRDC_DEMO_ORIGIN),shots=(process.env.SIFTRA_SCREENSHOTS||process.env.CIRDC_SCREENSHOTS);
 const profiles=[['zh',1440],['en',1440],['zh',390],['en',390],['zh',320],['en',320]];
 /** Runs in the page: overflow, buttons whose own text breaks onto a second line, and controls outside the viewport. */
 function layout(){
@@ -31,7 +31,7 @@ async function openOptions(page){const toggle=page.locator('.search-options-togg
 async function setSource(page,index,checked){const box=page.locator('.search-sources input').nth(index);const before=page.url();if(checked)await box.check();else await box.uncheck();await page.waitForFunction(url=>location.href!==url,before);await settled(page);}
 
 (async()=>{
- if(!origin)throw Error('Set CIRDC_DEMO_ORIGIN');
+ if(!origin)throw Error('Set SIFTRA_DEMO_ORIGIN');
  assert.equal((await fetch(origin+'/api/demo').then(r=>r.json())).offline,true);
  const all=await fetch(origin+'/api/search/unified?totals=only').then(r=>r.json());
  const ieeeTotal=all.sources.ieee.total,arxivTotal=all.sources.arxiv.total;assert.ok(ieeeTotal>0&&arxivTotal>25);
@@ -39,7 +39,7 @@ async function setSource(page,index,checked){const box=page.locator('.search-sou
  const browser=await chromium.launch({headless:true,...(process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE?{executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE}:{})}),reports=[];
  try{for(const [lang,width] of profiles){
   const tag=lang+'-'+width,context=await browser.newContext({viewport:{width,height:900},locale:lang==='zh'?'zh-CN':'en-US'});
-  await context.addInitScript(l=>{localStorage.setItem('cirdc.ui.language',l);localStorage.setItem('cirdc.results.limit.v1','25');},lang);
+  await context.addInitScript(l=>{localStorage.setItem('siftra.ui.language',l);localStorage.setItem('siftra.results.limit.v1','25');},lang);
   const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
 
   // Default: both sources checked, one mixed list with a badge per row and counts per source.

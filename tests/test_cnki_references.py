@@ -8,9 +8,9 @@ from urllib.parse import parse_qs, urlsplit
 import pytest
 from test_cnki_shards import mysql_options  # noqa: F401 - shared isolated-server fixture
 
-from cirdc.cnki import index, pipeline, references, shards
-from cirdc.cnki.reference_linker import ReferenceLinker, first_surname, normalize_reference
-from cirdc.cnki.store import LocalStore
+from siftra.cnki import index, pipeline, references, shards
+from siftra.cnki.reference_linker import ReferenceLinker, first_surname, normalize_reference
+from siftra.cnki.store import LocalStore
 
 IEEE_DOI = '10.1109/jssc.2023.3281234'
 CNKI_DOI = '10.27154/d.cnki.testu.2025.000002'
@@ -340,7 +340,7 @@ def test_paper_advisors_expansion_grouping_update_and_delete(library):
 
 
 def test_enrich_local_end_to_end_and_readonly_cli(library, tmp_path, monkeypatch, capsys):
-    from cirdc.cnki import __main__ as cli
+    from siftra.cnki import __main__ as cli
     patch = tmp_path / 'patch.json'
     patch.write_text(json.dumps(dict(paper_id=1, fields=dict(abstract='完整摘要。', abstract_state='complete',
                      references=[dict(text='IEEE citation', doi=IEEE_DOI), dict(text='CNKI citation', cnki_key='1025002.nh')]))))
@@ -379,8 +379,8 @@ def test_reference_patch_validation_before_metadata_write(library, tmp_path):
 
 
 def test_mysql_enrich_snapshots_and_sqlite_mirrors(tmp_path, mysql_options):
-    from cirdc.cnki.schema import connection, initialize, inspect
-    from cirdc.cnki.store import Store
+    from siftra.cnki.schema import connection, initialize, inspect
+    from siftra.cnki.store import Store
     options = {**mysql_options, 'database': 'cnki_wo2_test'}
     db = connection(mysql_options, database=False)
     with db.cursor() as cur:
@@ -512,7 +512,7 @@ def test_linker_caches_paper_aliases_and_batch_links_and_mirrors(store, monkeypa
 
 
 def test_cnki_export_selects_explicit_columns(tmp_path):
-    from cirdc.cnki import export
+    from siftra.cnki import export
     from contextlib import nullcontext
 
     queries = []

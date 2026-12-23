@@ -1,13 +1,13 @@
 /* arXiv reading text on all three paths, against the offline demo (`sh tools/web demo`): two real cached arXiv
  * HTML bodies (2611.14519v1 with figures, 2611.14443v1 with equations, tables, a footnote and references) and two
  * representative fixtures for the TeX-source and PDF-conversion paths. Display adaptations must leave the cached
- * bytes, formula TeX and copy values unchanged. Set CIRDC_DEMO_ORIGIN and PLAYWRIGHT_MODULE. */
+ * bytes, formula TeX and copy values unchanged. Set SIFTRA_DEMO_ORIGIN and PLAYWRIGHT_MODULE. */
 const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 const assert=require('node:assert/strict'),crypto=require('node:crypto'),fs=require('node:fs/promises'),path=require('node:path');
-const origin=process.env.CIRDC_DEMO_ORIGIN,demo=path.resolve(__dirname,'../../demo/arxiv');
+const origin=(process.env.SIFTRA_DEMO_ORIGIN||process.env.CIRDC_DEMO_ORIGIN),demo=path.resolve(__dirname,'../../demo/arxiv');
 const samples=[['3300802','arxiv_html','real'],['9900001','arxiv_html','real'],['9900002','arxiv_source','fixture'],['9900003','pdf_parse','fixture']];
 (async()=>{
- if(!origin)throw Error('Set CIRDC_DEMO_ORIGIN to the standalone demo URL');
+ if(!origin)throw Error('Set SIFTRA_DEMO_ORIGIN to the standalone demo URL');
  // Cached bytes stay identical to the bundle manifests.
  const supplement=JSON.parse(await fs.readFile(path.join(demo,'reading-supplement/2611.14443v1/manifest.json')));
  for(const entry of supplement.files){
@@ -20,7 +20,7 @@ const samples=[['3300802','arxiv_html','real'],['9900001','arxiv_html','real'],[
  assert.equal(crypto.createHash('sha256').update(body).digest('hex'),supplement.files.find(f=>f.file==='body.html').sha256);
  const browser=await chromium.launch({headless:true,...(process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE?{executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE}:{})}),reports=[];
  try{for(const width of [1440,390,320]){
-  const context=await browser.newContext({viewport:{width,height:900}});await context.addInitScript(()=>localStorage.setItem('cirdc.ui.language','zh'));
+  const context=await browser.newContext({viewport:{width,height:900}});await context.addInitScript(()=>localStorage.setItem('siftra.ui.language','zh'));
   for(const [id,source,kind] of samples){
    const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
    await page.goto(origin+'/arxiv/papers/'+id+'?source=arxiv&v=1');await page.locator('.document-body .katex').first().waitFor({timeout:20000});

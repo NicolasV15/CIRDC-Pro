@@ -1,14 +1,14 @@
 /* Review of the arXiv pages against the offline real-data demo (`sh tools/web demo`); no mocked API responses.
- * Set CIRDC_DEMO_ORIGIN, PLAYWRIGHT_MODULE and optionally PLAYWRIGHT_CHROMIUM_EXECUTABLE. */
+ * Set SIFTRA_DEMO_ORIGIN, PLAYWRIGHT_MODULE and optionally PLAYWRIGHT_CHROMIUM_EXECUTABLE. */
 const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 const assert=require('node:assert/strict');
 (async()=>{
- const origin=process.env.CIRDC_DEMO_ORIGIN;if(!origin)throw Error('Set CIRDC_DEMO_ORIGIN to the standalone demo URL');
+ const origin=(process.env.SIFTRA_DEMO_ORIGIN||process.env.CIRDC_DEMO_ORIGIN);if(!origin)throw Error('Set SIFTRA_DEMO_ORIGIN to the standalone demo URL');
  assert.equal((await fetch(origin+'/api/demo').then(r=>r.json())).offline,true);
  const browser=await chromium.launch({headless:true,...(process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE?{executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE}:{})}),reports=[];
  try{for(const [language,width] of [['zh',1440],['en',390],['zh',320]]){
   const context=await browser.newContext({viewport:{width,height:900}});
-  await context.addInitScript(lang=>localStorage.setItem('cirdc.ui.language',lang),language);
+  await context.addInitScript(lang=>localStorage.setItem('siftra.ui.language',lang),language);
   const writes=[],errors=[];
   context.on('request',request=>{if(request.method()!=='GET')writes.push(request.method()+' '+request.url());});
   const page=await context.newPage();page.on('pageerror',error=>errors.push(error.message));

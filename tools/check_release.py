@@ -12,8 +12,8 @@ import zipfile
 
 ROOT_PATHS = ['.', ':(exclude)website', ':(exclude)articleInfo', ':(exclude)publicationInfo']
 PHASE_MODULES = {'collector.py', 'cooperation.py', 'selection.py', 'monitor.py'}
-PRIVATE_DIRECTORIES = {'.venv', '.venv-dev', '.runtime', '.workspace', '.cirdc', 'node_modules'}
-GENERIC_VALUES = {'127.0.0.1', 'localhost', 'root', 'cirdc_agent', 'app', 'admin', 'reader'}
+PRIVATE_DIRECTORIES = {'.venv', '.venv-dev', '.runtime', '.workspace', '.siftra', '.cirdc', 'node_modules'}
+GENERIC_VALUES = {'127.0.0.1', 'localhost', 'root', 'siftra_agent', 'cirdc_agent', 'app', 'admin', 'reader'}
 
 
 def private_address(address):
@@ -88,7 +88,10 @@ def content_failures(content, protected, maintenance=True):
 
 
 def package_version(base):
-    tree = ast.parse((base / 'src/cirdc/__init__.py').read_text())
+    init_file = base / 'src/siftra/__init__.py'
+    if not init_file.is_file():
+        init_file = base / 'src/cirdc/__init__.py'
+    tree = ast.parse(init_file.read_text())
     return next(ast.literal_eval(node.value) for node in tree.body if isinstance(node, ast.Assign)
                 and any(isinstance(target, ast.Name) and target.id == '__version__' for target in node.targets))
 
@@ -161,7 +164,7 @@ def main():
     def check(name, content, is_maintenance, archive=False):
         if archive and PRIVATE_DIRECTORIES.intersection(Path(name).parts):
             failures.append((name, 'private runtime or build directory in distribution'))
-        if is_maintenance and any(name.endswith('/cirdc/' + module) for module in PHASE_MODULES):
+        if is_maintenance and any(name.endswith(pkg + module) for pkg in ('/siftra/', '/cirdc/') for module in PHASE_MODULES):
             failures.append((name, 'historical repair module in maintenance package'))
         failures.extend((name, reason) for reason in content_failures(content, protected, is_maintenance))
 
@@ -174,8 +177,9 @@ def main():
         history_blobs = check_history_blobs(root, args.check_history, protected, maintenance, website, check)
     if maintenance:
         for name in PHASE_MODULES:
-            if (root / 'src/cirdc' / name).exists():
-                failures.append(('src/cirdc/' + name, 'historical repair module in maintenance package'))
+            for pkg in ('src/siftra', 'src/cirdc'):
+                if (root / pkg / name).exists():
+                    failures.append((f'{pkg}/{name}', 'historical repair module in maintenance package'))
         template = (root / 'database/schema.sql').read_text()
         statements = [part.strip() for part in re.sub(r'--[^\n]*', '', template).split(';') if part.strip()]
         if len(statements) != 10 or any(not statement.upper().startswith('CREATE TABLE ') for statement in statements):
@@ -189,7 +193,10 @@ def main():
         if args.source_only:
             continue
         version = package_version(base)
-        built = list((base / 'dist').glob(f'cirdc_pro-{version}*'))
+        built = sorted([
+            *(base / 'dist').glob(f'siftra-{version}.tar.gz'),
+            *(base / 'dist').glob(f'siftra-{version}-*.whl'),
+        ])
         if len(built) != 2 or {path.suffix for path in built} != {'.whl', '.gz'}:
             failures.append((str((base / 'dist').relative_to(root)), 'build the current wheel and source distribution first'))
         artifacts.extend(built)

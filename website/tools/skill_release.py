@@ -4,7 +4,7 @@ import hashlib
 import json
 from pathlib import Path
 
-SOURCE = Path(__file__).resolve().parents[1] / '.agents/skills/cirdc-research'
+SOURCE = Path(__file__).resolve().parents[1] / '.agents/skills/siftra-research'
 
 
 def check(source=SOURCE, write=False):

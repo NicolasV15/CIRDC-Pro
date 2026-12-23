@@ -16,10 +16,11 @@ from starlette.responses import FileResponse, HTMLResponse, JSONResponse
 from starlette.routing import Mount, Route
 from starlette.staticfiles import StaticFiles
 
-from cirdc.web.account_api import admin_account_routes, auth_routes
-from cirdc.web.auth import Accounts
-from cirdc.web.personal import Archives, Directory, Personal
-from cirdc.web.personal import routes as personal_routes
+from siftra.compat import cookie_get
+from siftra.web.account_api import admin_account_routes, auth_routes
+from siftra.web.auth import Accounts
+from siftra.web.personal import Archives, Directory, Personal
+from siftra.web.personal import routes as personal_routes
 
 # Which favorites the local test cache can package: IEEE numbers and (arXiv paper ID, version).
 TEST_IEEE = ('11741266', '11126195')
@@ -44,7 +45,7 @@ async def body(request):
 
 def test_pdf(label):
     """A minimal one-page PDF whose only text says it is demo test material."""
-    text = f'CIRDC offline demo TEST MATERIAL - not the paper. {label}'.replace('(', '[').replace(')', ']')
+    text = f'Siftra offline demo TEST MATERIAL - not the paper. {label}'.replace('(', '[').replace(')', ']')
     stream = f'BT /F1 12 Tf 48 760 Td ({text}) Tj ET'.encode()
     objects = [b'<< /Type /Catalog /Pages 2 0 R >>', b'<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
                b'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R '
@@ -121,7 +122,7 @@ class PersonalGuard(BaseHTTPMiddleware):
 
     async def dispatch(self, request, call_next):
         path = request.url.path
-        token = request.cookies.get('cirdc_' + self.interface)
+        token = cookie_get(request.cookies, 'siftra_' + self.interface, 'cirdc_' + self.interface)
         user = self.accounts.session(token, self.interface) if token else None
         request.state.user = user
         personal = path.startswith(('/api/me/', '/api/auth/', '/api/admin/'))
@@ -142,7 +143,7 @@ class PersonalGuard(BaseHTTPMiddleware):
 
 def personal_extension(state, seed, catalog):
     """Accounts (isolated state folder), favorites, archives and the test cache for the reader demo."""
-    os.environ['CIRDC_WEB_STATE'] = str(state)
+    os.environ['SIFTRA_WEB_STATE'] = str(state)
     accounts = Accounts()
     folder = prepare_test_pdfs(Path(state) / 'test-pdfs')
     personal = Personal(accounts, DemoDirectory({p['number']: p for p in seed['ieee']}, catalog))
@@ -183,7 +184,7 @@ def admin_fixtures(scenario):
                         'jobs': {'metadata': {'counts': {'done': 960, 'pending': 180, 'failed': 3, 'blocked': 2, 'exports_pending': 4}}},
                         'workers': [{'id': 'demo-worker-a', 'last_seen': now - 40}], 'exits': [{'requests': 12}]},
         'resources': [{'id': 'demo-test-cache', 'title': 'Demo test cache', 'description': 'Isolated test adapter; saving changes only this process.',
-                       'root_dir': '/srv/cirdc-demo-test-cache',
+                       'root_dir': '/srv/siftra-demo-test-cache',
                        'diagnostics': {'nodes': [], 'jobs': [], 'counts': {'ready': 6, 'missing': 2},
                                        'pdf_acquisition_counts': {'ready': 6, 'blocked': 1},
                                        'pdf_todos': [{'number': '11717827', 'reason': 'institution_not_licensed', 'updated': now - 600, 'attempts': 1}],
@@ -197,7 +198,7 @@ def admin_fixtures(scenario):
 
 def create_admin_demo(state, scenario='mixed', static=None):
     """Administrator workspace over fixtures; accounts and audit are the real implementation on the demo store."""
-    os.environ['CIRDC_WEB_STATE'] = str(state)
+    os.environ['SIFTRA_WEB_STATE'] = str(state)
     accounts = Accounts()
     data = admin_fixtures(scenario)
     actions = []

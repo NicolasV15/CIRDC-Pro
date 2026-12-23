@@ -4,8 +4,8 @@ pytest.importorskip('argon2', reason='Install the web extra')
 from starlette.testclient import TestClient
 from starlette.responses import FileResponse
 from starlette.routing import Route
-from cirdc.web.app import create_app
-from cirdc.web.access import SearchRateLimiter, authentication_required
+from siftra.web.app import create_app
+from siftra.web.access import SearchRateLimiter, authentication_required
 from test_web import signin
 from test_web import website as website
 
@@ -29,10 +29,10 @@ def test_public_session_is_anonymous_without_cookie_or_account_lookup(website, m
         assert client.get('/api/authors?q=Alice').status_code == 200
         # Opening the sign-in form is the only anonymous request that sets a (pre-login) cookie.
         prepared = client.get('/api/auth/session?prepare=1')
-        assert prepared.json()['csrf'] and 'cirdc_pre_reader' in prepared.headers['set-cookie']
+        assert prepared.json()['csrf'] and 'siftra_pre_reader' in prepared.headers['set-cookie']
     monkeypatch.setattr(app.state.accounts, 'session', original)
     with TestClient(app) as client:
-        client.cookies.set('cirdc_reader', 'old-or-invalid-cookie')
+        client.cookies.set('siftra_reader', 'old-or-invalid-cookie')
         assert client.get('/api/auth/session').json()['user'] is None
         assert client.get('/api/papers?q=RF&field=title').status_code == 200
 
@@ -81,11 +81,11 @@ def test_requiring_login_again_preserves_accounts_passwords_and_session_workflow
     with TestClient(required) as client:
         assert client.get('/api/papers?q=RF').status_code == 401
         assert signin(client, 'alice', 'fixture-reader-password')[0].status_code == 200
-        token = client.cookies.get('cirdc_reader')
+        token = client.cookies.get('siftra_reader')
     public = create_app(website, reader_auth='public')
     with TestClient(public) as client:
         # A reader session stays valid when the site opens to anonymous readers; writes still need CSRF.
-        client.cookies.set('cirdc_reader', token)
+        client.cookies.set('siftra_reader', token)
         assert client.get('/api/auth/session').json()['user']['username'] == 'alice'
         assert client.get('/api/papers?q=RF').status_code == 200
         assert client.post('/api/auth/password', json={}, headers={'Origin': 'http://testserver'}).status_code == 403
@@ -100,7 +100,7 @@ def test_requiring_login_again_preserves_accounts_passwords_and_session_workflow
 
 
 def test_administrator_still_requires_login_when_reader_mode_is_public(website, monkeypatch):
-    monkeypatch.setenv('CIRDC_WEB_READER_AUTH', 'public')
+    monkeypatch.setenv('SIFTRA_WEB_READER_AUTH', 'public')
     app = create_app(website, 'admin', reader_auth='public')
     app.state.accounts.create('owner', 'fixture-admin-password', 'admin')
     app.state.accounts.reset('owner', 'fixture-admin-password', False)
@@ -114,7 +114,7 @@ def test_administrator_still_requires_login_when_reader_mode_is_public(website, 
 
 def test_public_search_uses_actual_peer_ip_and_ignores_forwarding_claims(website, monkeypatch):
     now = [1000.0]
-    monkeypatch.setattr('cirdc.web.access.time', SimpleNamespace(monotonic=lambda: now[0]))
+    monkeypatch.setattr('siftra.web.access.time', SimpleNamespace(monotonic=lambda: now[0]))
     app = create_app(website, reader_auth='public')
     with TestClient(app, client=('198.51.100.1', 1000)) as client:
         for i in range(50):
@@ -128,7 +128,7 @@ def test_public_search_uses_actual_peer_ip_and_ignores_forwarding_claims(website
 
 
 def test_rate_buckets_are_bounded_and_default_mode_fails_closed(monkeypatch):
-    monkeypatch.delenv('CIRDC_WEB_READER_AUTH', raising=False)
+    monkeypatch.delenv('SIFTRA_WEB_READER_AUTH', raising=False)
     assert authentication_required('reader') is True
     assert authentication_required('admin', 'public') is True
     with pytest.raises(ValueError): authentication_required('reader', 'typo')
@@ -141,7 +141,7 @@ def test_rate_buckets_are_bounded_and_default_mode_fails_closed(monkeypatch):
 
 def test_direct_listener_does_not_trust_forwarded_client_addresses(website, monkeypatch):
     import uvicorn
-    from cirdc.web.cli import run
+    from siftra.web.cli import run
     captured={}
     monkeypatch.setattr(uvicorn,'run',lambda app,**kwargs:captured.update(kwargs))
     run(website,'serve',host='127.0.0.1',port=18190)

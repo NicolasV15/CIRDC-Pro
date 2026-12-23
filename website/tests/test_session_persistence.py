@@ -6,8 +6,8 @@ from http.cookies import SimpleCookie
 import pytest
 from starlette.testclient import TestClient
 
-from cirdc.web.app import create_app
-from cirdc.web.auth import Accounts, READER_SESSION_SECONDS
+from siftra.web.app import create_app
+from siftra.web.auth import Accounts, READER_SESSION_SECONDS
 from test_web import website as website  # noqa: F401
 
 
@@ -38,15 +38,15 @@ def test_reader_cookie_and_database_keep_thirty_days_across_application_restart(
         before = time.time()
         result = sign_in(client, route)
         assert result.status_code == 200
-        header = next(h for h in result.headers.get_list('set-cookie') if h.startswith('cirdc_reader='))
-        cookie = SimpleCookie(header)['cirdc_reader']
+        header = next(h for h in result.headers.get_list('set-cookie') if h.startswith('siftra_reader='))
+        cookie = SimpleCookie(header)['siftra_reader']
         assert int(cookie['max-age']) == READER_SESSION_SECONDS
         assert cookie['httponly'] and cookie['samesite'] == 'strict' and cookie['path'] == '/'
-        token = client.cookies.get('cirdc_reader')
+        token = client.cookies.get('siftra_reader')
         assert before + READER_SESSION_SECONDS <= expires(app.state.accounts, token) <= time.time() + READER_SESSION_SECONDS
     # A fresh app and client resolve the same persistent store, rather than process memory.
     with TestClient(create_app(website, reader_auth='public')) as reopened:
-        reopened.cookies.set('cirdc_reader', token)
+        reopened.cookies.set('siftra_reader', token)
         assert reopened.get('/api/auth/session').json()['user']['username'] == 'persistent'
 
 
@@ -55,7 +55,7 @@ def test_reader_renewal_extends_database_and_cookie_at_most_daily(website, remai
     app = create_app(website, reader_auth='public')
     with TestClient(app) as client:
         assert sign_in(client, 'register').status_code == 200
-        token = client.cookies.get('cirdc_reader')
+        token = client.cookies.get('siftra_reader')
         first = expires(app.state.accounts, token)
         assert 'set-cookie' not in client.get('/api/auth/session').headers
         assert expires(app.state.accounts, token) == first
@@ -66,7 +66,7 @@ def test_reader_renewal_extends_database_and_cookie_at_most_daily(website, remai
         assert renewed.json()['user']['username'] == 'persistent'
         assert 'Max-Age=2592000' in renewed.headers['set-cookie']
         assert expires(app.state.accounts, token) >= before + READER_SESSION_SECONDS
-        assert client.cookies.get('cirdc_reader') == token
+        assert client.cookies.get('siftra_reader') == token
         assert 'set-cookie' not in client.get('/api/auth/session').headers
 
 
@@ -75,7 +75,7 @@ def test_returning_reader_cannot_renew_expired_or_revoked_session(website, revok
     app = create_app(website, reader_auth='public')
     with TestClient(app) as client:
         result = sign_in(client, 'register')
-        token = client.cookies.get('cirdc_reader')
+        token = client.cookies.get('siftra_reader')
         expires(app.state.accounts, token, time.time() + 3600)
         if revoke == 'expired':
             expires(app.state.accounts, token, time.time() - 1)
@@ -88,7 +88,7 @@ def test_returning_reader_cannot_renew_expired_or_revoked_session(website, revok
         else:
             app.state.accounts.disable('persistent', False, 'fixture-admin')
         client.cookies.clear()
-        client.cookies.set('cirdc_reader', token)
+        client.cookies.set('siftra_reader', token)
         assert app.state.accounts.renew(token, 'reader') is False
         response = client.get('/api/auth/session')
         assert response.json()['user'] is None and 'set-cookie' not in response.headers
@@ -103,7 +103,7 @@ def test_administrator_session_stays_one_hour_and_never_renews(website):
         result = sign_in(client)
         assert result.status_code == 200
         assert 'Max-Age=3600' in result.headers['set-cookie']
-        token = client.cookies.get('cirdc_admin')
+        token = client.cookies.get('siftra_admin')
         expiry = expires(app.state.accounts, token)
         assert time.time() + 3590 < expiry <= time.time() + 3600
         assert 'set-cookie' not in client.get('/api/auth/session').headers

@@ -1,4 +1,4 @@
-/** Scope summaries paraphrase the official taxonomy. Reading tips are CIRDC editorial guidance. */
+/** Scope summaries paraphrase the official taxonomy. Reading tips are Siftra editorial guidance. */
 export const arxivCategorySource='https://arxiv.org/category_taxonomy';
 export const arxivCategoryReviewed='2026-11-14';
 type Text={zh:string;en:string};

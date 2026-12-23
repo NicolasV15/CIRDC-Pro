@@ -4,13 +4,13 @@
 
 The running reader directly serves an unauthenticated `/api/agent/v1` API,
 Streamable HTTP MCP at `/api/agent/v1/mcp`, `/developers/ai`, `/llms.txt`, and the
-online Skill at `/api/agent/v1/skills/cirdc-research/SKILL.md`. No archive download,
+online Skill at `/api/agent/v1/skills/siftra-research/SKILL.md` (legacy `/api/agent/v1/skills/cirdc-research/*` routes remain silently supported for one release). No archive download,
 extraction or local adapter process is required. This namespace is public, including on
 sites whose ordinary browser reader requires a session. Administrator and worker
 node endpoints retain their existing authentication. No client database access or
 private package is required.
 
-See the maintained [client reference](../.agents/skills/cirdc-research/references/api.md)
+See the maintained [client reference](../.agents/skills/siftra-research/references/api.md)
 for HTTP, command-line and MCP examples. The running site's `/api/agent/v1/openapi.json`
 contains request and response schemas. `GET /capabilities` reports actual installed
 provider support; a public source installation alone cannot supply reading files.
@@ -19,7 +19,7 @@ Start the website through its existing reader entrypoint. MCP shares that proces
 port and lifecycle, using the installed `mcp>=1.30,<2` SDK; there is no extra daemon
 or deployment environment. Clients add the MCP URL in their AI host, or give an
 HTTP-capable AI the online Skill URL. The MCP initialization instructions and
-`cirdc://research/skill` resource also supply the workflow directly. Reading an
+`siftra://research/skill` resource also supply the workflow directly. Reading an
 online Skill is guidance, not an automatic native Skill installation in the AI host.
 
 The AI Access page presents two copyable Agent prompts. The first binds a native
@@ -88,7 +88,7 @@ invent associations from paper numbers and timestamps.
 
 ## Optional provider protocol
 
-The website discovers only explicitly enabled `cirdc.web_resources` entry points.
+The website discovers only explicitly enabled `siftra.web_resources` entry points (legacy `cirdc.*` plugin groups remain silently supported for one release).
 Providers can implement the following synchronous hooks; handlers execute them in
 the thread pool. The generic website never imports a private provider module.
 
@@ -98,7 +98,7 @@ the thread pool. The generic website never imports a private provider module.
 | `agent_snapshot(number, resource, reference=None)` | Read-only normalized status, optional opaque JSON `reference`, and verified `jobs` with ID, kind, state and explicit parent ID when known. With a reference, follow those actual jobs/dependencies; do not choose an unrelated newer attempt. |
 | `agent_ensure(number, resource, rate_key, retry=False)` | Reuse cached/active resources; submit missing resources only. Failed or partial work requires explicit retry. Return the same normalized status with a durable reference. |
 | `agent_document(number, version=None)` | Read cleaned HTML plus `version`, `source`, `toc`, `state`, `assets_ready` and `assets_total`. A supplied version must select exactly that immutable document. |
-| `agent_document_catalog(cursor=None, limit=100)` | Optional, read-only. Return `items` with `number`, `version`, `state` (`ready`/`partial` bodies are indexed; other states remove passages) and optional `source`, plus an opaque resumable `cursor`, `more` and optional `total`. Later cycles must discover new/changed documents and removals. Providers may replay unchanged entries; the indexer skips matching indexed versions. A replayable sweep may return `cursor=null` only at its end (`more=false`), so the next cycle starts another sweep. Used only by `cirdc web fulltext-index`. |
+| `agent_document_catalog(cursor=None, limit=100)` | Optional, read-only. Return `items` with `number`, `version`, `state` (`ready`/`partial` bodies are indexed; other states remove passages) and optional `source`, plus an opaque resumable `cursor`, `more` and optional `total`. Later cycles must discover new/changed documents and removals. Providers may replay unchanged entries; the indexer skips matching indexed versions. A replayable sweep may return `cursor=null` only at its end (`more=false`), so the next cycle starts another sweep. Used only by `siftra web fulltext-index`. |
 | `agent_file(number, asset_id=None, version=None)` | Resolve a registered server-local `path` and `media_type` for streaming. The final HTTP PDF output checks readability and the lightweight signature. An absent asset ID means the original PDF. Asset requests require a document version. Paths never enter client JSON. |
 
 Status fields are `state` (`missing`, `pending`, `ready`, `partial`, `unavailable`,
@@ -121,7 +121,7 @@ version and hash; larger individual blocks are returned intact with a warning.
 No cached source document is rewritten. Image availability can advance separately
 while the body and its pagination remain version-pinned.
 
-The Skill's single source is `.agents/skills/cirdc-research/`. Python wheel builds
+The Skill's single source is `.agents/skills/siftra-research/`. Python wheel builds
 include the Skill, its API reference and both standard-library scripts as package data; source
 development reads the same canonical files. They are served without attachment
 headers, archives or a frontend build dependency. `/llms.txt` and capabilities link
@@ -154,7 +154,7 @@ its current host. The installer downloads the canonical Skill files into one use
 and creates host-specific symlinks, or links a developer's existing local checkout.
 Site configuration stays in a private local JSON file, separate from source. This
 is the same single-source pattern as an application's bundled Skill; it works
-across projects and does not require a local CIRDC backend or MCP adapter.
+across projects and does not require a local Siftra backend or MCP adapter.
 
 From a source checkout, `sh tools/install-skill --agent all` links the source and
 completes configuration at installation time. Explicit arguments, environment and
@@ -170,7 +170,7 @@ can intentionally skip the network check with `--skip-check` and an explicit or
 saved address; their result reports `connection_verified=false`. A checkout over
 SSH can still supply a local Skill copy; this does not configure another user's home.
 
-See the [installation, update and uninstall reference](../.agents/skills/cirdc-research/references/api.md#native-skill-installation)
+See the [installation, update and uninstall reference](../.agents/skills/siftra-research/references/api.md#native-skill-installation)
 for exact commands and paths. The installer preserves unrelated host entries and
 never changes global agent settings, services or collection state. Online Skill
 reading, native Skill discovery and remote MCP connection remain separate choices.
@@ -203,14 +203,14 @@ Ensure is idempotent and needs no retry flag. Polling never submits work. Preser
 ## Independent research Skill releases
 
 The canonical release metadata, compatibility, SHA-256 inventory and bilingual
-notes live in `.agents/skills/cirdc-research/version.json`; this version is independent
+notes live in `.agents/skills/siftra-research/version.json`; this version is independent
 of API and Python package versions. Run `python3 website/tools/skill_release.py`
 from the repository root to check, or `--write` after choosing a new release version.
 Wheel/sdist builds validate the inventory; online distribution and the AI access
 dialog read that same manifest. Local checks use only that static endpoint and
 never queue database, paper, PDF or maintenance work.
 
-See [version rules, safe updates and a forwardable migration notice](../.agents/skills/cirdc-research/references/api.md#skill-version-and-updates).
+See [version rules, safe updates and a forwardable migration notice](../.agents/skills/siftra-research/references/api.md#skill-version-and-updates).
 Older local copies require one manual update; remote MCP/HTTP-only and ordinary
 website users require no native Skill update. Use isolated fixtures for all update
 failure/caching tests; never acquire papers to validate a version check.
@@ -236,7 +236,7 @@ reader sessions or exposing administrator endpoints:
    `/api/agent/v1/arxiv/papers`, `/api/agent/v1/cnki/papers`) apply the same search
    rate limit as the browser reader.
 2. **Browser Reader API (`/api/papers`, `/api/arxiv/*`, `/api/cnki/*`, `/api/resources/*`, `/api/search/unified`, `/api/me/*`)**:
-   Controlled by `CIRDC_WEB_READER_AUTH` (`required` by default). When `required`,
+   Controlled by `SIFTRA_WEB_READER_AUTH` (`required` by default). When `required`,
    anonymous requests return `401 authentication_required`; personal `/api/me/*`
    routes always require an authenticated reader session.
 3. **Administrator listener (`/admin/*`, `/api/admin/*`)**: Bound to its own
@@ -247,12 +247,12 @@ reader sessions or exposing administrator endpoints:
 All source-specific Agent endpoints live under `/api/agent/v1`:
 
 - **IEEE**: `/api/agent/v1` (`/papers`, `/papers/{number}`, `/ensure`, `/requests/{request_id}`, `/content`, `/pdf`, `/assets/{asset_id}`).
-- **arXiv** (when `CIRDC_ARXIV_READER_CONFIG` is configured): `/api/agent/v1/arxiv`
+- **arXiv** (when `SIFTRA_ARXIV_READER_CONFIG` is configured): `/api/agent/v1/arxiv`
   read-only catalog routes (`/papers`, `/overview`, `/resolve`, `/papers/{paper_id}`,
   `/papers/{paper_id}/versions`), plus four delegated resource routes
   (`/papers/{paper_id}/versions/{version}/resources`, `.../content`, `POST .../ensure`,
   `/requests/{request_id}`) only when the `arxiv-resources` provider is enabled.
-- **CNKI** (when `CIRDC_CNKI_READER_CONFIG` is configured): `/api/agent/v1/cnki`
+- **CNKI** (when `SIFTRA_CNKI_READER_CONFIG` is configured): `/api/agent/v1/cnki`
   read-only routes (`/papers`, `/overview`, `/resolve`, `/advisors`,
   `/papers/{paper_id}`, `/references`, `/references/{order}`, `/resources`, `/content`,
   `/passages`, `/cited-by`, `/files/pdf`, `/assets/{asset_id}`) with
@@ -272,7 +272,7 @@ MCP tools and OpenAPI paths are advertised only when both the arXiv catalog and
 
 ## Research Skill 1.2.0: IEEE and arXiv
 
-The canonical `cirdc-research` release supports IEEE, arXiv and CNKI without changing
+The canonical `siftra-research` release supports IEEE, arXiv and CNKI without changing
 existing IEEE commands or installation settings. `capabilities.sources` advertises
 source configuration and each source's `/api/agent/v1` `api_base` and `ensure` state;
 older sites without that field remain IEEE-compatible.

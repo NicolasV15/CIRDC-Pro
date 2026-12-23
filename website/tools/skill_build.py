@@ -9,6 +9,6 @@ class CustomBuildHook(BuildHookInterface):
         root = Path(self.root)
         release = runpy.run_path(str(root / 'tools/skill_release.py'))['check']()
         if self.target_name == 'wheel':
-            source = root / '.agents/skills/cirdc-research'
+            source = root / '.agents/skills/siftra-research'
             for name in [*release['files'], 'version.json']:
-                build_data['force_include'][str(source / name)] = 'cirdc/web/agent_instructions/' + name
+                build_data['force_include'][str(source / name)] = 'siftra/web/agent_instructions/' + name

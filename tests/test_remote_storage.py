@@ -4,9 +4,9 @@ from pathlib import Path
 
 import pytest
 
-from cirdc.model import digest, encoded
-from cirdc.remote_io import operation
-from cirdc.storage import Dataset
+from siftra.model import digest, encoded
+from siftra.remote_io import operation
+from siftra.storage import Dataset
 from test_engine import setup as setup, run_id
 
 
@@ -101,7 +101,7 @@ def test_remote_export_ack_failure_recovers_from_shared_staging(setup, monkeypat
     assert json.loads(ctx['config'].destination(ctx['relative']).read_text())[0]['abstract'] == 'Remote recovery'
 def test_remote_patch_stages_selected_records_without_transferring_snapshot(tmp_path):
     import json
-    from cirdc.remote_io import operation
+    from siftra.remote_io import operation
     root, state = tmp_path / 'dataset', tmp_path / 'state'
     root.mkdir()
     original = [{'articleNumber': '1', 'abstract': 'Old', 'legacy': True},

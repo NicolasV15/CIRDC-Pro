@@ -7,10 +7,10 @@ import pytest
 from starlette.applications import Starlette
 from starlette.testclient import TestClient
 
-from cirdc.web import app as web_app, cnki_agent
-from cirdc.web.agent_mcp import ResearchMCP
-from cirdc.web.app import create_app
-from cirdc.web.unified_search import unified_search
+from siftra.web import app as web_app, cnki_agent
+from siftra.web.agent_mcp import ResearchMCP
+from siftra.web.app import create_app
+from siftra.web.unified_search import unified_search
 from test_cnki_reader import native_rows
 from test_cnki_reader import cnki_catalog as cnki_catalog  # noqa: PLC0414 - pytest fixture re-export
 from test_cnki_resources_web import _rehash, _snapshot
@@ -85,8 +85,8 @@ def test_cnki_busy_retains_other_sources_and_unknown_total(cnki_catalog, monkeyp
 
 
 def test_cnki_account_favorites_and_current_app_routes(website, cnki_catalog, monkeypatch):
-    import cirdc.web.cnki as cnki
-    monkeypatch.setenv('CIRDC_CNKI_READER_CONFIG', 'test-only-profile')
+    import siftra.web.cnki as cnki
+    monkeypatch.setenv('SIFTRA_CNKI_READER_CONFIG', 'test-only-profile')
     monkeypatch.setattr(cnki, 'Catalog', lambda _: cnki_catalog)
     monkeypatch.setattr(web_app, 'search', make_fake_ieee([]))
     client = TestClient(create_app(website, reader_auth='public'))
@@ -108,7 +108,7 @@ def test_cnki_account_favorites_and_current_app_routes(website, cnki_catalog, mo
     assert matches.status_code == 200
     assert [row['paper_id'] for row in matches.json()['items']] == ['1']
     assert client.get('/cnki/papers/1').status_code == 200
-    assert '<meta name="cirdc-cnki" content="enabled">' in client.get('/').text
+    assert '<meta name="siftra-cnki" content="enabled">' in client.get('/').text
     assert client.get('/api/agent/v1/capabilities').json()['sources']['cnki'] == {
         'enabled': True, 'api_base': '/api/agent/v1/cnki', 'ensure': False, 'read_only': True,
     }
@@ -137,24 +137,24 @@ def test_cnki_cached_content_pagination_is_read_only_and_source_bound(reading, t
 
 
 def test_cnki_mcp_tools_are_optional_readonly_and_call_real_routes(cnki_catalog, monkeypatch):
-    monkeypatch.delenv('CIRDC_CNKI_READER_CONFIG', raising=False)
+    monkeypatch.delenv('SIFTRA_CNKI_READER_CONFIG', raising=False)
     async def names(server):
         return {tool.name: tool for tool in await server.list_tools()}
     assert 'search_cnki' not in asyncio.run(names(ResearchMCP().server()))
-    monkeypatch.delenv('CIRDC_CNKI_COORDINATOR_URL', raising=False)
-    monkeypatch.delenv('CIRDC_CNKI_ADMIN_CONFIG', raising=False)
-    monkeypatch.setenv('CIRDC_CNKI_READER_CONFIG', 'test-only-profile')
+    monkeypatch.delenv('SIFTRA_CNKI_COORDINATOR_URL', raising=False)
+    monkeypatch.delenv('SIFTRA_CNKI_ADMIN_CONFIG', raising=False)
+    monkeypatch.setenv('SIFTRA_CNKI_READER_CONFIG', 'test-only-profile')
     bridge = ResearchMCP()
     tools = asyncio.run(names(bridge.server()))
     expected = {'search_cnki', 'resolve_cnki', 'get_cnki_paper', 'get_cnki_advisors', 'get_cnki_references', 'get_cnki_resources', 'read_cnki_content'}
     assert expected <= tools.keys()
     assert all(tools[name].annotations.readOnlyHint for name in expected)
     assert 'ensure_cnki_resources' not in tools and 'get_cnki_request' not in tools
-    monkeypatch.setenv('CIRDC_CNKI_COORDINATOR_URL', 'http://127.0.0.1:18761')
+    monkeypatch.setenv('SIFTRA_CNKI_COORDINATOR_URL', 'http://127.0.0.1:18761')
     configured_tools = asyncio.run(names(bridge.server()))
     assert configured_tools['ensure_cnki_resources'].annotations.readOnlyHint is False
     assert configured_tools['get_cnki_request'].annotations.readOnlyHint is True
-    from cirdc.web.cnki import routes
+    from siftra.web.cnki import routes
     bridge.app = Starlette(routes=routes(cnki_catalog, prefix='/api/agent/v1/cnki'))
     ctx = SimpleNamespace(request_context=SimpleNamespace(request=SimpleNamespace(base_url='http://localhost/', client=('127.0.0.1', 0), headers={})))
     assert asyncio.run(bridge.request(ctx, '/papers', params={'q': 'LNA'}, prefix='/api/cnki'))['error'] == 'invalid_request_path'
@@ -201,8 +201,8 @@ def test_unified_cnki_taxonomy_filters_and_cursor(cnki_catalog):
 
 @pytest.mark.parametrize('baseline', [False, True])
 def test_stale_projection_filtered_search_and_totals(reading, tmp_path, baseline):
-    from cirdc.web import cnki_fulltext, cnki_resource_index
-    from cirdc.web.cnki_bundle.builder import build_bundle
+    from siftra.web import cnki_fulltext, cnki_resource_index
+    from siftra.web.cnki_bundle.builder import build_bundle
 
     catalog, _, target, _ = reading
     raw = target.parents[2]

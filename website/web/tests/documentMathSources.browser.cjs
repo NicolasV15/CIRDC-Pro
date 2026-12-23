@@ -1,17 +1,17 @@
 /* Fixture-only equation source acceptance. Set PLAYWRIGHT_MODULE, optionally
- * PLAYWRIGHT_CHROMIUM_EXECUTABLE, CIRDC_DOCUMENT_FIXTURE, CIRDC_EXPECTED_SOURCES,
- * and CIRDC_BROWSER_OUTPUT. No real source, PDF or collection requests are made. */
+ * PLAYWRIGHT_CHROMIUM_EXECUTABLE, SIFTRA_DOCUMENT_FIXTURE, SIFTRA_EXPECTED_SOURCES,
+ * and SIFTRA_BROWSER_OUTPUT. No real source, PDF or collection requests are made. */
 const fs=require('node:fs/promises'),path=require('node:path'),assert=require('node:assert/strict'),ts=require('typescript');
 const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 /** Phones keep the language switch in the header menu. */
 async function chooseLanguage(page,name){const menu=page.locator('.header-more-trigger');if(await menu.isVisible())await menu.click();await page.locator('.app-header .language-switch').getByRole('button',{name,exact:true}).click();}
-const root=path.resolve(__dirname,'../../src/cirdc/web/static'),src=path.resolve(__dirname,'../src'),origin='http://equation-source.test',aid='83000803';
+const root=path.resolve(__dirname,'../../src/siftra/web/static'),src=path.resolve(__dirname,'../src'),origin='http://equation-source.test',aid='83000803';
 const tex=String.raw`\begin{equation*} FoM_{RFE} = \frac {P_{RFE,CH}}{FR \cdot N}. \tag {11}\end{equation*}`;
 const synthetic='<section id="sec1"><h2>SECTION I. Source fixture</h2><p id="equation">Before <span class="doc-math">\\['+tex+'\\]</span><span id="source-box"><span>View Source</span><span>'+tex+'\n</span></span> after.</p><p id="plain">View Source is a phrase in ordinary text.</p><p><span class="doc-math">\\[x+y\\]</span><span id="mismatched"><span>View Source</span><span>x-y</span></span></p><p><a id="target">Target</a><a href="#target">Local reference</a></p></section>';
 const types={'.html':'text/html','.js':'text/javascript','.css':'text/css','.woff2':'font/woff2','.woff':'font/woff','.ttf':'font/ttf'};
 async function moduleURL(name,imports={}){let js=ts.transpileModule(await fs.readFile(path.join(src,name),'utf8'),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ESNext}}).outputText;for(const [key,url] of Object.entries(imports))js=js.replaceAll("'"+key+"'",JSON.stringify(url));return 'data:text/javascript;base64,'+Buffer.from(js).toString('base64');}
 async function main(){
- const body=process.env.CIRDC_DOCUMENT_FIXTURE?await fs.readFile(process.env.CIRDC_DOCUMENT_FIXTURE,'utf8'):synthetic,expected=Number(process.env.CIRDC_EXPECTED_SOURCES||1);
+ const body=(process.env.SIFTRA_DOCUMENT_FIXTURE||process.env.CIRDC_DOCUMENT_FIXTURE)?await fs.readFile((process.env.SIFTRA_DOCUMENT_FIXTURE||process.env.CIRDC_DOCUMENT_FIXTURE),'utf8'):synthetic,expected=Number((process.env.SIFTRA_EXPECTED_SOURCES||process.env.CIRDC_EXPECTED_SOURCES)||1);
  const sources=await moduleURL('documentMathSources.ts'),citations=await moduleURL('citations.ts'),titles=await moduleURL('titleMath.ts',{'./citations.ts':citations,'./texAccents.ts':await moduleURL('texAccents.ts')}),formats=await moduleURL('selectionFormats.ts',{'katex':'data:text/javascript;base64,'+Buffer.from(await fs.readFile(path.join(path.dirname(require.resolve('katex')),'katex.mjs'),'utf8')).toString('base64')}),copy=await moduleURL('selectionContent.ts',{'./titleMath':titles,'./selectionFormats':formats});
  const browser=await chromium.launch({headless:true,...(process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE?{executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE}:{})}),reports=[];
  try{
@@ -37,7 +37,7 @@ async function main(){
   },{sources,copy,body,expected});await dom.close();
   for(const profile of [{name:'desktop',width:1440,height:1000},{name:'mobile',width:390,height:844,touch:true},{name:'narrow-dark',width:320,height:760,touch:true,dark:true}]){
    const context=await browser.newContext({viewport:{width:profile.width,height:profile.height},locale:'zh-CN',isMobile:!!profile.touch,hasTouch:!!profile.touch,colorScheme:profile.dark?'dark':'light'}),blocked=[],posts=[],errors=[];
-   await context.addInitScript(()=>localStorage.setItem('cirdc.ui.language','zh'));
+   await context.addInitScript(()=>localStorage.setItem('siftra.ui.language','zh'));
    await context.route('**/*',async route=>{
     const req=route.request(),url=new URL(req.url()),p=url.pathname;if(req.method()!=='GET'){posts.push(p);return route.abort();}if(url.origin!==origin){blocked.push(req.url());return route.abort();}
     if(p==='/'||p.startsWith('/papers/'))return route.fulfill({contentType:'text/html',body:await fs.readFile(root+'/index.html')});
@@ -57,10 +57,10 @@ async function main(){
    if(profile.touch)await buttons.first().tap();else{await buttons.first().focus();await page.keyboard.press('Enter');}assert(await codes.first().isVisible());const raw=await codes.first().textContent();assert(raw.includes('\\begin{'));await buttons.first().focus();await page.keyboard.press('Space');assert(!await codes.first().isVisible());await buttons.first().click();
    await codes.first().evaluate(el=>{document.activeElement?.blur();const range=document.createRange();range.selectNodeContents(el);getSelection().removeAllRanges();getSelection().addRange(range);document.dispatchEvent(new Event('selectionchange'));});await page.getByRole('toolbar',{name:'选区复制',exact:true}).getByRole('button',{name:'复制 LaTeX',exact:true}).click();await page.getByRole('dialog').waitFor();assert.equal(await page.getByRole('textbox',{name:'格式源码',exact:true}).inputValue(),raw.trim());await page.getByRole('button',{name:'关闭复制预览',exact:true}).click();
    await chooseLanguage(page,'English');assert.equal(await buttons.first().textContent(),'View Source');assert(await codes.first().isVisible());await page.getByRole('button',{name:'收起正文',exact:true}).count();const toggle=page.locator('.document-reader .references-heading .reference-toggle');await toggle.click();assert(!await page.locator('.document-body').isVisible());await toggle.click();assert(await codes.first().isVisible());
-   if(process.env.CIRDC_BROWSER_OUTPUT){await buttons.last().scrollIntoViewIfNeeded();if(await buttons.last().getAttribute('aria-expanded')!=='true')await buttons.last().click();await page.screenshot({path:path.join(process.env.CIRDC_BROWSER_OUTPUT,'equation-source-'+profile.name+'.png')});}
+   if((process.env.SIFTRA_BROWSER_OUTPUT||process.env.CIRDC_BROWSER_OUTPUT)){await buttons.last().scrollIntoViewIfNeeded();if(await buttons.last().getAttribute('aria-expanded')!=='true')await buttons.last().click();await page.screenshot({path:path.join((process.env.SIFTRA_BROWSER_OUTPUT||process.env.CIRDC_BROWSER_OUTPUT),'equation-source-'+profile.name+'.png')});}
    assert(!await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth));assert.deepEqual(posts,[]);assert.deepEqual(blocked,[]);assert.deepEqual(errors,[]);reports.push({profile:profile.name,sources:expected,defaultCollapsed:true,renderedFormulas:expectedMath.length,originalFormulaCopySourcePreserved:true,touchOrKeyboardToggle:true,sourceCopy:true,languageAndBodyTogglePreserveState:true,realSourceRequests:0,pdfConversions:0});console.log(JSON.stringify(reports.at(-1)));await context.close();
   }
-  if(process.env.CIRDC_BROWSER_OUTPUT)await fs.writeFile(path.join(process.env.CIRDC_BROWSER_OUTPUT,'equation-source-result.json'),JSON.stringify({dom:domResult,reports},null,2)+'\n');
+  if((process.env.SIFTRA_BROWSER_OUTPUT||process.env.CIRDC_BROWSER_OUTPUT))await fs.writeFile(path.join((process.env.SIFTRA_BROWSER_OUTPUT||process.env.CIRDC_BROWSER_OUTPUT),'equation-source-result.json'),JSON.stringify({dom:domResult,reports},null,2)+'\n');
  }finally{await browser.close();}
 }
 main().catch(error=>{console.error(error);process.exitCode=1});

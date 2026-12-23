@@ -1,6 +1,7 @@
 import {citationText} from './citations.ts';
 import {paperVenueTags,type VenueReference} from './venueFamilies.ts';
-export const filenameKey='cirdc.download-template.v1';
+export const filenameKey='siftra.download-template.v1';
+export const legacyFilenameKey='cirdc.download-template.v1';
 export const defaultFilenameTemplate='{year}_{abbr}_{id}_{title}';
 export function defaultFilenameTemplateFor(source:'ieee'|'arxiv'|'cnki'='ieee'){
  return source==='arxiv'||source==='cnki'?'{year}_{id}_{title}':defaultFilenameTemplate;

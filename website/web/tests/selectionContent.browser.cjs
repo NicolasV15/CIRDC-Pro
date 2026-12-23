@@ -1,5 +1,5 @@
 /* Fixture-only acceptance. Set PLAYWRIGHT_MODULE, optionally
- * PLAYWRIGHT_CHROMIUM_EXECUTABLE and CIRDC_BROWSER_OUTPUT. All requests are mocked. */
+ * PLAYWRIGHT_CHROMIUM_EXECUTABLE and SIFTRA_BROWSER_OUTPUT. All requests are mocked. */
 const fs=require('node:fs/promises'),path=require('node:path'),assert=require('node:assert/strict'),ts=require('typescript');
 const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 const root=path.resolve(__dirname,'../src');
@@ -47,7 +47,7 @@ async function main(){
    set('<p><span class="katex"><span class="katex-html">UNKNOWN</span></span></p>');const unknown=whole(scope.firstChild);eq(unknown.values.text,'','formula without TeX is not reconstructed');if(!unknown.warnings.text.includes('math-unavailable'))throw Error('math warning missing');
    return reports;
   },content);
-  assert.equal(requests,0);if(process.env.CIRDC_BROWSER_OUTPUT)await fs.writeFile(path.join(process.env.CIRDC_BROWSER_OUTPUT,'dom-result.json'),JSON.stringify({passed:reports.length,reports,networkRequests:requests},null,2)+'\n');console.log(JSON.stringify({passed:reports.length,networkRequests:requests}));
+  assert.equal(requests,0);if((process.env.SIFTRA_BROWSER_OUTPUT||process.env.CIRDC_BROWSER_OUTPUT))await fs.writeFile(path.join((process.env.SIFTRA_BROWSER_OUTPUT||process.env.CIRDC_BROWSER_OUTPUT),'dom-result.json'),JSON.stringify({passed:reports.length,reports,networkRequests:requests},null,2)+'\n');console.log(JSON.stringify({passed:reports.length,networkRequests:requests}));
  }finally{await browser.close();}
 }
 main().catch(error=>{console.error(error);process.exitCode=1});

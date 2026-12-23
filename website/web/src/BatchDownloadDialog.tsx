@@ -1,7 +1,8 @@
 import {useEffect,useRef,useState} from 'react';
 import {t,useLanguage} from './i18n';
 import {loadPapers,type LoadedPaper,type BatchFailure,type SelectedPaper} from './paperBatch';
-import {defaultFilenameTemplateFor,filenameKey,filenameFields,templateHas,toggleFilenameField,filenameTemplateError,downloadFilenames,type FilenameField} from './downloadNames';
+import {defaultFilenameTemplateFor,filenameKey,legacyFilenameKey,filenameFields,templateHas,toggleFilenameField,filenameTemplateError,downloadFilenames,type FilenameField} from './downloadNames';
+import {readMigratedLocalStorage} from './storageMigration.ts';
 import {readPdfHead,checkDownloads,downloadGroups,safeResourceHref as safeHref,fileStatusLabels,type FileCheck,type FileStatus,type DownloadGroup} from './downloadAvailability';
 import Icon from './Icon';
 import {recordPositiveAction} from './githubSupport';
@@ -14,9 +15,9 @@ function displayNumber(item:LoadedPaper){
  return record.source==='cnki'?record.sourceId||id:id;
 }
 export default function BatchDownloadDialog({selected,fetcher,onClose,source='ieee'}:{selected:SelectedPaper[];fetcher:(path:string,method?:string,data?:unknown)=>Promise<any>;onClose:()=>void;source?:'ieee'|'arxiv'|'cnki'}){
- const storageKey=source==='ieee'?filenameKey:filenameKey+'.'+source,defaultTemplate=defaultFilenameTemplateFor(source);
+ const storageKey=source==='ieee'?filenameKey:filenameKey+'.'+source,legacyStorageKey=source==='ieee'?legacyFilenameKey:legacyFilenameKey+'.'+source,defaultTemplate=defaultFilenameTemplateFor(source);
  useLanguage();const dialog=useRef<HTMLDialogElement>(null),close=useRef<HTMLButtonElement>(null);
- const [template,setTemplate]=useState(()=>{try{return localStorage.getItem(storageKey)??defaultTemplate;}catch{return defaultTemplate;}}),[items,setItems]=useState<LoadedPaper[]>([]),[failures,setFailures]=useState<BatchFailure[]>([]),[loading,setLoading]=useState(true),[progress,setProgress]=useState(0),[attempt,setAttempt]=useState(0),[busy,setBusy]=useState(false),[error,setError]=useState(''),[prepared,setPrepared]=useState<Prepared>(),[checks,setChecks]=useState<FileCheck[]>([]),[checking,setChecking]=useState(false),[checked,setChecked]=useState(0);
+ const [template,setTemplate]=useState(()=>readMigratedLocalStorage(storageKey,legacyStorageKey)??defaultTemplate),[items,setItems]=useState<LoadedPaper[]>([]),[failures,setFailures]=useState<BatchFailure[]>([]),[loading,setLoading]=useState(true),[progress,setProgress]=useState(0),[attempt,setAttempt]=useState(0),[busy,setBusy]=useState(false),[error,setError]=useState(''),[prepared,setPrepared]=useState<Prepared>(),[checks,setChecks]=useState<FileCheck[]>([]),[checking,setChecking]=useState(false),[checked,setChecked]=useState(0);
  useEffect(()=>{const box=dialog.current;if(!box)return;const opener=document.activeElement instanceof HTMLElement?document.activeElement:null,overflow=document.body.style.overflow;box.showModal();document.body.style.overflow='hidden';close.current?.focus();return()=>{if(box.open)box.close();document.body.style.overflow=overflow;if(opener?.isConnected)opener.focus();};},[]);
  const key=selected.map(p=>p.number).join(',');
  useEffect(()=>{

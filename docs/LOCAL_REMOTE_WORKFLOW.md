@@ -6,8 +6,8 @@ network access and debugging. It is not a remote-only materials directory.
 
 ## One repository for backend and frontend
 
-The repository root is the shared development entrypoint. `src/cirdc/` owns the
-maintained metadata backend; `website/src/cirdc/web/` owns website APIs and
+The repository root is the shared development entrypoint. `src/siftra/` owns the
+maintained metadata backend; `website/src/siftra/web/` owns website APIs and
 `website/web/` owns the React frontend. `website/` has no nested Git repository:
 review and commit both components from the root. The website retains a separate
 Python package and lockfile because its compatibility engine and the maintenance
@@ -24,7 +24,7 @@ sh tools/web build
 Reuse an existing development environment when present; do not recreate it or
 follow a runtime-environment link for setup. Root maintenance setup remains
 `sh tools/setup.sh`. Run its tests with `.venv/bin/python -m pytest` from the root.
-Keep the two pytest runs separate because both packages use the `cirdc` namespace.
+Keep the two pytest runs separate because both packages use the `siftra` namespace.
 Refresh regular installed packages after source changes; editable development
 installs read their corresponding source tree directly.
 
@@ -41,10 +41,10 @@ Existing website releases, service environments and private state remain at thei
 configured deployment locations. A former source path may remain as a compatibility
 link to this checkout; edit the canonical source here. The ignored machine context
 and `website/.workspace/` locate the existing deployment and verification records.
-For an authorized website deployment, set `CIRDC_WEB_ROOT` to that existing deployment
+For an authorized website deployment, set `SIFTRA_WEB_ROOT` to that existing deployment
 root before calling `sh tools/web deploy RELEASE_ID`. Publication requires an
 existing environment, account/index state and a previous wheel for rollback.
-For a prepared environment transition, `CIRDC_WEB_PYTHON` selects an absolute
+For a prepared environment transition, `SIFTRA_WEB_PYTHON` selects an absolute
 Python path matching the service configuration. Installation and protection checks
 apply to that environment; a shared worker environment is not reinstalled. Keep
 the previous environment and service configuration available for rollback.
@@ -64,9 +64,9 @@ The ignored materials/, artifacts/ and work/ directories hold supplied reference
 material, user-facing outputs and temporary work respectively. They do not hold
 database credentials, target profiles or collection checkpoints.
 
-The ignored .cirdc/local-workspace file, when present, contains only an absolute
+The ignored .siftra/local-workspace (or legacy .cirdc/local-workspace) file, when present, contains only an absolute
 path to private machine context outside Git. That context locates the selected
-runtime, target profiles and current task records. .cirdc/active-target continues
+runtime, target profiles and current task records. .siftra/active-target (with legacy .cirdc/active-target fallback) continues
 to select the existing development CLI/MCP target; do not silently replace it.
 
 ## Development and fixed runtimes
@@ -78,7 +78,7 @@ to select the existing development CLI/MCP target; do not silently replace it.
   a new runtime for a changed release instead of reinstalling the old one.
 - A worker already running from a normal installed package may remain in its
   current environment until its task stops. Mark that environment with
-  .cirdc-runtime-protected and leave its Python, installed package and profile
+  .siftra-runtime-protected (or legacy .cirdc-runtime-protected) and leave its Python, installed package and profile
   unchanged. This is a setup guard, not a scheduler or a process-status marker.
 - The existing setup.sh refuses to overwrite a marked environment. For a separate
   development environment, use the project's environment setup facilities with
@@ -88,15 +88,15 @@ to select the existing development CLI/MCP target; do not silently replace it.
 - A source-only or documentation change does not require reinstalling the
   environment of a live worker. If application code changes, test the new package
   in isolation and choose a deliberate transition point.
-- The existing tools/cirdc and project MCP still use their configured .venv.
-  For a separate development environment, invoke its Python with -m cirdc.cli
+- The existing tools/siftra and project MCP still use their configured .venv.
+  For a separate development environment, invoke its Python with -m siftra.cli
   and run tests with that interpreter. Do not assume the legacy launcher follows
   a newly created development environment.
 
 ## Run a configured local node
 
-Use sh tools/node ROLE with the normal CIRDC arguments. The role resolves the
-ignored .cirdc/node-ROLE path pointer to an executable private launcher outside
+Use sh tools/node ROLE with the normal Siftra arguments. The role resolves the
+ignored .siftra/node-ROLE (or legacy .cirdc/node-ROLE) path pointer to an executable private launcher outside
 Git. That launcher selects a fixed Python/package and a private target profile.
 It starts the CLI on this computer; its target may store data over SSH.
 

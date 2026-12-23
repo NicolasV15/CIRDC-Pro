@@ -14,8 +14,8 @@ import pymupdf as fitz
 import pytest
 from lxml import html
 
-from cirdc.web.cnki_bundle import builder, converter, extractor, inspector, mineru, rendering
-from cirdc.web.cnki_bundle.cli import load_index, main, match_paper
+from siftra.web.cnki_bundle import builder, converter, extractor, inspector, mineru, rendering
+from siftra.web.cnki_bundle.cli import load_index, main, match_paper
 
 
 def pdf_bytes(pages=3, *, toc=(), texts=()):
@@ -568,7 +568,7 @@ def test_bundle_paths_and_symlinks_are_confined(tmp_path):
 
 
 def test_bundle_keeps_catalog_fingerprint_identity_as_reader_namespace(tmp_path):
-    from cirdc.web.cnki_resources import LocalBundleProvider
+    from siftra.web.cnki_resources import LocalBundleProvider
 
     source = tmp_path / "source.pdf"
     source.write_bytes(pdf_bytes(1))
@@ -730,7 +730,7 @@ def test_real_child_limits_clean_environment_and_closed_stdin(tmp_path, monkeypa
 def test_module_cli_entrypoint_uses_own_website_package(tmp_path):
     source = tmp_path / "source.pdf"
     source.write_bytes(pdf_bytes(1))
-    result = subprocess.run([sys.executable, "-m", "cirdc.web.cnki_bundle", "ingest-file", str(source),
+    result = subprocess.run([sys.executable, "-m", "siftra.web.cnki_bundle", "ingest-file", str(source),
                              "--raw-root", str(tmp_path / "raw"), "--cnki-id", "CDFD:module-fixture"],
                             capture_output=True, text=True, timeout=30, check=True)
     assert json.loads(result.stdout)["manifest"]["page_count"] == 1
@@ -838,7 +838,7 @@ def test_cli_config_catalog_doi_and_doctor(tmp_path, monkeypatch, tool_config, c
     config.write_text(json.dumps({"raw_root": str(tmp_path / "raw"), "catalog_path": str(catalog)}))
     assert main(["--config", str(config), "ingest-file", str(source), "--doi", "10.1234/d.cnki.example.2024.000001", "--paper-id", "42"]) == 0
     assert json.loads(capsys.readouterr().out)["manifest"]["paper_id"] == 42
-    monkeypatch.setattr("cirdc.web.cnki_bundle.cli.doctor", lambda _: {"ready": True})
+    monkeypatch.setattr("siftra.web.cnki_bundle.cli.doctor", lambda _: {"ready": True})
     assert main(["doctor", "--config", str(config)]) == 0
     assert json.loads(capsys.readouterr().out)["ready"] is True
 

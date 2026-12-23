@@ -1,7 +1,7 @@
 import asyncio
 import sqlite3
 
-from cirdc.web.visits import ReaderVisitRecords,VisitStore,client_address,tracked_request
+from siftra.web.visits import ReaderVisitRecords,VisitStore,client_address,tracked_request
 from test_web import website as website
 
 
@@ -59,8 +59,8 @@ def test_recording_failure_does_not_change_reader_response(tmp_path,monkeypatch)
 
 def test_public_reader_integration_is_opt_in_and_does_not_add_account_login(website,tmp_path,monkeypatch):
     from starlette.testclient import TestClient
-    from cirdc.web.app import create_app
-    path=tmp_path/'visitors.sqlite';monkeypatch.setenv('CIRDC_WEB_VISITS_FILE',str(path))
+    from siftra.web.app import create_app
+    path=tmp_path/'visitors.sqlite';monkeypatch.setenv('SIFTRA_WEB_VISITS_FILE',str(path))
     with TestClient(create_app(website,reader_auth='public'),client=('198.51.100.20',1234)) as client:
         response=client.get('/api/overview',headers={'X-Forwarded-For':'203.0.113.55'})
         assert response.status_code==200

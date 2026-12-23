@@ -1,6 +1,7 @@
 (function(config,fontIdsConfig){
  'use strict';
- var key='cirdc.ui.theme.v1',pairKey='cirdc.ui.theme-pair.v1',fontKey='cirdc.ui.font.v1',defaultPair='plain-white:graphite';
+ var key='siftra.ui.theme.v1',pairKey='siftra.ui.theme-pair.v1',fontKey='siftra.ui.font.v1',defaultPair='plain-white:graphite';
+ var legacyKey='cirdc.ui.theme.v1',legacyPairKey='cirdc.ui.theme-pair.v1',legacyFontKey='cirdc.ui.font.v1';
  var listeners=new Set(),fontListeners=new Set(),media;
  var ids=new Set(config.map(function(t){return t.id;}));
  var lightIds=new Set(config.filter(function(t){return t.scheme==='light';}).map(function(t){return t.id;}));
@@ -16,10 +17,20 @@
   return l+':'+d;
  }
  function normalizeFont(value){return fontIds.has(value)?value:'serif';}
+ function readMigrated(nextKey,oldKey){
+  var current=localStorage.getItem(nextKey);
+  if(current!==null&&current!=='')return current;
+  var legacy=localStorage.getItem(oldKey);
+  if(legacy!==null&&legacy!==''){
+   try{localStorage.setItem(nextKey,legacy);}catch(e){}
+   return legacy;
+  }
+  return current;
+ }
  var browserPreference='system',browserPair=defaultPair,browserFont='serif';
- try{browserPreference=normalize(localStorage.getItem(key));}catch(e){}
- try{browserPair=normalizePair(localStorage.getItem(pairKey));}catch(e){}
- try{browserFont=normalizeFont(localStorage.getItem(fontKey));}catch(e){}
+ try{browserPreference=normalize(readMigrated(key,legacyKey));}catch(e){}
+ try{browserPair=normalizePair(readMigrated(pairKey,legacyPairKey));}catch(e){}
+ try{browserFont=normalizeFont(readMigrated(fontKey,legacyFontKey));}catch(e){}
  var preference=browserPreference,pair=browserPair,font=browserFont,snapshot='',accountThemeMode=false,accountFontMode=false;
  try{media=window.matchMedia('(prefers-color-scheme: dark)');}catch(e){media={matches:false};}
  function apply(nextPref,nextPair){
@@ -48,7 +59,7 @@
   if(normalized!==font){font=normalized;fontListeners.forEach(function(listener){listener();});}
  }
  // Account methods keep browser-local anonymous preferences untouched (even when localStorage is blocked).
- window.CIRDCTheme={
+ window.SiftraTheme={
   getSnapshot:function(){return snapshot;},
   getPairSnapshot:function(){return pair;},
   getBrowserPreference:function(){return browserPreference;},
@@ -75,8 +86,8 @@
   },
   restore:function(){
    accountThemeMode=false;
-   try{browserPreference=normalize(localStorage.getItem(key));}catch(e){}
-   try{browserPair=normalizePair(localStorage.getItem(pairKey));}catch(e){}
+   try{browserPreference=normalize(readMigrated(key,legacyKey));}catch(e){}
+   try{browserPair=normalizePair(readMigrated(pairKey,legacyPairKey));}catch(e){}
    apply(browserPreference,browserPair);
   },
   subscribe:function(listener){listeners.add(listener);return function(){listeners.delete(listener);};},
@@ -92,7 +103,7 @@
   },
   restoreFont:function(){
    accountFontMode=false;
-   try{browserFont=normalizeFont(localStorage.getItem(fontKey));}catch(e){}
+   try{browserFont=normalizeFont(readMigrated(fontKey,legacyFontKey));}catch(e){}
    applyFont(browserFont);
   },
   subscribeFont:function(listener){fontListeners.add(listener);return function(){fontListeners.delete(listener);};}

@@ -1,4 +1,5 @@
 import {useSyncExternalStore} from 'react';
+import {readMigratedLocalStorage} from './storageMigration.ts';
 const messages:Record<string,string>={
   "Standard 引擎": "Standard engine",
   "Advanced 引擎": "Advanced engine",
@@ -269,7 +270,7 @@ const messages:Record<string,string>={
   "暂无摘要": "No abstract available",
   "未知作者": "Unknown author",
   "当前为知网硕博元数据检索阶段，原文 PDF 下载与正文解析将在下一阶段接入。": "Currently in CNKI thesis metadata stage; PDF download and full-text parsing will be integrated in the next phase.",
-  "知网硕博目录尚未配置或暂不可用，请检查 CIRDC_CNKI_READER_CONFIG。": "CNKI thesis catalog is not configured or unavailable. Check CIRDC_CNKI_READER_CONFIG.",
+  "知网硕博目录尚未配置或暂不可用，请检查 SIFTRA_CNKI_READER_CONFIG。": "CNKI thesis catalog is not configured or unavailable. Check SIFTRA_CNKI_READER_CONFIG.",
   "博士 / 硕士": "Doctoral / Master's",
   "试试其他搜索词，或放宽学位、高校与年份条件。": "Try other search terms, or broaden degree, institution, and year filters.",
   "高校": "Institution",
@@ -1069,7 +1070,7 @@ const messages:Record<string,string>={
   "账户退出": "Signed out",
   "密码修改": "Password changed",
   "测试账户清理": "Test account removed",
-  "CIRDC Pro · 文献数据库": "CIRDC Pro · Literature database",
+  "Siftra · 文献数据库": "Siftra · Literature database",
   "Failed to fetch": "The network request failed. Check your connection and try again.",
   "已启用": "Enabled",
   "已禁用": "Disabled"
@@ -1107,7 +1108,7 @@ Object.assign(messages,{
  "清除筛选条件":"Clear filters",
 });
 
-const storageKey='cirdc.ui.language';
+const storageKey='siftra.ui.language',legacyStorageKey='cirdc.ui.language';
 const listeners=new Set<()=>void>();
 function storedLanguage(value:unknown):Language|undefined{return value==='zh'||value==='en'?value:undefined;}
 function browserLanguages():readonly string[]{
@@ -1120,7 +1121,7 @@ export function resolveLanguagePreference(value:unknown,languages:readonly strin
  return 'zh';
 }
 let preference:Language|undefined;
-try{preference=storedLanguage(localStorage.getItem(storageKey))}catch{/* Storage may be disabled. */}
+try{preference=storedLanguage(readMigratedLocalStorage(storageKey,legacyStorageKey))}catch{/* Storage may be disabled. */}
 let language:Language=resolveLanguagePreference(preference);
 const reverse=new Map(Object.entries(messages).map(([zh,en])=>[en,zh]));
 export function locale(){return language==='zh'?'zh-CN':'en-US'}
@@ -1132,7 +1133,7 @@ export function t(key:string,values:Record<string,string|number>={}){
  const output=language==='en'?(messages[canonical]||text):canonical;
  return (whitespace?.[1]||'')+output.replace(/\{(\w+)\}/g,(match,name)=>name in values?String(values[name]):match)+(whitespace?.[3]||'');
 }
-function applyDocument(){document.documentElement.lang=language==='zh'?'zh-CN':'en';document.title=t('CIRDC Pro · 文献数据库')}
+function applyDocument(){document.documentElement.lang=language==='zh'?'zh-CN':'en';document.title=t('Siftra · 文献数据库')}
 export function setLanguage(value:Language,remember=true){
  if(value!=='zh'&&value!=='en')return;
  language=value;
@@ -1181,7 +1182,7 @@ export function contentTypeLabel(value:string|undefined){return value||''}
 export function keywordGroupLabel(value:string){const groups:Record<string,string>={ieeekeywords:'IEEE 关键词',ieeeterms:'IEEE 关键词',authorkeywords:'作者关键词',inspeccontrolledindexing:'INSPEC 受控术语',inspeccontrolledterms:'INSPEC 受控术语',inspecnoncontrolledindexing:'INSPEC 非受控术语',inspecnoncontrolledterms:'INSPEC 非受控术语',meshterms:'医学主题词',indexterms:'索引词'};return t(groups[value.toLowerCase().replace(/[^a-z]/g,'')]||value)}
 
 Object.assign(messages,{"机构未授权：{n} 篇（{rate}）":"Institution not licensed: {n} ({rate})"});
-Object.assign(messages,{"账户设置": "Account settings", "账户": "Account", "角色": "Role", "退出登录": "Sign out", "忘记密码时请联系管理员重置。": "If you forget your password, ask an administrator to reset it.", "外观与语言": "Appearance and language", "自动同步到你登录的其他设备。": "Synced across devices where you sign in.", "主题": "Theme", "已取消收藏 {n} 篇。": "Removed {n} favorites.", "我的收藏": "My favorites", "按来源筛选收藏": "Filter favorites by source", "确认取消收藏 {n} 篇": "Confirm removing {n}", "保留": "Keep", "取消收藏": "Remove favorite", "下载 PDF": "Download PDFs", "清空选择": "Clear selection", "单次最多打包 {limit} 篇（已选 {n} 篇）。": "Up to {limit} papers per ZIP ({n} selected).", "正在读取收藏…": "Loading favorites…", "这个来源还没有收藏": "No favorites from this source yet", "还没有收藏的论文": "No favorite papers yet", "在检索结果或论文详情中点击「收藏」即可保存。": "Choose “Save” in search results or on a paper page.", "去检索论文": "Search papers", "有更新版本 v{v}": "Newer version v{v}", "收藏于 {date}": "Saved {date}", "下载收藏的 PDF": "Download favorite PDFs", "已选 {n} 篇（仅含已有 PDF）": "{n} selected (cached PDFs only)", "可用字段：{id}、{title}、{year}；arXiv 编号包含版本。": "Fields: {id}, {title}, {year}; arXiv identifiers include the version.", "正在打包…": "Packaging…", "准备 ZIP": "Prepare ZIP", "已打包 {n} 个 PDF": "{n} PDFs packaged", "，{n} 篇未包含": "; {n} not included", "下载 ZIP": "Download ZIP", "链接将于 {time} 失效。": "Link expires at {time}.", "删除服务器上的压缩包": "Delete the ZIP from the server", "压缩包已删除。": "The ZIP was deleted.", "没有可打包的 PDF。": "No PDFs available to package.", "未包含 {n} 篇": "{n} not included", "取消收藏（{versions}）：": "Remove favorite ({versions}): ", "取消收藏：": "Remove favorite: ", "收藏论文：": "Save paper: ", "已收藏 {versions}": "Saved {versions}", "已收藏": "Saved", "收藏": "Save", "、": ", ", "登录 CIRDC Pro": "Sign in to CIRDC Pro", "登录后可收藏论文，并在不同设备上同步主题和语言。": "Sign in to save papers and sync your theme and language across devices.", "还没有账户？": "No account yet? ", "注册": "Register", "继续匿名浏览": "Continue without signing in", "两次输入的密码不一致。": "The passwords do not match.", "收藏论文，": "Save papers,", "在任何设备继续阅读。": "keep reading on any device.", "创建账户": "Create account", "小写字母开头，可含数字、下划线和连字符，最多 32 个字符。": "Start with a lowercase letter; use lowercase letters, digits, underscores or hyphens; at most 32 characters.", "密码 · 至少 8 个字符": "Password · at least 8 characters", "再次输入密码": "Enter the password again", "正在创建…": "Creating…", "创建并登录": "Create and sign in", "已有账户？": "Already have an account? ", "偏好未能保存到账户，本次更改仅在当前页面生效。": "Preferences could not be saved to your account; the change applies to this page only.", "暂时无法读取账户偏好，当前使用此浏览器的设置。": "Account preferences could not be loaded; this browser's settings are used.", "没有已缓存的 PDF": "No cached PDF", "离线包未包含此文件": "Not included in the offline bundle", "文件无法读取": "File could not be read", "论文暂不可读取": "Paper currently unavailable", "该版本暂不可读取": "This version is currently unavailable", "目录暂时不可用": "Catalog temporarily unavailable", "该用户名已被使用。": "That username is already taken.", "注册过于频繁，请稍后再试。": "Too many registrations; try again later.", "用户名或密码不符合要求。": "The username or password does not meet the requirements.", "请先登录。": "Please sign in first.", "收藏的论文或版本不存在。": "The paper or version does not exist.", "收藏请求无效。": "Invalid favorite request.", "一次最多打包 100 篇。": "At most 100 papers per ZIP.", "打包失败，请重试。": "Packaging failed. Try again.", "压缩包已过期或不存在，请重新打包。": "The ZIP has expired or does not exist; prepare it again.", "设置值无效。": "Invalid setting."});
+Object.assign(messages,{"账户设置": "Account settings", "账户": "Account", "角色": "Role", "退出登录": "Sign out", "忘记密码时请联系管理员重置。": "If you forget your password, ask an administrator to reset it.", "外观与语言": "Appearance and language", "自动同步到你登录的其他设备。": "Synced across devices where you sign in.", "主题": "Theme", "已取消收藏 {n} 篇。": "Removed {n} favorites.", "我的收藏": "My favorites", "按来源筛选收藏": "Filter favorites by source", "确认取消收藏 {n} 篇": "Confirm removing {n}", "保留": "Keep", "取消收藏": "Remove favorite", "下载 PDF": "Download PDFs", "清空选择": "Clear selection", "单次最多打包 {limit} 篇（已选 {n} 篇）。": "Up to {limit} papers per ZIP ({n} selected).", "正在读取收藏…": "Loading favorites…", "这个来源还没有收藏": "No favorites from this source yet", "还没有收藏的论文": "No favorite papers yet", "在检索结果或论文详情中点击「收藏」即可保存。": "Choose “Save” in search results or on a paper page.", "去检索论文": "Search papers", "有更新版本 v{v}": "Newer version v{v}", "收藏于 {date}": "Saved {date}", "下载收藏的 PDF": "Download favorite PDFs", "已选 {n} 篇（仅含已有 PDF）": "{n} selected (cached PDFs only)", "可用字段：{id}、{title}、{year}；arXiv 编号包含版本。": "Fields: {id}, {title}, {year}; arXiv identifiers include the version.", "正在打包…": "Packaging…", "准备 ZIP": "Prepare ZIP", "已打包 {n} 个 PDF": "{n} PDFs packaged", "，{n} 篇未包含": "; {n} not included", "下载 ZIP": "Download ZIP", "链接将于 {time} 失效。": "Link expires at {time}.", "删除服务器上的压缩包": "Delete the ZIP from the server", "压缩包已删除。": "The ZIP was deleted.", "没有可打包的 PDF。": "No PDFs available to package.", "未包含 {n} 篇": "{n} not included", "取消收藏（{versions}）：": "Remove favorite ({versions}): ", "取消收藏：": "Remove favorite: ", "收藏论文：": "Save paper: ", "已收藏 {versions}": "Saved {versions}", "已收藏": "Saved", "收藏": "Save", "、": ", ", "登录 Siftra": "Sign in to Siftra", "登录后可收藏论文，并在不同设备上同步主题和语言。": "Sign in to save papers and sync your theme and language across devices.", "还没有账户？": "No account yet? ", "注册": "Register", "继续匿名浏览": "Continue without signing in", "两次输入的密码不一致。": "The passwords do not match.", "收藏论文，": "Save papers,", "在任何设备继续阅读。": "keep reading on any device.", "创建账户": "Create account", "小写字母开头，可含数字、下划线和连字符，最多 32 个字符。": "Start with a lowercase letter; use lowercase letters, digits, underscores or hyphens; at most 32 characters.", "密码 · 至少 8 个字符": "Password · at least 8 characters", "再次输入密码": "Enter the password again", "正在创建…": "Creating…", "创建并登录": "Create and sign in", "已有账户？": "Already have an account? ", "偏好未能保存到账户，本次更改仅在当前页面生效。": "Preferences could not be saved to your account; the change applies to this page only.", "暂时无法读取账户偏好，当前使用此浏览器的设置。": "Account preferences could not be loaded; this browser's settings are used.", "没有已缓存的 PDF": "No cached PDF", "离线包未包含此文件": "Not included in the offline bundle", "文件无法读取": "File could not be read", "论文暂不可读取": "Paper currently unavailable", "该版本暂不可读取": "This version is currently unavailable", "目录暂时不可用": "Catalog temporarily unavailable", "该用户名已被使用。": "That username is already taken.", "注册过于频繁，请稍后再试。": "Too many registrations; try again later.", "用户名或密码不符合要求。": "The username or password does not meet the requirements.", "请先登录。": "Please sign in first.", "收藏的论文或版本不存在。": "The paper or version does not exist.", "收藏请求无效。": "Invalid favorite request.", "一次最多打包 100 篇。": "At most 100 papers per ZIP.", "打包失败，请重试。": "Packaging failed. Try again.", "压缩包已过期或不存在，请重新打包。": "The ZIP has expired or does not exist; prepare it again.", "设置值无效。": "Invalid setting."});
 Object.assign(messages,{"查看": "View", "最新作业": "Latest job", "暂无作业": "No jobs yet", "失败或受限作业": "Failed or restricted jobs", "索引中的论文记录": "Paper records in the index", "待提交结果 {n}": "{n} results awaiting submission", "自主注册 {self} · 已停用 {disabled}": "Self-registered {self} · Disabled {disabled}", "确认启动后台作业": "Confirm starting the background job", "正在读取…": "Loading…", "确认恢复待办任务": "Confirm resuming pending tasks", "确认重试失败 / 受限任务": "Confirm retrying failed / restricted tasks", "暂无字段统计。": "No field statistics yet.", "新增读者 / 重置密码": "Add reader / reset password", "新建或重置后须在首次登录时改密。": "New or reset accounts must change the password at first sign-in.", "确认重置 {name} 的密码": "Confirm resetting the password of {name}", "按用户名筛选账户": "Filter accounts by username", "筛选用户名": "Filter usernames", "没有匹配的账户。": "No matching accounts.", "来源": "Origin", "自主注册": "Self-registered", "管理员开通": "Created by administrator", "确认禁用": "Confirm disabling", "暂无记录。": "No records yet.", "审计记录": "Audit log", "资料与采集": "Resources and collection", "概览": "Overview"});
 Object.assign(messages,{"提交者":"Submitter","未打包":"Not packaged"});
 Object.assign(messages,{"来源：arXiv HTML":"Source: arXiv HTML","来源：TeX 源码转换":"Source: converted from TeX source"});
@@ -1296,9 +1297,9 @@ Object.assign(messages,{
 
 // GitHub support entry, dialog and star nudge.
 Object.assign(messages,{
- "支持 CIRDC Pro":"Support CIRDC Pro",
+ "支持 Siftra":"Support Siftra",
  "{n} 个 Star":"{n} stars",
- "CIRDC Pro 是一个开源的科研文献检索与阅读平台。如果它对你的研究有帮助，欢迎在 GitHub 上点个 Star，让更多同行发现它。":"CIRDC Pro is an open-source platform for searching and reading research literature. If it helps your research, a Star on GitHub helps more colleagues discover it.",
+ "Siftra 是一个开源的科研文献检索与阅读平台。如果它对你的研究有帮助，欢迎在 GitHub 上点个 Star，让更多同行发现它。":"Siftra is an open-source platform for searching and reading research literature. If it helps your research, a Star on GitHub helps more colleagues discover it.",
  "去 GitHub 点 Star":"Star on GitHub",
  "感谢支持！你的 Star 是我们持续维护的动力。":"Thank you! Your Star keeps this project maintained.",
  "你已支持过本项目，感谢！":"You have already supported this project. Thank you!",
@@ -1308,12 +1309,12 @@ Object.assign(messages,{
  "推荐给同行":"Recommend to colleagues",
  "复制推荐文案":"Copy recommendation",
  "推荐文案":"Recommendation text",
- "已支持：感谢支持 CIRDC Pro，查看项目链接":"Supported: thanks for supporting CIRDC Pro. View project links",
- "Star：在 GitHub 上支持 CIRDC Pro":"Star: support CIRDC Pro on GitHub",
+ "已支持：感谢支持 Siftra，查看项目链接":"Supported: thanks for supporting Siftra. View project links",
+ "Star：在 GitHub 上支持 Siftra":"Star: support Siftra on GitHub",
  "已支持":"Supported",
  "在 GitHub 支持本项目":"Support us on GitHub",
  "感谢支持！":"Thanks for your support!",
- "CIRDC Pro 对你有帮助吗？":"Is CIRDC Pro helping your research?",
+ "Siftra 对你有帮助吗？":"Is Siftra helping your research?",
  "它是开源项目，在 GitHub 点个 Star 就是对作者最好的支持。":"It is open source. A Star on GitHub is the best way to support the author.",
  "去点 Star":"Star it",
  "以后再说":"Maybe later",

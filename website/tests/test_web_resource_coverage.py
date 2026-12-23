@@ -2,10 +2,10 @@ from contextlib import closing
 import pytest
 pytest.importorskip('argon2', reason='Install the web extra')
 from starlette.testclient import TestClient
-from cirdc.web.app import create_app
-from cirdc.web.index import save_meta
-from cirdc.web.settings import connect
-from cirdc.web.resources import ResourceProviders
+from siftra.web.app import create_app
+from siftra.web.index import save_meta
+from siftra.web.settings import connect
+from siftra.web.resources import ResourceProviders
 from test_web import website as website
 
 
@@ -29,7 +29,7 @@ def test_optional_coverage_extends_only_the_response_not_the_stored_index(websit
         assert 'configuration_secret' not in item
         assert body['index']['overview']==body['overview']
     with closing(connect('search.sqlite')) as db:
-        from cirdc.web.index import metadata
+        from siftra.web.index import metadata
         assert 'resource_coverage' not in metadata(db)['overview']
 
 

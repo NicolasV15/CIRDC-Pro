@@ -1,13 +1,15 @@
 /** GitHub support: repository links, a cached star count, the "supported" mark and the restrained
- * star nudge. Everything stays in this browser's localStorage; no request goes to the CIRDC server. */
+ * star nudge. Everything stays in this browser's localStorage; no request goes to the Siftra server. */
+import {readMigratedStorage} from './storageMigration.ts';
 
-export const DEFAULT_GITHUB_REPO='NicolasV15/CIRDC-Pro';
+export const DEFAULT_GITHUB_REPO='NicolasV15/Siftra';
 export const STAR_CACHE_TTL_MS=30*60*1000;
 export const STAR_FETCH_TIMEOUT_MS=4000;
 export const NUDGE_THRESHOLD=3;
 export const NUDGE_SNOOZE_MS=14*24*60*60*1000;
-export const supportStorageKeys={stars:'cirdc.github.stars',supported:'cirdc.github.supported',nudge:'cirdc.github.nudge'} as const;
-export const supportChangeEvent='cirdc-github-support';
+export const supportStorageKeys={stars:'siftra.github.stars',supported:'siftra.github.supported',nudge:'siftra.github.nudge'} as const;
+const legacySupportStorageKeys={supported:'cirdc.github.supported',nudge:'cirdc.github.nudge'} as const;
+export const supportChangeEvent='siftra-github-support';
 
 export type KeyValueStorage=Pick<Storage,'getItem'|'setItem'|'removeItem'>;
 export type GithubRepo={owner:string;repo:string;slug:string;home:string;issues:string;license:string;author:string;api:string};
@@ -91,13 +93,13 @@ export function formatStarCount(count:number){
  return (value<10?Math.floor(value*10)/10:Math.floor(value)).toString()+unit;
 }
 
-export function isSupported(storage=browserStorage()){return read(storage,supportStorageKeys.supported)==='1';}
+export function isSupported(storage=browserStorage()){return readMigratedStorage(storage,supportStorageKeys.supported,legacySupportStorageKeys.supported)==='1';}
 /** Recorded when the reader follows a "Star on GitHub" link; it permanently silences the nudge. */
 export function markSupported(storage=browserStorage()){write(storage,supportStorageKeys.supported,'1');notify();}
 
 export function readNudge(storage=browserStorage()):NudgeState{
  try{
-  const value=JSON.parse(read(storage,supportStorageKeys.nudge)||'null');
+  const value=JSON.parse(readMigratedStorage(storage,supportStorageKeys.nudge,legacySupportStorageKeys.nudge)||'null');
   const number=(item:unknown)=>typeof item==='number'&&Number.isFinite(item)&&item>0?item:0;
   return {count:Math.floor(number(value?.count)),snoozeUntil:number(value?.snoozeUntil),dismissed:value?.dismissed===true};
  }catch{return {count:0,snoozeUntil:0,dismissed:false};}
@@ -133,12 +135,12 @@ export function resetCountedActions(){counted.clear();}
 /** Visible text and accessible name of the header entry. The name starts with the visible word
  * ("Star" / "已支持" / "Supported") so voice-control users can say what they see. */
 export function starButtonText(translate:(key:string,values?:Record<string,string|number>)=>string,supported:boolean,stars:number|null){
- if(supported){const text=translate('已支持');return {text,label:translate('已支持：感谢支持 CIRDC Pro，查看项目链接')};}
- return {text:'Star',label:translate('Star：在 GitHub 上支持 CIRDC Pro')+(stars!==null?' · '+translate('{n} 个 Star',{n:stars}):'')};
+ if(supported){const text=translate('已支持');return {text,label:translate('已支持：感谢支持 Siftra，查看项目链接')};}
+ return {text:'Star',label:translate('Star：在 GitHub 上支持 Siftra')+(stars!==null?' · '+translate('{n} 个 Star',{n:stars}):'')};
 }
 /** Recommendation text in the interface language, ending with the repository link. */
 export function shareText(language:SupportLanguage,repo=githubRepo()){
  return language==='en'
-  ?`CIRDC Pro is an open-source platform for searching and reading research literature: IEEE and arXiv metadata, full-text reading, citation export and AI agent access in one place. Worth a look and a Star: ${repo.home}`
-  :`推荐一个开源科研文献检索与阅读平台 CIRDC Pro：IEEE、arXiv 论文元数据检索、全文阅读、引用导出与 AI Agent 接入一站完成。欢迎试用并点个 Star：${repo.home}`;
+  ?`Siftra is an open-source platform for searching and reading research literature: IEEE and arXiv metadata, full-text reading, citation export and AI agent access in one place. Worth a look and a Star: ${repo.home}`
+  :`推荐一个开源科研文献检索与阅读平台 Siftra：IEEE、arXiv 论文元数据检索、全文阅读、引用导出与 AI Agent 接入一站完成。欢迎试用并点个 Star：${repo.home}`;
 }

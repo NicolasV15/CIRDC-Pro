@@ -141,7 +141,7 @@ function highlightBodyHit(block:Element,hit:BodyHit){
   const range=new Range();
   range.setStart(from.node,from.offset);range.setEnd(to.node,to.offset+to.length);ranges.push(range);
  }
- if(ranges.length)CSS.highlights.set('cirdc-passage',new Highlight(...ranges));
+ if(ranges.length)CSS.highlights.set('siftra-passage',new Highlight(...ranges));
 }
 
 function CnkiReader({base,paperId,paperMeta,onReady,onReference}:{base:string;paperId:string;paperMeta?:DocumentImagePaperMeta;onReady?:()=>void;onReference:(order:number,source:HTMLElement)=>void}){

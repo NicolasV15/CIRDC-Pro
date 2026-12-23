@@ -1,8 +1,8 @@
 """Tests for local reference normalization and provider delegation."""
 import pytest
 
-from cirdc.provider import UpstreamError
-from cirdc.reference_source import article_id, fetch_references, normalize_reference, plain
+from siftra.provider import UpstreamError
+from siftra.reference_source import article_id, fetch_references, normalize_reference, plain
 
 
 def test_article_id_validation():

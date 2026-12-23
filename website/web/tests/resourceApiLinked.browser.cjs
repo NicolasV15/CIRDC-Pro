@@ -3,8 +3,8 @@ const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 (async()=>{
  const browser=await chromium.launch({headless:true,...(process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE?{executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE}:{})});
  try{
-  const origin=process.env.CIRDC_LINKED_ORIGIN,context=await browser.newContext({viewport:{width:390,height:950}}),page=await context.newPage(),posts=[],receipts=[],errors=[];let readSincePost=false,unreadSubmissions=0;
-  await context.addInitScript(()=>localStorage.setItem('cirdc.ui.language','zh'));
+  const origin=(process.env.SIFTRA_LINKED_ORIGIN||process.env.CIRDC_LINKED_ORIGIN),context=await browser.newContext({viewport:{width:390,height:950}}),page=await context.newPage(),posts=[],receipts=[],errors=[];let readSincePost=false,unreadSubmissions=0;
+  await context.addInitScript(()=>localStorage.setItem('siftra.ui.language','zh'));
   page.on('pageerror',e=>errors.push(e.message));
   page.on('request',r=>{const p=new URL(r.url()).pathname;if(r.method()==='GET'&&p==='/api/content/100')readSincePost=true;if(r.method()==='POST'&&p.endsWith('/ensure')){if(!readSincePost)unreadSubmissions++;readSincePost=false;posts.push(r.postDataJSON());}if(p.includes('/api/agent/v1/requests/'))receipts.push(p);});
   await context.route('**/*',route=>{const p=new URL(route.request().url()).pathname;if(p.endsWith('/metadata/status')||/\/(references|citations|patent-citations)$/.test(p))return route.fulfill({json:{state:'disabled',items:[],counts:{},total:0}});return route.continue();});

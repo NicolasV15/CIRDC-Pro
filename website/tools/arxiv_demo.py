@@ -15,13 +15,13 @@ from urllib.parse import parse_qsl, urlencode, urlsplit
 
 SITE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(SITE / 'src'))
-from cirdc.web.arxiv import Catalog
-from cirdc.web.arxiv import routes as catalog_routes
+from siftra.web.arxiv import Catalog
+from siftra.web.arxiv import routes as catalog_routes
 
 # Load the existing index implementation under a demo-only module identity, so its
 # local connection adapter cannot alter other applications or test modules.
-_index_spec = importlib.util.spec_from_file_location('cirdc.web._offline_demo_index',
-                                                     SITE / 'src/cirdc/web/index.py')
+_index_spec = importlib.util.spec_from_file_location('siftra.web._offline_demo_index',
+                                                     SITE / 'src/siftra/web/index.py')
 index = importlib.util.module_from_spec(_index_spec)
 _index_spec.loader.exec_module(index)
 from starlette.applications import Starlette
@@ -185,7 +185,7 @@ def create_demo(database, data=DATA, state=None):
         if path == '/api/search/unified':
             if request.query_params.get('field') == 'body':
                 return missing('demo_ieee_body_index_not_packaged', 409)
-            from cirdc.web.unified_search import UnifiedSearchUnavailable, unified_search
+            from siftra.web.unified_search import UnifiedSearchUnavailable, unified_search
             try:
                 result = unified_search(
                     dict(request.query_params),
@@ -225,7 +225,7 @@ def create_demo(database, data=DATA, state=None):
         return missing('demo_route_not_packaged')
 
     async def page(request):
-        raw = (SITE / 'src/cirdc/web/static/index.html').read_text()
+        raw = (SITE / 'src/siftra/web/static/index.html').read_text()
         banner = f'<aside class="hint" role="status">Offline real-data Demo · arXiv {len(seed["arxiv"])} / IEEE {len(ieee)} · No acquisition · '
         banner += '<a href="/?source=arxiv">arXiv</a> · <a href="/api/demo">Dataset / limitations</a></aside>'
         return HTMLResponse(raw.replace('<body>', '<body>' + banner))
@@ -238,7 +238,7 @@ def create_demo(database, data=DATA, state=None):
                       # StaticFiles must precede the SPA fallback so missing assets return 404.
                       ])
     from starlette.routing import Mount
-    app.routes.append(Mount('/assets', StaticFiles(directory=SITE / 'src/cirdc/web/static/assets')))
+    app.routes.append(Mount('/assets', StaticFiles(directory=SITE / 'src/siftra/web/static/assets')))
     app.routes.append(Route('/{path:path}', page))
     app.add_middleware(PersonalGuard, accounts=accounts, interface='reader')
     holder['app'] = app
@@ -273,7 +273,7 @@ def main():
         servers = [uvicorn.Server(uvicorn.Config(reader, host='127.0.0.1', port=args.port))]
         if args.admin_port:
             from demo_personal import create_admin_demo
-            admin = create_admin_demo(state, args.admin_scenario, SITE / 'src/cirdc/web/static')
+            admin = create_admin_demo(state, args.admin_scenario, SITE / 'src/siftra/web/static')
             servers.append(uvicorn.Server(uvicorn.Config(admin, host='127.0.0.1', port=args.admin_port)))
 
         async def serve():

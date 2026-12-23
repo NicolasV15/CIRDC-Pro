@@ -28,7 +28,7 @@ def deployment(tmp_path):
     shutil.copyfile(Path(__file__).parents[1] / 'tools/deploy_web.sh', script)
     previous = target / 'releases/previous/dist'
     previous.mkdir(parents=True)
-    (previous / 'cirdc_pro-0.3.0-py3-none-any.whl').write_text('previous')
+    (previous / 'siftra-0.3.0-py3-none-any.whl').write_text('previous')
     (target / 'current').symlink_to('releases/previous')
     (target / '.venv/bin').mkdir(parents=True)
     (target / '.runtime/state').mkdir(parents=True)
@@ -47,7 +47,7 @@ if name == 'uv' and args[0] == 'build':
     if os.environ.get('FAIL_BUILD'): sys.exit(1)
     out = Path(args[args.index('--out-dir') + 1])
     out.mkdir(parents=True)
-    (out / 'cirdc_pro-0.3.0-py3-none-any.whl').write_text('candidate')
+    (out / 'siftra-0.3.0-py3-none-any.whl').write_text('candidate')
 if name == 'systemctl' and 'stop' in args and os.environ.get('FAIL_STOP_ONCE'):
     marker = log.with_suffix('.stop')
     if not marker.exists():
@@ -63,7 +63,7 @@ if name == 'python' and os.environ.get('FAIL_STARTUP'): sys.exit(1)
         (commands / name).symlink_to(runner)
     (target / '.venv/bin/python').symlink_to(runner)
     env = {**os.environ, 'PATH': str(commands) + os.pathsep + os.environ['PATH'],
-           'CIRDC_WEB_ROOT': str(target), 'CIRDC_WEB_STATE': str(target / '.runtime/state'),
+           'SIFTRA_WEB_ROOT': str(target), 'SIFTRA_WEB_STATE': str(target / '.runtime/state'),
            'TEST_EVENTS': str(tmp_path / 'events.jsonl')}
     def publish(**options):
         return subprocess.run(['bash', str(script), 'candidate'], env={**env, **options},
@@ -99,12 +99,12 @@ def test_prepared_runtime_transition_does_not_reinstall_old_environment(deployme
     python = target / 'prepared/bin/python'
     python.parent.mkdir(parents=True)
     python.symlink_to((target / '.venv/bin/python').resolve())
-    (target / '.venv/.cirdc-runtime-protected').touch()
-    result = publish(CIRDC_WEB_PYTHON=str(python))
+    (target / '.venv/.siftra-runtime-protected').touch()
+    result = publish(SIFTRA_WEB_PYTHON=str(python))
     assert result.returncode == 0, result.stderr
     installs = [e for e in events() if e[:3] == ['uv', 'pip', 'install']]
     assert len(installs) == 1 and installs[0][installs[0].index('--python') + 1] == str(python)
-    assert (target / '.venv/.cirdc-runtime-protected').exists()
+    assert (target / '.venv/.siftra-runtime-protected').exists()
 
 
 def test_protection_applies_to_selected_runtime(deployment):
@@ -112,8 +112,8 @@ def test_protection_applies_to_selected_runtime(deployment):
     python = target / 'prepared/bin/python'
     python.parent.mkdir(parents=True)
     python.symlink_to((target / '.venv/bin/python').resolve())
-    (target / 'prepared/.cirdc-runtime-protected').touch()
-    assert publish(CIRDC_WEB_PYTHON=str(python)).returncode != 0
+    (target / 'prepared/.siftra-runtime-protected').touch()
+    assert publish(SIFTRA_WEB_PYTHON=str(python)).returncode != 0
     assert not events()
 
 
@@ -121,7 +121,7 @@ def test_protection_applies_to_selected_runtime(deployment):
 def test_publication_can_require_the_checked_wheel(deployment, matches):
     target, publish, events = deployment
     digest = hashlib.sha256(b'candidate' if matches else b'different artifact').hexdigest()
-    result = publish(CIRDC_WEB_EXPECTED_WHEEL_SHA256=digest)
+    result = publish(SIFTRA_WEB_EXPECTED_WHEEL_SHA256=digest)
     if matches:
         assert result.returncode == 0, result.stderr
         assert (target / 'current').readlink() == Path('releases/candidate')
@@ -161,7 +161,7 @@ def test_missing_rollback_wheel_blocks_publication(deployment):
 def test_environment_transition_can_restore_the_actual_serving_artifact(deployment):
     target,publish,events=deployment
     active=target/'active-environment.whl';active.write_text('active serving package')
-    result=publish(CIRDC_WEB_ROLLBACK_WHEEL=str(active),FAIL_HEALTH_ONCE='1')
+    result=publish(SIFTRA_WEB_ROLLBACK_WHEEL=str(active),FAIL_HEALTH_ONCE='1')
     assert result.returncode!=0 and 'previous release restored' in result.stderr
     installs=[e for e in events() if e[:3]==['uv','pip','install']]
     assert installs[-1][-1]==str(active)
@@ -169,7 +169,7 @@ def test_environment_transition_can_restore_the_actual_serving_artifact(deployme
 
 def test_invalid_environment_rollback_artifact_never_stops_services(deployment):
     target,publish,events=deployment
-    assert publish(CIRDC_WEB_ROLLBACK_WHEEL='missing-relative.whl').returncode!=0
+    assert publish(SIFTRA_WEB_ROLLBACK_WHEEL='missing-relative.whl').returncode!=0
     assert not events()
 
 

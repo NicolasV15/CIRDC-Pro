@@ -8,7 +8,7 @@ import time
 import pytest
 from starlette.responses import HTMLResponse, JSONResponse
 from starlette.routing import Route
-from cirdc.web.app import create_app
+from siftra.web.app import create_app
 from test_agent import agent_site, website  # noqa: F401
 from test_agent_clients import serve
 
@@ -42,11 +42,11 @@ def test_reader_api_late_receipt_recovery_and_terminal_polling(agent_site, monke
                 retry_attempts=1 if name=='wait' else 10,max_retry_attempts=10,next_retry_at=time.time()+60 if name=='wait' else None)
         return JSONResponse({'calls':len(provider.calls),'read':counters['read']})
     provider.routes=lambda:[Route('/api/content/{number}',status),Route('/fixture/{phase}',phase)]
-    monkeypatch.setattr('cirdc.web.agent.OVERHEAD',.2)
+    monkeypatch.setattr('siftra.web.agent.OVERHEAD',.2)
     script=Path(__file__).parents[1]/'web/tests/resourceApiLinked.browser.cjs'
     with serve(create_app(config,resource_providers=resources,reader_auth='public')) as origin:
         try:
-            result=subprocess.run(['node',str(script)],env={**os.environ,'CIRDC_LINKED_ORIGIN':origin},capture_output=True,text=True,timeout=40)
+            result=subprocess.run(['node',str(script)],env={**os.environ,'SIFTRA_LINKED_ORIGIN':origin,'CIRDC_LINKED_ORIGIN':origin},capture_output=True,text=True,timeout=40)
             assert result.returncode==0,result.stdout+result.stderr
             assert len(provider.calls)==1
         finally:release.set()

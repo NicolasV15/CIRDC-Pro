@@ -6,10 +6,10 @@ from unittest.mock import Mock
 
 import pytest
 
-from cirdc import basic_worker, citations, early_access, patent_citations, references
-from cirdc.config import Config
-from cirdc.engine import Service
-from cirdc.store import Store
+from siftra import basic_worker, citations, early_access, patent_citations, references
+from siftra.config import Config
+from siftra.engine import Service
+from siftra.store import Store
 
 
 def test_seed_fetch_prefetches_sync_cursors_once_and_skips_historic_checked(tmp_path, monkeypatch):
@@ -18,7 +18,7 @@ def test_seed_fetch_prefetches_sync_cursors_once_and_skips_historic_checked(tmp_
         def now(cls, tz=None):
             return cls(2026, 6, 1, tzinfo=tz)
 
-    monkeypatch.setattr('cirdc.engine.datetime', Clock)
+    monkeypatch.setattr('siftra.engine.datetime', Clock)
     config = Config(tmp_path, tmp_path / 'state')
     queries = []
     added = []

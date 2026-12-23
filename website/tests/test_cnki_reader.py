@@ -8,8 +8,8 @@ import pymysql
 from starlette.applications import Starlette
 from starlette.testclient import TestClient
 
-from cirdc.web.cnki import Catalog, _tokenize, resolve, routes
-from cirdc.web.cnki_taxonomy import VALID_INST_TIERS, VALID_IC_TRACKS, classify_institution, classify_ic_tracks
+from siftra.web.cnki import Catalog, _tokenize, resolve, routes
+from siftra.web.cnki_taxonomy import VALID_INST_TIERS, VALID_IC_TRACKS, classify_institution, classify_ic_tracks
 
 
 def _index_text(text):
@@ -17,7 +17,10 @@ def _index_text(text):
 
 
 def _contract_module(name):
-    path = Path(__file__).resolve().parents[2] / "src" / "cirdc" / "cnki" / (name + ".py")
+    root = Path(__file__).resolve().parents[2]
+    path = root / "src" / "siftra" / "cnki" / (name + ".py")
+    if not path.is_file():
+        path = root / "src" / "cirdc" / "cnki" / (name + ".py")
     spec = importlib.util.spec_from_file_location("contract_" + name, path)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
@@ -220,7 +223,7 @@ def test_advisor_aggregation_filters_and_readonly_index(cnki_catalog):
 
 
 def test_query_helpers_match_canonical_cjk_contract():
-    from cirdc.web import cnki
+    from siftra.web import cnki
     canonical = _contract_module('cjk')
     queries = ['', '锁相', 'SAR ADC', '28nm CMOS', '“低噪声 放大器”', 'ΣΔ ΔΣ', 'ＡＤＣ', '量子比特;Op amp', '不存在的短词']
     queries += [form for concept in canonical.CONCEPTS for form in concept['forms']]
@@ -326,7 +329,7 @@ class _MySQLConnection:
 
 
 def test_mysql_detail_alias_reference_reads_and_index_aggregates_are_select_only(cnki_catalog, tmp_path, monkeypatch):
-    from cirdc.web import cnki
+    from siftra.web import cnki
     _references_fixture(cnki_catalog)
     config = dict(cnki_catalog.config, mode='mysql', mysql={'database': 'thesis_catalog'})
     profile = tmp_path / 'mysql-reader.json'
@@ -364,7 +367,7 @@ def test_mysql_detail_alias_reference_reads_and_index_aggregates_are_select_only
 
 
 def test_identity_failures_query_errors_and_no_implicit_database_creation(cnki_catalog, monkeypatch, tmp_path):
-    from cirdc.web import cnki
+    from siftra.web import cnki
     cnki_catalog.config['database_id'] = 'wrong-id'
     with TestClient(Starlette(routes=routes(cnki_catalog))) as client:
         assert client.get('/api/cnki/papers').status_code == 503
@@ -372,7 +375,7 @@ def test_identity_failures_query_errors_and_no_implicit_database_creation(cnki_c
     with TestClient(Starlette(routes=routes(cnki_catalog))) as client:
         assert client.get('/api/cnki/papers').status_code == 503
     assert not Path(cnki_catalog.config['index_path']).exists()
-    monkeypatch.setenv('CIRDC_CNKI_READER_CONFIG', '')
+    monkeypatch.setenv('SIFTRA_CNKI_READER_CONFIG', '')
     assert cnki.routes() == []
 
 
@@ -479,10 +482,12 @@ def test_native_routes_sort_filter_count_and_detail(cnki_catalog, projected):
 
 
 def test_taxonomy_mirror_is_byte_identical():
-    from cirdc.web import cnki_taxonomy
+    from siftra.web import cnki_taxonomy
 
     root = Path(__file__).resolve().parents[2]
-    backend = root / 'src' / 'cirdc' / 'cnki' / 'ic_taxonomy.py'
+    backend = root / 'src' / 'siftra' / 'cnki' / 'ic_taxonomy.py'
+    if not backend.is_file():
+        backend = root / 'src' / 'cirdc' / 'cnki' / 'ic_taxonomy.py'
     assert Path(cnki_taxonomy.__file__).read_bytes() == backend.read_bytes()
 
 

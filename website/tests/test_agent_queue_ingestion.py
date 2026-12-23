@@ -3,9 +3,9 @@ from starlette.applications import Starlette
 from starlette.responses import JSONResponse
 from starlette.testclient import TestClient
 
-from cirdc.web.agent import AgentAPI, PREFIX, public_resource
-from cirdc.web.agent_ingestion import build_ingestion_status, build_not_found_hint, sanitize_queue
-from cirdc.web.agent_schema import specification
+from siftra.web.agent import AgentAPI, PREFIX, public_resource
+from siftra.web.agent_ingestion import build_ingestion_status, build_not_found_hint, sanitize_queue
+from siftra.web.agent_schema import specification
 
 
 class _DummyProvider:
@@ -94,7 +94,7 @@ def test_zero_wait_ensure_not_found_hint_and_ingestion_status(tmp_path, monkeypa
             },
         }],
     }
-    monkeypatch.setattr('cirdc.web.agent_ingestion.fetch_coordinator_ingestion', lambda _cfg, **kw: fake_summary)
+    monkeypatch.setattr('siftra.web.agent_ingestion.fetch_coordinator_ingestion', lambda _cfg, **kw: fake_summary)
 
     api = AgentAPI(_DummyResources(prov), papers, paper, index_status=lambda: {'phase': 'ready'})
     app = Starlette(routes=api.routes())

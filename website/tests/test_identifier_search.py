@@ -7,13 +7,13 @@ from pathlib import Path
 import pytest
 from starlette.testclient import TestClient
 
-from cirdc.web import app, arxiv, cnki, fulltext, index, ranking
-from cirdc.web.query import (
+from siftra.web import app, arxiv, cnki, fulltext, index, ranking
+from siftra.web.query import (
     article_number, arxiv_doi_identifier, ieee_doi_fallback_target, normalize_doi,
     strip_identifier_wrappers, xplore_article_number,
 )
-from cirdc.web.settings import connect
-from cirdc.web.unified_search import _encode_cursor, _fingerprint, unified_search
+from siftra.web.settings import connect
+from siftra.web.unified_search import _encode_cursor, _fingerprint, unified_search
 from test_cnki_reader import cnki_catalog  # noqa: F401
 from test_web import website  # noqa: F401
 
@@ -102,7 +102,7 @@ def test_ieee_blank_doi_fallback_preserves_filters(records, search, totals):
     options = {'q': HISTORIC_DOI, 'field': 'authors', 'totals': totals, 'venue_any': '32', 'year_from': '2024'}
     result = search(options)
     assert [item['number'] for item in result['items']] == ([] if totals == 'only' else ['9000001'])
-    assert result['total'] == (None if totals == 'defer' and search is index.search else 1)
+    assert result['total'] == (None if totals == 'defer' else 1)
     assert result['query'] == {'terms': 'expand', 'doi': HISTORIC_DOI,
                                'match_reason': 'ieee_doi_number_fallback', 'fallback_number': '9000001'}
     for conflict in ({'venue_any': '4'}, {'year_from': '2025'}, {'abstract_state': 'complete'}, {'author_id': '999'}):
@@ -152,7 +152,7 @@ def identifier_client(website, records, cnki_catalog, demo_arxiv_catalog, monkey
     monkeypatch.setattr(arxiv, 'configured_catalog', lambda: demo_arxiv_catalog)
     profile = tmp_path / 'cnki-profile.json'
     profile.write_text(json.dumps(cnki_catalog.config))
-    monkeypatch.setenv('CIRDC_CNKI_READER_CONFIG', str(profile))
+    monkeypatch.setenv('SIFTRA_CNKI_READER_CONFIG', str(profile))
     with closing(sqlite3.connect(cnki_catalog.config['index_path'])) as db:
         db.execute("INSERT INTO paper_aliases(alias_kind,alias_value,paper_id) VALUES ('doi_slug',?,1)",
                    (CNKI_DOI.split('/', 1)[1],))

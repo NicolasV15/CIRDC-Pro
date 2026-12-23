@@ -3,11 +3,11 @@ import sqlite3
 
 import pytest
 
-from cirdc.web import index
-from cirdc.web.index import initialize, put_rows, save_meta, search
-from cirdc.web.query import article_number, normalize_doi, parse, tokens
-from cirdc.web.ranking import top
-from cirdc.web.settings import connect
+from siftra.web import index
+from siftra.web.index import initialize, put_rows, save_meta, search
+from siftra.web.query import article_number, normalize_doi, parse, tokens
+from siftra.web.ranking import top
+from siftra.web.settings import connect
 
 PAPERS = [
     ('101', 'A 12-bit 1-GS/s Pipelined-SAR ADC With gm-Boosted Residue Amplifier', 'Lin Zhang; Marco Rossi', 'A pipelined SAR ADC.', '10.1109/jssc.2020.3000001'),
@@ -30,7 +30,7 @@ PAPERS = [
 
 @pytest.fixture
 def quality_index(tmp_path, monkeypatch):
-    monkeypatch.setenv('CIRDC_WEB_STATE', str(tmp_path / 'web'))
+    monkeypatch.setenv('SIFTRA_WEB_STATE', str(tmp_path / 'web'))
     with closing(connect('search.sqlite')) as db:
         initialize(db)
         rows = [{'number': number, 'data': {'articleTitle': title, 'authors': [{'preferredName': name.strip()} for name in authors.split(';')],

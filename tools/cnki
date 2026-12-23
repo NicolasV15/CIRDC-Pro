@@ -1,4 +1,12 @@
 #!/bin/sh
 set -eu
 project=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
-exec "${CIRDC_CNKI_PYTHON:-$project/.venv/bin/python}" -m cirdc.cnki "$@"
+if [ -n "${SIFTRA_CNKI_PYTHON:-}" ]; then
+  py="$SIFTRA_CNKI_PYTHON"
+elif [ -n "${CIRDC_CNKI_PYTHON:-}" ]; then
+  printf '%s\n' 'Warning: CIRDC_CNKI_PYTHON is deprecated; use SIFTRA_CNKI_PYTHON instead.' >&2
+  py="$CIRDC_CNKI_PYTHON"
+else
+  py="$project/.venv/bin/python"
+fi
+exec "$py" -m siftra.cnki "$@"

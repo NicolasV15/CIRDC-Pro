@@ -27,11 +27,11 @@ export default function GithubSupportDialog({onClose,returnFocus}:{onClose:()=>v
  function starred(){markSupported();setThanks(true);}
  return <dialog id="github-support-dialog" className="citation-dialog github-support-dialog" ref={dialog} aria-labelledby="github-support-title" aria-describedby="github-support-intro" onCancel={event=>{event.preventDefault();onClose();}} onClick={event=>{if(event.target!==event.currentTarget)return;const rect=event.currentTarget.getBoundingClientRect();if(event.clientX<rect.left||event.clientX>rect.right||event.clientY<rect.top||event.clientY>rect.bottom)onClose();}}>
   <header className="citation-header github-support-header">
-   <div className="github-support-heading"><span className="github-support-mark" aria-hidden="true"><Icon name="github"/></span><div><h2 id="github-support-title">{t('支持 CIRDC Pro')}</h2><p className="github-support-repo">{repository.slug}{stars!==null&&<span className="github-support-stars"><Icon name="starFilled"/>{t('{n} 个 Star',{n:stars.toLocaleString(language==='zh'?'zh-CN':'en-US')})}</span>}</p></div></div>
+   <div className="github-support-heading"><span className="github-support-mark" aria-hidden="true"><Icon name="github"/></span><div><h2 id="github-support-title">{t('支持 Siftra')}</h2><p className="github-support-repo">{repository.slug}{stars!==null&&<span className="github-support-stars"><Icon name="starFilled"/>{t('{n} 个 Star',{n:stars.toLocaleString(language==='zh'?'zh-CN':'en-US')})}</span>}</p></div></div>
    <button ref={close} type="button" className="citation-close" aria-label={t('关闭')} onClick={onClose}><Icon name="close"/></button>
   </header>
   <div className="citation-body github-support-body">
-   <p id="github-support-intro" className="github-support-intro">{t('CIRDC Pro 是一个开源的科研文献检索与阅读平台。如果它对你的研究有帮助，欢迎在 GitHub 上点个 Star，让更多同行发现它。')}</p>
+   <p id="github-support-intro" className="github-support-intro">{t('Siftra 是一个开源的科研文献检索与阅读平台。如果它对你的研究有帮助，欢迎在 GitHub 上点个 Star，让更多同行发现它。')}</p>
    <div className="github-support-primary">
     <a className="button primary" href={repository.home} target="_blank" rel="noopener noreferrer" onClick={starred}><Icon name={supported?'starFilled':'star'}/>{t('去 GitHub 点 Star')}<Icon name="external" className="icon-trailing"/></a>
     <p className={'github-support-thanks'+(thanks||supported?' is-visible':'')} role="status">{thanks?t('感谢支持！你的 Star 是我们持续维护的动力。'):supported?t('你已支持过本项目，感谢！'):''}</p>

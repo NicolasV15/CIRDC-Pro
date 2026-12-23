@@ -3,23 +3,24 @@ import hashlib
 import os
 import uuid
 import pytest
-from cirdc.config import Config
-from cirdc.engine import Service
-from cirdc.store import Store
-from cirdc.provider import UpstreamError
+from siftra.compat import env_get
+from siftra.config import Config
+from siftra.engine import Service
+from siftra.store import Store
+from siftra.provider import UpstreamError
 
 
 @pytest.fixture
 def setup(tmp_path, monkeypatch):
-    if os.environ.get('CIRDC_INTEGRATION') != '1':
-        pytest.skip('Set CIRDC_INTEGRATION=1 for the configured dedicated database')
+    if env_get('SIFTRA_INTEGRATION', 'CIRDC_INTEGRATION') != '1':
+        pytest.skip('Set SIFTRA_INTEGRATION=1 for the configured dedicated database')
     current = Config.load()
     # Keep advisory-lock semantics between test connections, without competing
     # with the live collectors that use the same server's permanent tables.
     production_names = Store.lock_names
     namespace = uuid.uuid4().hex[:12]
     def isolated_names(store, role='worker'):
-        return ['cirdc:test:' + namespace + ':' + hashlib.sha256(name.encode()).hexdigest()[:24]
+        return ['siftra:test:' + namespace + ':' + hashlib.sha256(name.encode()).hexdigest()[:24]
                 for name in production_names(store, role)]
     monkeypatch.setattr(Store, 'lock_names', isolated_names)
     c = Config(tmp_path / 'collection', tmp_path / 'state', current.mysql,
@@ -127,7 +128,7 @@ def test_export_failure_recovers_without_losing_database_progress(setup, monkeyp
     c['store'].stage_export(n, c['relative'], values)
     c['store'].db.commit()
     old = c['config'].destination(c['relative']).read_bytes()
-    import cirdc.engine as module
+    import siftra.engine as module
     real_write = module.atomic_write
     monkeypatch.setattr(module, 'atomic_write', lambda *a: (_ for _ in ()).throw(OSError('disk unavailable')))
     with pytest.raises(OSError):

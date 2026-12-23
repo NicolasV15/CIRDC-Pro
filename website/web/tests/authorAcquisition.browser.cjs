@@ -1,9 +1,9 @@
 const fs=require('node:fs/promises'),path=require('node:path'),assert=require('node:assert/strict');
 const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
-const root=path.resolve(__dirname,'../../src/cirdc/web/static'),origin='http://author-fixture.test';
+const root=path.resolve(__dirname,'../../src/siftra/web/static'),origin='http://author-fixture.test';
 (async()=>{const browser=await chromium.launch({headless:true});const reports=[];
 try{for(const width of [1440,390,320]){const context=await browser.newContext({viewport:{width,height:900}});let state='missing',author=null,posts=0,polls=0;const errors=[];
-await context.addInitScript(()=>localStorage.setItem('cirdc.ui.language','zh'));
+await context.addInitScript(()=>localStorage.setItem('siftra.ui.language','zh'));
 await context.route('**/*',async route=>{const r=route.request(),p=new URL(r.url()).pathname;
  if(p.startsWith('/assets/'))return route.fulfill({body:await fs.readFile(root+p),contentType:p.endsWith('.js')?'text/javascript':p.endsWith('.css')?'text/css':'application/octet-stream'});
  if(p==='/authors/ieee/123')return route.fulfill({body:await fs.readFile(root+'/index.html'),contentType:'text/html'});

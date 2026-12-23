@@ -7,7 +7,7 @@ from contextlib import closing
 
 import pytest
 
-from cirdc.cnki import importers, index, model, native_attrs, pipeline, schema
+from siftra.cnki import importers, index, model, native_attrs, pipeline, schema
 
 
 def document(payload, filename):

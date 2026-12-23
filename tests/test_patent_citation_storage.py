@@ -3,12 +3,11 @@ from datetime import datetime, timedelta
 
 import pytest
 
-from cirdc import patent_citations as patents
-from cirdc.patent_citation_source import fetch_patent_citations
+from siftra import patent_citations as patents
+from siftra.patent_citation_source import fetch_patent_citations, normalize_patent
 from test_citation_storage import citation_store as citation_store
 from test_reference_storage import reference_store as reference_store
 from test_engine import setup as setup
-from test_patent_citation_source import Source, row, summary
 
 
 @pytest.fixture
@@ -32,13 +31,25 @@ def enqueue(ctx, retry=False):
 
 
 def result(ctx, count=2):
-    value = fetch_patent_citations(Source([summary(count, [row(i) for i in range(1,count+1)])]), '123')
+    items = [normalize_patent({'order': str(i), 'title': f'Patent {i}', 'patentNumber': f'US1100000{i}B1'}, i)
+             for i in range(1, count + 1)]
+    payload = {
+        'number': ctx['numbers'][0], 'version': f'{count:032x}',
+        'state': 'complete' if count else 'no_data', 'items': items, 'expected_total': count,
+        'fetched_at': '2026-11-01T00:00:00+00:00', 'error': None,
+        'source_presence': 'present' if count else 'absent',
+        'empty_reason': None if count else 'zero_count', 'evidence': {},
+    }
+    class FakeProvider:
+        def fetch_patent_citations(self, number, page_size=100):
+            return dict(payload)
+    value = fetch_patent_citations(FakeProvider(), '123')
     value['number'] = ctx['numbers'][0]
     return value
 
 
 def test_patent_queue_dedup_ttl_versions_and_paper_isolation(patent_store):
-    from cirdc import citations
+    from siftra import citations
     ctx = patent_store;s = ctx['store'];n = ctx['numbers'][0]
     first, task = enqueue(ctx)
     assert first['queued'] == [n] and enqueue(ctx)[0]['status'] == 'reused'
@@ -89,7 +100,14 @@ def test_publication_replay_recovers_without_extending_ttl(patent_store, monkeyp
 
 def test_partial_refresh_preserves_good_data_and_unknown_is_not_zero(patent_store):
     ctx = patent_store;s = ctx['store'];n = ctx['numbers'][0]
-    _, task = enqueue(ctx);unknown = fetch_patent_citations(Source([{}]), '123');unknown['number'] = n
+    class UnknownProvider:
+        def fetch_patent_citations(self, number, page_size=100):
+            return {
+                'number': n, 'version': '3' * 32, 'state': 'unavailable', 'items': [],
+                'expected_total': None, 'fetched_at': '2026-11-01T00:00:00+00:00',
+                'error': None, 'source_presence': 'unknown', 'empty_reason': None, 'evidence': {},
+            }
+    _, task = enqueue(ctx);unknown = fetch_patent_citations(UnknownProvider(), '123');unknown['number'] = n
     patents.apply_result(s, task, {'records': unknown})
     value = patents.read(s, n)
     assert value['source_presence'] == 'unknown' and value['expected_total'] is None

@@ -13,7 +13,7 @@ import pymysql
 import pytest
 from starlette.testclient import TestClient
 
-from cirdc.web.unified_search import UnifiedSearchUnavailable, unified_search
+from siftra.web.unified_search import UnifiedSearchUnavailable, unified_search
 
 SITE = Path(__file__).resolve().parents[1]
 
@@ -304,9 +304,9 @@ def test_offline_demo_unified_search_endpoint(tmp_path):
 
 
 def test_skill_manifest_checksums_match_disk():
-    skill_dir = SITE / '.agents/skills/cirdc-research'
+    skill_dir = SITE / '.agents/skills/siftra-research'
     manifest = json.loads((skill_dir / 'version.json').read_text())
-    assert manifest['version'] == '1.5.0'
+    assert manifest['version'] == '1.6.0'
     for name, info in manifest['files'].items():
         raw = (skill_dir / name).read_bytes()
         assert hashlib.sha256(raw).hexdigest() == info['sha256'], name

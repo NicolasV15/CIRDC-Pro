@@ -4,8 +4,8 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import closing
 
-from cirdc.web import index
-from cirdc.web.settings import connect, state_dir
+from siftra.web import index
+from siftra.web.settings import connect, state_dir
 
 
 def paper(number):
@@ -17,7 +17,7 @@ QUERY = {'q': 'Walprobe', 'totals': 'only'}
 
 
 def test_writer_migrates_legacy_database_and_reader_keeps_mode(tmp_path, monkeypatch):
-    monkeypatch.setenv('CIRDC_WEB_STATE', str(tmp_path))
+    monkeypatch.setenv('SIFTRA_WEB_STATE', str(tmp_path))
     with closing(sqlite3.connect(tmp_path / 'search.sqlite')) as legacy:
         legacy.execute('CREATE TABLE fixture (value)')
         legacy.execute('INSERT INTO fixture VALUES (42)')
@@ -31,7 +31,7 @@ def test_writer_migrates_legacy_database_and_reader_keeps_mode(tmp_path, monkeyp
 
 
 def test_cache_observes_commit_without_checkpoint_and_ignores_rollback(tmp_path, monkeypatch):
-    monkeypatch.setenv('CIRDC_WEB_STATE', str(tmp_path))
+    monkeypatch.setenv('SIFTRA_WEB_STATE', str(tmp_path))
     path = state_dir() / 'search.sqlite'
     with closing(connect('search.sqlite')) as writer:
         index.initialize(writer)
@@ -74,7 +74,7 @@ def write_index(start, committed, last):
 
 
 def test_index_process_commits_are_visible_to_parallel_searches(tmp_path, monkeypatch):
-    monkeypatch.setenv('CIRDC_WEB_STATE', str(tmp_path))
+    monkeypatch.setenv('SIFTRA_WEB_STATE', str(tmp_path))
     context = multiprocessing.get_context('spawn')
     start, committed, last = context.Event(), context.Value('i', 0), 40
     writer = context.Process(target=write_index, args=(start, committed, last))
@@ -118,7 +118,7 @@ def test_index_process_commits_are_visible_to_parallel_searches(tmp_path, monkey
 
 
 def test_search_cache_hit_reuses_generation_db_and_falls_back_on_error(tmp_path, monkeypatch):
-    monkeypatch.setenv('CIRDC_WEB_STATE', str(tmp_path))
+    monkeypatch.setenv('SIFTRA_WEB_STATE', str(tmp_path))
     with closing(connect('search.sqlite')) as writer:
         index.initialize(writer)
         index.save_meta(writer, phase='ready', checked_at=index.now())

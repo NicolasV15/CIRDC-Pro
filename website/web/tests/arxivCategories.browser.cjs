@@ -3,13 +3,13 @@ const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 /** Phones keep the language switch in the header menu. */
 async function chooseLanguage(page,name){const menu=page.locator('.header-more-trigger');if(await menu.isVisible())await menu.click();await page.locator('.app-header .language-switch').getByRole('button',{name,exact:true}).click();}
 const fs=require('node:fs/promises'),path=require('node:path'),assert=require('node:assert/strict');
-const root=path.resolve(__dirname,'../../src/cirdc/web/static'),origin='http://arxiv-categories.test';
+const root=path.resolve(__dirname,'../../src/siftra/web/static'),origin='http://arxiv-categories.test';
 const types={'.js':'text/javascript','.css':'text/css','.woff2':'font/woff2','.woff':'font/woff','.ttf':'font/ttf'};
 const rows=[['2401.00001',['eess.SP','cs.AR']],['2401.00002',['cs.AI']],['2401.00003',['eess.SY']],['2401.00004',['math-ph']]].map(([arxiv_id,categories],i)=>({paper_id:i+1,arxiv_id,title:'Paper '+(i+1),authors_raw:'A. Author',abstract:'Abstract.',categories,year:2024,submitted_at:i===3?null:'2024-01-01T20:00:00+00:00'}));
 const matches=(row,category)=>!category||category.split(',').some(code=>row.categories.some(c=>c.toLowerCase()===code.toLowerCase()||c.toLowerCase().startsWith(code.toLowerCase()+'.')));
 (async()=>{const browser=await chromium.launch({headless:true,...(process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE?{executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE}:{})}),reports=[];
  try{for(const width of [1440,390,320]){
-  const context=await browser.newContext({viewport:{width,height:900}});await context.addInitScript(()=>localStorage.setItem('cirdc.ui.language','zh'));
+  const context=await browser.newContext({viewport:{width,height:900}});await context.addInitScript(()=>localStorage.setItem('siftra.ui.language','zh'));
   const requests=[],errors=[];let writes=0;
   await context.route('**/*',async route=>{const req=route.request(),u=new URL(req.url()),p=u.pathname;
    if(req.method()!=='GET'){writes++;return route.abort();}
@@ -51,7 +51,7 @@ const matches=(row,category)=>!category||category.split(',').some(code=>row.cate
   assert.ok((await guide.innerText()).includes('匹配其中任意一个'));
   assert.equal(await guide.locator('a[href^="https://arxiv.org/category_taxonomy#"]').count(),13);
   assert.ok(await guide.evaluate(el=>el.scrollWidth<=el.clientWidth+1));
-  if(process.env.CIRDC_BROWSER_OUTPUT){await fs.mkdir(process.env.CIRDC_BROWSER_OUTPUT,{recursive:true});await page.screenshot({path:path.join(process.env.CIRDC_BROWSER_OUTPUT,'category-guide-'+width+'.png')});}
+  if((process.env.SIFTRA_BROWSER_OUTPUT||process.env.CIRDC_BROWSER_OUTPUT)){await fs.mkdir((process.env.SIFTRA_BROWSER_OUTPUT||process.env.CIRDC_BROWSER_OUTPUT),{recursive:true});await page.screenshot({path:path.join((process.env.SIFTRA_BROWSER_OUTPUT||process.env.CIRDC_BROWSER_OUTPUT),'category-guide-'+width+'.png')});}
   await page.keyboard.press('Escape');await guide.waitFor({state:'detached'});
   assert.ok(await disclosure.evaluate(el=>el.open));
   assert.equal(await page.evaluate(()=>document.activeElement?.getAttribute('aria-controls')),'arxiv-category-guide-dialog');

@@ -1,0 +1,21 @@
+#!/bin/sh
+set -eu
+project=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
+if [ ! -x "$project/.venv/bin/python" ]; then
+  printf '%s\n' 'Run sh tools/setup.sh first.' >&2
+  exit 2
+fi
+if [ -z "${SIFTRA_CONFIG:-}" ] && [ -z "${CIRDC_CONFIG:-}" ]; then
+  if [ -f "$project/.siftra/active-target" ]; then
+    IFS= read -r SIFTRA_CONFIG < "$project/.siftra/active-target"
+    export SIFTRA_CONFIG
+  elif [ -f "$project/.cirdc/active-target" ]; then
+    printf '%s\n' 'Warning: .cirdc/active-target is deprecated; migrate to .siftra/active-target.' >&2
+    IFS= read -r SIFTRA_CONFIG < "$project/.cirdc/active-target"
+    export SIFTRA_CONFIG
+  fi
+fi
+if [ -x "$project/.venv/bin/siftra" ]; then
+  exec "$project/.venv/bin/siftra" "$@"
+fi
+exec "$project/.venv/bin/python" -m siftra.cli "$@"

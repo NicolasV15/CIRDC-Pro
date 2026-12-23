@@ -9,7 +9,7 @@ function memory():KeyValueStorage&{data:Map<string,string>}{
 const ok=(body:unknown)=>async()=>({ok:true,json:async()=>body});
 
 test('repository parsing accepts owner/repo and GitHub URLs and rejects other input',()=>{
- assert.deepEqual(parseGithubRepo('NicolasV15/CIRDC-Pro'),{owner:'NicolasV15',repo:'CIRDC-Pro'});
+ assert.deepEqual(parseGithubRepo('NicolasV15/Siftra'),{owner:'NicolasV15',repo:'Siftra'});
  assert.deepEqual(parseGithubRepo(' https://github.com/acme/lab-site.git '),{owner:'acme',repo:'lab-site'});
  assert.deepEqual(parseGithubRepo('https://www.github.com/acme/lab-site/tree/main?tab=readme'),{owner:'acme',repo:'lab-site'});
  assert.deepEqual(parseGithubRepo('github.com/acme/site/'),{owner:'acme',repo:'site'});
@@ -20,8 +20,8 @@ test('repository parsing accepts owner/repo and GitHub URLs and rejects other in
 });
 test('derived links use the default repository and honor a VITE_GITHUB_REPO override',()=>{
  const fallback=githubRepo(undefined);
- assert.equal(DEFAULT_GITHUB_REPO,'NicolasV15/CIRDC-Pro');
- assert.deepEqual(fallback,{owner:'NicolasV15',repo:'CIRDC-Pro',slug:'NicolasV15/CIRDC-Pro',home:'https://github.com/NicolasV15/CIRDC-Pro',issues:'https://github.com/NicolasV15/CIRDC-Pro/issues',license:'https://github.com/NicolasV15/CIRDC-Pro/blob/main/LICENSE',author:'https://github.com/NicolasV15',api:'https://api.github.com/repos/NicolasV15/CIRDC-Pro'});
+ assert.equal(DEFAULT_GITHUB_REPO,'NicolasV15/Siftra');
+ assert.deepEqual(fallback,{owner:'NicolasV15',repo:'Siftra',slug:'NicolasV15/Siftra',home:'https://github.com/NicolasV15/Siftra',issues:'https://github.com/NicolasV15/Siftra/issues',license:'https://github.com/NicolasV15/Siftra/blob/main/LICENSE',author:'https://github.com/NicolasV15',api:'https://api.github.com/repos/NicolasV15/Siftra'});
  const custom=githubRepo('https://github.com/lab/mirror.git');
  assert.equal(custom.home,'https://github.com/lab/mirror');assert.equal(custom.author,'https://github.com/lab');assert.equal(custom.api,'https://api.github.com/repos/lab/mirror');
  assert.equal(githubRepo('not a repo').slug,DEFAULT_GITHUB_REPO);
@@ -98,8 +98,8 @@ test('starring is remembered and silences counting; corrupt state is ignored',()
 });
 test('recommendation text follows the interface language and links the repository',()=>{
  const repo=githubRepo(undefined),zh=shareText('zh',repo),en=shareText('en',repo);
- assert.match(zh,/开源科研文献检索与阅读平台 CIRDC Pro/);assert(zh.endsWith(repo.home));
- assert.match(en,/^CIRDC Pro is an open-source platform/);assert(en.endsWith(repo.home));
+ assert.match(zh,/开源科研文献检索与阅读平台 Siftra/);assert(zh.endsWith(repo.home));
+ assert.match(en,/^Siftra is an open-source platform/);assert(en.endsWith(repo.home));
  assert.doesNotMatch(en,/[\u3400-\u9fff]/);
  assert(shareText('en',githubRepo('lab/mirror')).endsWith('https://github.com/lab/mirror'));
 });

@@ -1,7 +1,7 @@
 # Database access roles
 
 Reader, administration and indexing services can use separate private profiles
-through `CIRDC_CONFIG`. They connect to the same verified metadata database.
+through `SIFTRA_CONFIG` (legacy `CIRDC_CONFIG` fallback supported for one release). They connect to the same verified metadata database.
 Keep real endpoints, account names, passwords and profile paths outside Git.
 
 | Role | Metadata database privileges |
@@ -23,8 +23,8 @@ pinned identity before using website setup credentials. Then run from the
 repository root:
 
 ```sh
-CIRDC_CONFIG=/path/to/private/setup.json \
-  website/.venv-dev/bin/python -m cirdc.cli web init-index
+SIFTRA_CONFIG=/path/to/private/setup.json \
+  website/.venv-dev/bin/python -m siftra.cli web init-index
 ```
 
 This explicitly prepares the website capture schema, migrations and triggers,
@@ -45,24 +45,24 @@ continues to use setup credentials.
 Use the same website state directory but a different MySQL account per service:
 
 ```sh
-CIRDC_CONFIG=/path/to/private/reader.json sh tools/web serve \
+SIFTRA_CONFIG=/path/to/private/reader.json sh tools/web serve \
   --interface reader --host 127.0.0.1 --port 18090
 ```
 
 ```sh
-CIRDC_CONFIG=/path/to/private/writer.json sh tools/web serve \
+SIFTRA_CONFIG=/path/to/private/writer.json sh tools/web serve \
   --interface admin --host 127.0.0.1 --port 18091
 ```
 
 ```sh
-CIRDC_CONFIG=/path/to/private/indexer.json \
-  website/.venv-dev/bin/python -m cirdc.cli web index
+SIFTRA_CONFIG=/path/to/private/indexer.json \
+  website/.venv-dev/bin/python -m siftra.cli web index
 ```
 
-The service templates have separate `CIRDC_READER_CONFIG`,
-`CIRDC_WRITER_CONFIG` and `CIRDC_INDEX_CONFIG` placeholders. Render them privately.
+The service templates have separate `SIFTRA_READER_CONFIG`,
+`SIFTRA_WRITER_CONFIG` and `SIFTRA_INDEX_CONFIG` placeholders. Render them privately.
 For existing units, use private service drop-ins rather than replacing unrelated
-service settings. Check inherited `CIRDC_MYSQL_*` environment overrides: they take
+service settings. Check inherited `SIFTRA_MYSQL_*` (and legacy `CIRDC_MYSQL_*`) environment overrides: they take
 precedence over profile fields and must not select a different account.
 
 This boundary applies to the metadata MySQL connection. Website accounts/sessions

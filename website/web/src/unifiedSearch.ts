@@ -2,7 +2,7 @@ import {cnkiTaxonomyKeys, type CnkiTaxonomyFilters} from './cnkiTaxonomy.ts';
 import type {SearchOptions} from './searchOptions';
 export type Source='ieee'|'arxiv'|'cnki';
 export const allSources:Source[]=['ieee','arxiv','cnki'];
-export function configuredSources():Source[]{return typeof document!=='undefined'&&document.querySelector('meta[name="cirdc-cnki"][content="enabled"]')?[...allSources]:['ieee','arxiv'];}
+export function configuredSources():Source[]{return typeof document!=='undefined'&&document.querySelector('meta[name="siftra-cnki"][content="enabled"],meta[name="cirdc-cnki"][content="enabled"]')?[...allSources]:['ieee','arxiv'];}
 const identifierKinds=['doi','number','arxiv_id','cnki_id'] as const;
 const identifierReasons=['source_unselected','field_bypassed','filters_bypassed','ieee_doi_number_fallback'] as const;
 export type IdentifierFallback={
